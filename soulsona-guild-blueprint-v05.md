@@ -10,8 +10,6 @@ Target utama: mahasiswa. Tema: RPG fantasy anime.
 
 Tipografi: **Bitter** untuk judul, nama persona/habit/goal, dan angka besar yang sesuai; **JetBrains Mono** untuk label, metadata, angka tracker, kalender, tabel, tombol kecil, dan teks detail.
 
-Tipografi: **Bitter** untuk judul dan **JetBrains Mono** untuk teks detail, label, metadata, angka, kalender, dan tabel.
-
 Bahasa bentuk: elemen dibuat curved rectangle yang memanjang horizontal dengan sudut melengkung, tidak terlalu kotak/square. XP bar memakai segmen pixel agar selaras dengan gambar persona pixel.
 
 Format waktu: seluruh input dan tampilan jam memakai format 24 jam `HH:MM`, tanpa AM/PM.
