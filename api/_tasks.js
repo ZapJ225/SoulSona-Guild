@@ -28,7 +28,7 @@ Kalau data menunjukkan niat menyakiti diri atau orang lain, kesampingkan tugas b
 const TASKS = {
   breakdown_goal: {
     prompt: `Tugas: pecah main goal pengguna menjadi pecahan goal dan satu First Step.
-- pieces: HASIL yang spesifik untuk goal ini, bukan template umum, berurutan dari yang dikerjakan dulu. Jumlahnya mengikuti kerumitan goal: sekitar 3 untuk goal kecil, boleh 10 atau lebih untuk goal besar seperti skripsi, maksimal 15.
+- pieces: HASIL yang spesifik untuk goal ini, bukan template umum, berurutan dari yang dikerjakan dulu. Jumlahnya mengikuti kerumitan goal: sekitar 3 untuk goal kecil, boleh 10 atau lebih untuk goal besar seperti skripsi, maksimal 30.
 - tier: "middle" untuk project, "minor" untuk hasil kecil.
 - criteria: ukuran berhasil yang bisa dicek, satu kalimat pendek.
 - Jangan mengulang doneSteps dan existingPieces. Lanjutkan dari sana.
@@ -38,7 +38,7 @@ const TASKS = {
 - note: satu kalimat yang nyambung dengan kelemahan fokus pengguna.
 - Kalau goal mengarah ke menyakiti diri atau orang lain: pieces [], firstStep menghubungi orang tepercaya, note berisi dukungan.`,
     schema: object({
-      pieces: list(15, object({
+      pieces: list(30, object({
         title: text,
         tier: { type: "string", enum: ["middle", "minor"] },
         domain: { type: "string", enum: DOMAINS },
@@ -74,7 +74,7 @@ const TASKS = {
             };
           })
           .filter((x) => x.title)
-          .slice(0, 15),
+          .slice(0, 30),
         firstStep: {
           title,
           reason: clean(step.reason, 300),
