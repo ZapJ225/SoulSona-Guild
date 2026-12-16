@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SoulSona Guild</title>
+<style>
+@font-face{font-family:"Bitter";src:url("fonts/bitter-latin.woff2") format("woff2-variations");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url("fonts/bitter-latin-ext.woff2") format("woff2-variations");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin.woff2") format("woff2-variations");font-weight:100 800;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin-ext.woff2") format("woff2-variations");font-weight:100 800;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--bg:#dfe3dc;--surface:#f1f2ec;--surface2:#e3e6dd;--text:#1e2622;--dim:#4f5a53;--border:#aeb8ad;--rule:#1e2622;--accent:#235a4a;--on:#f4f6f0;--gold:#7d5a10;--seal:#9c3527;--notice:#f6f3e7;--hp:#a83226;--mp:#2c6484;--st:#39704a}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--surface:#1d2420;--surface2:#252d28;--text:#e7eae2;--dim:#aab4ab;--border:#3a443d;--rule:#c9d0c6;--accent:#8fc0ab;--on:#12201a;--gold:#d9ad55;--seal:#e08874;--notice:#2a2619;--hp:#e08874;--mp:#7db3cf;--st:#83bd93}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:-.01em}
+h1,h2,h3,.q{font-family:Bitter,Georgia,serif}main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+.card{border-top:2px solid var(--rule);padding:18px 0 6px;margin-top:22px}
+.notice{background:var(--notice);border:1px solid var(--border);border-radius:18px 10px 18px 10px;padding:20px 18px;box-shadow:0 10px 18px -14px rgba(0,0,0,.55)}
+.input,select.input,textarea.input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;font-size:16px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--dim);margin:12px 0 5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:9px 13px;font:inherit;font-weight:600;font-size:13.5px;min-height:42px;cursor:pointer}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}.btn.ghost{background:transparent;border-color:transparent}.btn.danger{color:var(--seal)}
+.btn:disabled{opacity:.45}.wide{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dim{color:var(--dim)}.small{font-size:13px}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:7px;padding:1px 7px;font-size:12px;font-weight:600;color:var(--dim);margin:2px 2px 0 0}
+.bar{height:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;position:relative}
+.bar>div{height:100%}.bar:after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(to right,transparent 0 9px,var(--bg) 9px 10px)}
+.pixel{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;padding:3px;border:2px solid var(--rule);border-radius:10px;background:var(--surface2)}
+.pixel span{height:16px;background:var(--surface);border:1px solid var(--border);overflow:hidden}.pixel i{display:block;height:100%;background:var(--gold)}
+.ledger>*+*{border-top:1px solid var(--border)}.stamp{display:inline-block;border:1.5px solid var(--seal);color:var(--seal);padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.12em;transform:rotate(-2deg)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--rule);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;min-height:62px;cursor:pointer}nav button.on{color:var(--text);font-weight:700;box-shadow:inset 0 3px 0 var(--seal)}
+.access{display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:18px 10px 18px 10px;padding:14px 16px;margin-top:9px;color:var(--text);font:inherit;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:50;overflow:auto}
+.modal .notice{width:100%;max-width:460px;margin:auto}
+img.hero{width:144px;height:96px;object-fit:cover;border:1px solid var(--border);border-radius:18px 10px 18px 10px}
+.status{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;padding:14px 0}
+.status+.status{border-top:1px solid var(--border)}.status .bar{grid-column:1/-1}
+.err{color:var(--seal);font-weight:700;font-size:14px}.book-entry{white-space:pre-wrap;font-family:Bitter,Georgia,serif;font-size:17px;line-height:1.65}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0}.heat span{height:18px;border:1px solid var(--border);border-radius:5px 3px 5px 3px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--dim)}
+.heat span.done{background:var(--accent);color:var(--on);border-color:var(--accent)}.heat span.partial{background:color-mix(in srgb,var(--accent) 42%,var(--surface));color:var(--text)}
+.heat span.skip{background:repeating-linear-gradient(45deg,var(--surface2) 0 4px,var(--border) 4px 5px)}.heat span.freeze{background:var(--gold);color:#fff}
+.mark{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1.5px solid currentColor;border-radius:12px 7px 12px 7px;font-family:Bitter,Georgia,serif;font-weight:800;flex:0 0 auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{min-height:42px;border:1px solid var(--border);border-radius:9px 5px 9px 5px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.cal button.done{background:var(--accent);color:var(--on)}.cal button.partial{background:color-mix(in srgb,var(--accent) 40%,var(--surface))}.cal button.skip{background:repeating-linear-gradient(45deg,var(--surface2) 0 4px,var(--border) 4px 5px)}
+.cal button.today{outline:2px solid var(--seal);outline-offset:1px}.cal button:disabled{opacity:.35;cursor:default}
+details{border-top:1px solid var(--border);margin-top:12px}summary{cursor:pointer;font-weight:700;padding:11px 0}.checkline{display:flex;gap:8px;align-items:flex-start;margin:10px 0}.checkline input{width:20px;height:20px;flex:0 0 auto}
+.scopegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scopegrid label{border:1px solid var(--border);border-radius:12px 7px 12px 7px;padding:10px;background:var(--surface)}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}.scopegrid{grid-template-columns:1fr 1fr}img.hero{width:104px;height:76px}}
+@media print{body{background:#fff;color:#111}nav,.noprint{display:none!important}main{padding:0;max-width:none}.page{page-break-before:always}.notice{box-shadow:none;background:#fff}}
+</style></head><body><main id="app"></main><div id="modal"></div>
+<script>
+"use strict";
+/* SoulSona Guild — APK lokal. Semua data di SQLite ponsel lewat bridge
+   Android (tabel per entitas), foto di penyimpanan lokal aplikasi.
+   Tidak ada Supabase, cloud storage, atau sinkronisasi. */
+const TABLES=["profile","goals","milestones","tasks","habits","habit_entries","tracker","diary","achievements","reviews","xp_ledger","freeze_rewards","routines","weaknesses","mistakes"];
+let S={};TABLES.forEach(t=>S[t]=[]);
+try{const raw=window.Android?Android.loadAll():localStorage.getItem("soulsona");if(raw){const d=JSON.parse(raw);TABLES.forEach(t=>S[t]=d[t]||[])}}catch(e){}
+function save(){const j=JSON.stringify(S);if(window.Android)Android.saveAll(j);else localStorage.setItem("soulsona",j);scheduleNativeReminders()}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const nowJakarta=()=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+const shift=(date,n)=>{const d=new Date(date+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmt=d=>d?new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(d+"T00:00:00")):"";
+const fmtS=d=>d?new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"numeric",month:"short"}).format(new Date(d+"T00:00:00")):"";
+const DOMAINS=[["self","Pribadi"],["spiritual","Rohani"],["family","Keluarga"],["school","Kuliah/Kerja"],["friendship","Pertemanan"]];
+const dom=id=>(DOMAINS.find(d=>d[0]===id)||[])[1]||id;
+const domSelect=(id,val)=>`<select id="${id}" class="input">${DOMAINS.map(d=>`<option value="${d[0]}" ${d[0]===val?"selected":""}>${d[1]}</option>`).join("")}</select>`;
+const isClock=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v||"");
+/* Jam selalu 24 jam HH:MM: input teks milik aplikasi, bukan kontrol native
+   yang mengikuti locale dan bisa menampilkan AM/PM. */
+function fmtClock(raw){const t=String(raw).replace(/[^\d:]/g,"");if(t.includes(":")){const p=t.split(":");return p[0].slice(0,2)+":"+p.slice(1).join("").slice(0,2)}const d=t.slice(0,4);return d.length>2?d.slice(0,2)+":"+d.slice(2):d}
+function normClock(v){if(!v)return"";const p=v.split(":");if(!p[0])return v;return p[0].padStart(2,"0")+":"+((p[1]||"00").padStart(2,"0"))}
+const timeInput=(id,val)=>`<input id="${id}" class="input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(val||"")}" oninput="this.value=fmtClock(this.value)" onblur="this.value=normClock(this.value)">`;
+const P=()=>S.profile[0];
+const CLASSES=[["Scholar","belajar & riset"],["Knight","disiplin & konsisten"],["Mage","kreatif & fokus"],["Ranger","aktif & adaptif"],["Cleric","tenang & rohani"],["Bard","sosial & ekspresif"]];
+const classSelect=(id,val)=>`<select id="${id}" class="input">${CLASSES.map(c=>`<option ${c[0]===val?"selected":""}>${c[0]}</option>`).join("")}</select>
+<p class="dim small">${CLASSES.map(c=>`<strong>${c[0]}</strong> ${c[1]}`).join(" · ")}. Class hanya identitas persona dan gaya bermain; tidak mengubah XP, HP/MP/Stamina, target, streak, Freeze, quest, goal, diary, atau reward. Bisa diganti di Profile tanpa penalti.</p>`;
+const activeDomains=()=>String(P()?.domains||"").split(",").filter(Boolean);
+const scopeChecks=(prefix,selected)=>`<div class="scopegrid">${DOMAINS.map(d=>`<label><input type="checkbox" class="${prefix}-scope" value="${d[0]}" ${selected.includes(d[0])?"checked":""}> ${d[1]}</label>`).join("")}</div>`;
+const readScopes=prefix=>[...document.querySelectorAll("."+prefix+"-scope:checked")].map(x=>x.value).join(",");
+function normalizeState(){
+  const p=S.profile[0];
+  if(p)Object.assign({domains:"",drinkTarget:8,drinkMl:250,sleepTarget:420,sleepTime:"23:30",wakeTime:"06:30",restTarget:60,diaryTime:"21:00",xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""},p,p);
+  // Object.assign di atas mempertahankan nilai lama; default hanya mengisi yang belum ada.
+  if(p){for(const [k,v] of Object.entries({drinkMl:250,wakeTime:"06:30",trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask"}))if(p[k]===undefined||p[k]===""||p[k]===null)p[k]=v;
+    for(const k of["notifications","diaryReminder","habitReminder","trackerReminder"])if(p[k]===undefined||p[k]===null)p[k]=1;}
+  S.goals.forEach(g=>{g.parentId=+g.parentId||0;g.criteria=g.criteria||"";g.targetDate=g.targetDate||"";g.targetTime=g.targetTime||"";g.sortOrder=+g.sortOrder||g.id;g.status=g.status||"active";g.chapter=+g.chapter||1;g.completedDate=g.completedDate||"";g.note=g.note||""});
+  S.milestones.forEach((m,i)=>{m.done=m.done?1:0;m.targetDate=m.targetDate||"";m.targetTime=m.targetTime||"";m.criteria=m.criteria||"";m.sortOrder=+m.sortOrder||i+1});
+  S.tasks.forEach(t=>{t.goalId=+t.goalId||0;t.dueTime=t.dueTime||"";t.status=t.status||"active";t.isFirst=t.isFirst?1:0;t.isGoalFirst=t.isGoalFirst?1:0;t.isRepair=t.isRepair?1:0;t.completedDate=t.completedDate||"";t.note=t.note||"";t.estimateMin=+t.estimateMin||0;t.weaknessId=+t.weaknessId||0;t.mistakeId=+t.mistakeId||0});
+  S.habits.forEach((h,i)=>{h.target=+h.target||1;h.unit=h.unit||"kali";h.archived=h.archived?1:0;h.description=h.description||"";h.icon=h.icon||"mark";h.color=h.color||"green";h.type=h.type||(h.target>1||h.unit!=="kali"?"number":"check");h.scheduleType=h.scheduleType||"daily";h.scheduleDays=h.scheduleDays||"";h.quota=+h.quota||1;h.intervalDays=+h.intervalDays||2;h.startDate=h.startDate||h.createdDate||today();h.reminderTime=h.reminderTime||"";h.createdDate=h.createdDate||h.startDate;h.sortOrder=+h.sortOrder||i+1});
+  S.habit_entries.forEach(e=>{e.value=+e.value||0;e.skip=e.skip?1:0;e.note=e.note||""});
+  S.tracker.forEach(l=>{l.drink=+l.drink||0;l.sleepMin=+l.sleepMin||0;l.rest=+l.rest||0;l.badDay=l.badDay?1:0;l.frozen=l.frozen?1:0;l.sleepStart=l.sleepStart||"";l.wakeTime=l.wakeTime||"";l.sleepQuality=+l.sleepQuality||0;l.drinkMl=+l.drinkMl||0});
+  S.diary.forEach(d=>{d.chapter=+d.chapter||1;d.prompt=d.prompt||"";d.backsound=d.backsound||d.mood||"chilling";d.updatedAt=d.updatedAt||""});
+  S.achievements.forEach(a=>{a.shared=a.shared?1:0});
+  S.reviews.forEach(r=>{r.decision=r.decision||"";r.taskId=+r.taskId||0;r.chapter=+r.chapter||1});
+  S.routines.forEach(r=>{r.days=r.days||"";r.startTime=r.startTime||"";r.endTime=r.endTime||"";r.note=r.note||"";r.targetCount=+r.targetCount||0;r.active=r.active===0?0:1});
+  S.weaknesses.forEach(w=>{w.impact=+w.impact||2;w.focus=w.focus?1:0;w.note=w.note||"";w.progressNote=w.progressNote||""});
+  S.mistakes.forEach(m=>{m.lesson=m.lesson||"";m.weaknessId=+m.weaknessId||0;m.repairTaskId=+m.repairTaskId||0;m.severity=+m.severity||2});
+}
+normalizeState();
+const inQuiet=time=>{const p=P();if(!p||!isClock(time)||!isClock(p.quietStart)||!isClock(p.quietEnd))return false;
+  return p.quietStart<=p.quietEnd?time>=p.quietStart&&time<p.quietEnd:time>=p.quietStart||time<p.quietEnd};
+function reminderPayload(){
+  const p=P();if(!p||!p.notifications)return[];
+  const out=[];
+  const add=(time,title,body,days,date)=>{if(isClock(time)&&!inQuiet(time))out.push({time,title,body,days:days||[],date:date||""})};
+  if(p.diaryReminder)add(p.diaryTime,"Diary SoulSona terbuka","Tulis tiga section hari ini, atau unggah foto diary tulisan tangan.");
+  if(p.trackerReminder)add(p.trackerTime||"20:00","Tracker inti","Cek drink, sleep, dan rest sebelum hari ditutup.");
+  if(p.habitReminder)S.habits.filter(h=>!h.archived&&h.reminderTime).forEach(h=>{
+    let days=[];if(h.scheduleType==="weekdays")days=String(h.scheduleDays).split(",").filter(Boolean).map(Number);
+    add(h.reminderTime,"Habit: "+h.title,h.description||"Check-in habit hari ini.",days);
+  });
+  return out.slice(0,190);
+}
+function scheduleNativeReminders(){try{if(window.Android&&Android.scheduleReminders)Android.scheduleReminders(JSON.stringify(reminderPayload()))}catch(e){}}
+let diaryPopupDismissed="";
+function diaryPopupDue(){
+  const p=P();if(!p||!p.diaryTime||S.diary.some(d=>d.date===today()))return false;
+  const snooze=+localStorage.getItem("soulsona-diary-snooze")||0;
+  return nowJakarta()>=p.diaryTime&&diaryPopupDismissed!==today()&&Date.now()>=snooze;
+}
+
+const pct=(v,t)=>t<=0?0:Math.min(100,Math.round(v/t*100));
+const bar=(v,c)=>`<div class="bar"><div style="width:${v}%;background:${c}"></div></div>`;
+/* XP progresif per blok: naik dari Level L = 200 + 100*floor(L/5). */
+const xpReq=l=>200+100*Math.floor(l/5);
+function xpInfo(total){let l=1,c=Math.max(0,total);while(c>=xpReq(l)){c-=xpReq(l);l++}return{level:l,current:c,target:xpReq(l),remaining:xpReq(l)-c}}
+function award(key,amount,label){if(S.xp_ledger.some(x=>x.key===key))return 0;S.xp_ledger.push({id:uid(),key,amount,label,date:today()});P().xp+=amount;return amount}
+function logOf(date){return S.tracker.find(l=>l.date===date)||{date,drink:0,sleepMin:0,rest:0,badDay:0,frozen:0}}
+function saveLog(l){const i=S.tracker.findIndex(x=>x.date===l.date);if(i>=0)S.tracker[i]=l;else S.tracker.push({id:uid(),...l})}
+function validDay(date){const l=S.tracker.find(x=>x.date===date);if(l&&l.frozen)return true;if(S.diary.some(d=>d.date===date))return true;if(!l)return false;const n=[l.drink>0,l.sleepMin>0,l.rest>0].filter(Boolean).length;return n>=(l.badDay?1:2)}
+function streak(){let d=today();if(!validDay(d))d=shift(d,-1);let n=0;while(validDay(d)){n++;d=shift(d,-1)}return n}
+function grantFreeze(){const n=streak();if(n<7)return;const m=Math.floor(n/7)*7;const start=shift(validDay(today())?today():shift(today(),-1),-(n-1));const key=start+":"+m;if(S.freeze_rewards.some(f=>f.key===key))return;S.freeze_rewards.push({id:uid(),key});if(P().freeze<2)P().freeze++}
+const freezeProgress=()=>{const n=streak();return{streak:n,current:n%7,remaining:7-(n%7),nextAt:n+(7-(n%7))}};
+const trackerTargets=(l=logOf(today()))=>{const p=P();return l.badDay?{drink:Math.ceil(p.drinkTarget/2),sleep:Math.max(240,Math.round(p.sleepTarget*.75)),rest:Math.min(10,p.restTarget)}:{drink:p.drinkTarget,sleep:p.sleepTarget,rest:p.restTarget}};
+let tab="home",page="overview",err="",editingPiece=null,diaryDate=today(),diaryUnlocked=false,bookMode="month",bookPreview=false;
+let selectedHabitDate=today(),habitView=localStorage.getItem("soulsona-habit-view")||"grid",habitDetail=null,habitMonth=today().slice(0,7),editingHabit=null,editingTask=null,editingGoal=null,editingRoutine=null,editingWeakness=null,editingAchievement=null,diaryQuery="",restTimer=null,backsoundState=null;
+let aiTokenDraft="",aiBusy=false,aiPending=null,aiDraft=null,aiFeedback="",aiDiarySummary="",aiSession=null,milestoneCelebration=null,achievementDraft=null;
+function go(t){tab=t;page="overview";err="";render();scrollTo(0,0)}
+function goPage(p){page=p;err="";render();scrollTo(0,0)}
+function fail(m){err=m;render()}
+/* ---------------- Soula, AI Buddy (Gemini via Vercel) ----------------
+   Soula hanya aktif saat dipanggil dari aplikasi. Snapshot konteks sesi
+   hanya hidup di memori selama sesi dibuka dan dibuang saat sesi ditutup.
+   Diary tidak masuk snapshot sesi; diary hanya entry terpilih + consent. */
+function aiSessionSnapshot(){
+  const p=P(),line=(x)=>JSON.stringify(x);
+  return {
+    profile:[`${p.name} · ${p.cls} · Level ${xpInfo(p.xp).level} · Chapter ${p.chapter} · XP ${p.xp} · streak ${streak()} hari · Freeze ${p.freeze}`],
+    goals:S.goals.slice(-100).map(g=>`${g.title} · ${tierLabel(g.tier)} · ${dom(g.domain)} · status ${g.status} · Chapter ${g.chapter}${g.parentId?" · pecahan dari goal "+g.parentId:""} · ${targetText(g)}${g.criteria?" · ukuran berhasil: "+g.criteria:""}`),
+    milestones:S.milestones.map(m=>`${m.title} · goal ${m.goalId} · ${m.done?"tercapai":"belum"} · ${targetText(m)}`),
+    tasks:S.tasks.slice(-120).map(t=>`${t.title} · ${dom(t.domain)} · status ${t.status} · tanggal ${t.dueDate}${t.dueTime?" "+t.dueTime:""}${t.isFirst?" · First Step":""}${t.isRepair?" · Repair Quest":""}`),
+    habits:S.habits.map(h=>`${h.title} · ${dom(h.domain)} · target ${h.target} ${h.unit||"kali"}${h.archived?" · arsip":""}`),
+    habitEntries:S.habit_entries.slice(-90).map(e=>`${e.date} · habit ${S.habits.find(h=>h.id===e.habitId)?.title||e.habitId} · ${e.skip?"skip":e.value}`),
+    tracker:S.tracker.slice(-14).map(l=>`${l.date} · drink ${l.drink} gelas · sleep ${(l.sleepMin/60).toFixed(2)} jam · rest ${l.rest} menit${l.badDay?" · Bad Day":""}${l.frozen?" · Freeze":""}`),
+    routines:routineLines(),
+    weaknesses:S.weaknesses.map(w=>`${w.title} · ${dom(w.domain)}${w.focus?" · fokus Chapter ini":""}`),
+    mistakes:S.mistakes.slice(-30).map(m=>`${m.date} · ${dom(m.domain)} · ${m.what}${m.lesson?" · pelajaran: "+m.lesson:""}`),
+    achievements:S.achievements.slice(-40).map(a=>`${a.date} · ${a.title} · ${dom(a.domain)}${a.caption?" · caption: "+a.caption:""}`),
+    reviews:S.reviews.slice(-12).map(r=>`${r.date} · ${r.kind} · win: ${r.keepWin||"-"} · pola dikurangi: ${r.reducePattern||"-"} · fokus: ${r.nextFocus||"-"} · penyesuaian: ${r.adjustment||"-"}`),
+    progress:[recentSummary(14),recentSummary(60)],
+    summary:"Konteks sesi Soula dari aplikasi; dibuang saat sesi ditutup dan tidak disimpan di Vercel/cloud."
+  };
+}
+function aiContext(){
+  const p=P();
+  if(!aiSession)aiSession={openedAt:today()+" "+nowJakarta()+" Asia/Jakarta",context:aiSessionSnapshot()};
+  return {assistantName:"Soula",personaName:p.name,personaClass:p.cls,level:xpInfo(p.xp).level,chapter:p.chapter,
+    activeDomains:String(p.domains||"").split(",").filter(Boolean).map(dom),
+    timezone:"Asia/Jakarta",localDate:today(),localTime:nowJakarta(),
+    trackerTargets:{drinkGlasses:p.drinkTarget||8,sleepHours:(p.sleepTarget||420)/60,restMinutes:p.restTarget||60},
+    languageStyle:"Bahasa Indonesia santai, akrab, kolaboratif, penuh istilah gim/RPG yang natural dan tidak berlebihan",
+    memorySummary:p.aiMemory||"",sessionContext:aiSession.context};
+}
+function aiCloseSession(){aiPending=null;aiSession=null;aiBusy=false;render()}
+function recentSummary(days){
+  const from=shift(today(),-(days-1));
+  const logs=S.tracker.filter(l=>l.date>=from);
+  const done=S.tasks.filter(t=>t.status==="done"&&t.completedDate>=from).length;
+  const active=S.tasks.filter(t=>t.status==="active").length;
+  const habitDays=S.habit_entries.filter(e=>e.date>=from&&!e.skip).length;
+  const avg=(f)=>logs.length?(logs.reduce((n,l)=>n+f(l),0)/logs.length):0;
+  return `${days} hari terakhir: tracker tercatat ${logs.length} hari, drink rata-rata ${avg(l=>l.drink).toFixed(1)} gelas, `+
+    `tidur rata-rata ${(avg(l=>l.sleepMin)/60).toFixed(1)} jam, rest rata-rata ${Math.round(avg(l=>l.rest))} menit; `+
+    `task selesai ${done}, task aktif ${active}, habit tercatat ${habitDays} kali, streak ${streak()} hari, Freeze ${P().freeze}.`;
+}
+function routineLines(){
+  return S.routines.map(r=>r.kind==="static"
+    ?`${r.title} (${dom(r.domain)}, statis ${String(r.days).split(",").map(d=>["Min","Sen","Sel","Rab","Kam","Jum","Sab"][d]).join("/")}${r.startTime?" "+r.startTime+(r.endTime?"-"+r.endTime:""):""})`
+    :`${r.title} (${dom(r.domain)}, dinamis${r.note?": "+r.note:""})`);
+}
+function weaknessFocusText(){
+  const w=S.weaknesses.find(x=>x.focus)||S.weaknesses[0];
+  return w?`${w.title} (${dom(w.domain)})`:"";
+}
+function aiEndpoint(){
+  let u=(P().aiEndpoint||"").trim().replace(/\/+$/,"");
+  try{const url=new URL(u);if(url.protocol!=="https:"||!url.hostname.endsWith(".vercel.app"))return ""}catch(e){return ""}
+  if(u.endsWith("/api/ai-buddy"))return u;
+  return u+"/api/ai-buddy";
+}
+const validSoulaEndpoint=u=>{if(!u)return true;try{const url=new URL(u);return url.protocol==="https:"&&url.hostname.endsWith(".vercel.app")}catch(e){return false}};
+/* Pratinjau konteks dulu; request hanya jalan setelah pengguna menekan Kirim. */
+function aiAsk(task,payload,label,onResult){
+  if(!aiEndpoint()||!(P().aiToken||"").trim())
+    return fail("Soula belum diatur. Isi endpoint Vercel dan app token di Profile > Soula.");
+  aiPending={task,payload,label,onResult};err="";render();
+}
+async function aiSend(){
+  const req=aiPending;if(!req||aiBusy)return;
+  aiBusy=true;render();
+  try{
+    const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),30000);
+    const res=await fetch(aiEndpoint(),{method:"POST",signal:ctl.signal,
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+P().aiToken.trim()},
+      body:JSON.stringify({task:req.task,payload:req.payload})});
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>null);
+    if(!res.ok||!data||!data.ok)throw new Error(data?.error?.message||("HTTP "+res.status));
+    aiPending=null;aiSession=null;aiBusy=false;req.onResult(data.result);
+  }catch(e){
+    aiBusy=false;
+    fail("Soula gagal: "+(e.name==="AbortError"?"tidak ada jawaban 30 detik.":e.message));
+  }
+}
+function aiPreviewModal(){
+  if(!aiPending)return "";
+  const shown=JSON.parse(JSON.stringify(aiPending.payload));
+  if(shown.photoBase64)shown.photoBase64="[foto terpilih, "+Math.round(shown.photoBase64.length/1024)+" KB base64]";
+  return `<div class="modal" role="dialog" aria-modal="true"><div class="notice">
+    <span class="stamp">SOULA</span><h2>${esc(aiPending.label)}</h2>
+    <p class="dim small">Soula hanya aktif karena kamu memanggilnya. Ini seluruh konteks aplikasi relevan untuk sesi ini yang akan dikirim ke endpoint Vercel milikmu, lalu ke Gemini. Konteks sesi dibuang saat sesi ditutup dan tidak disimpan di Vercel/cloud. Diary tidak masuk konteks sesi; diary hanya entry terpilih dengan persetujuan eksplisit.</p>
+    <pre style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;background:var(--surface2);padding:10px;border-radius:12px 6px 12px 6px;font-size:12px">${esc(JSON.stringify(shown,null,2))}</pre>
+    ${aiPending.task==="diary_summary"?'<p class="err">Peringatan privasi: free tier Gemini dapat memakai konten terkirim untuk meningkatkan produk Google. Jangan kirim diary yang sangat sensitif.</p>':""}
+    <div class="row"><button class="btn grow" ${aiBusy?"disabled":""} onclick="aiCloseSession()">Tutup sesi Soula</button>
+    <button class="btn gold grow" ${aiBusy?"disabled":""} onclick="aiSend()">${aiBusy?"Mengirim…":"Kirim ke Soula"}</button></div></div></div>`;
+}
+
+const piecesOf=g=>S.goals.filter(x=>x.parentId===g.id).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
+function breakdown(g){const pieces=piecesOf(g);const ms=S.milestones.filter(m=>m.goalId===g.id);const ids=[g.id,...pieces.map(p=>p.id)];const fs=S.tasks.filter(t=>ids.includes(t.goalId)&&t.isGoalFirst);const first=fs.find(t=>t.status==="active"&&t.isFirst)||fs.find(t=>t.status==="active")||fs[0]||null;return{pieces,ms,first,complete:(pieces.length>0||ms.length>0)&&!!first}}
+function progress(g){if(g.status==="done")return 100;const p=piecesOf(g),m=S.milestones.filter(x=>x.goalId===g.id);const t=p.length+m.length;return t?pct(p.filter(x=>x.status==="done").length+m.filter(x=>x.done).length,t):null}
+const targetText=x=>x.targetDate?`target ${fmtS(x.targetDate)}${x.targetTime?" · "+x.targetTime:""}`:"tanpa target tanggal";
+const tierLabel=t=>t==="major"?"Major goal":t==="middle"?"Middle goal / Project":"Minor goal";
+
+/* ---------------- Essential Setup ---------------- */
+function onboarding(){
+  return `<div class="notice"><span class="stamp">ESSENTIAL SETUP</span>
+  <h1>Selamat datang di SoulSona Guild</h1>
+  <p class="dim">Persona, cakupan hidup, jadwal utama, main goal, First Step, dan target inti. Routine lengkap dan daftar kelemahan diisi nanti di Deep Setup. Semua data tersimpan lokal di ponsel ini.</p>
+  <label class="lbl">Nama persona</label><input id="o-name" class="input" autocomplete="off">
+  <label class="lbl">Class</label>${classSelect("o-cls","Scholar")}
+  <label class="lbl">Cakupan hidup aktif</label>${scopeChecks("o",["self","school"])}
+  <p class="dim small">Dipakai untuk mengelompokkan goal, task, habit, mistake, dan achievement.</p>
+  <h2>Jadwal utama</h2>
+  <label class="lbl">Nama jadwal statis utama</label><input id="o-routine" class="input" placeholder="mis. Kuliah / Kerja">
+  <label class="lbl">Hari</label><div class="row">${[["1","Sen"],["2","Sel"],["3","Rab"],["4","Kam"],["5","Jum"],["6","Sab"],["0","Min"]].map(d=>`<label class="chip" style="padding:8px"><input type="checkbox" class="o-day" value="${d[0]}" ${["1","2","3","4","5"].includes(d[0])?"checked":""}> ${d[1]}</label>`).join("")}</div>
+  <div class="grid2"><div><label class="lbl">Mulai (24 jam)</label>${timeInput("o-rstart","09:00")}</div>
+  <div><label class="lbl">Selesai (24 jam)</label>${timeInput("o-rend","15:00")}</div></div>
+  <h2>Main goal Chapter 1</h2>
+  <label class="lbl">Hasil yang kamu inginkan</label><input id="o-goal" class="input" placeholder="mis. Lulus tepat waktu">
+  <label class="lbl">Cakupan main goal</label>${domSelect("o-dom","school")}
+  <label class="lbl">Ukuran berhasil (opsional)</label><input id="o-criteria" class="input" placeholder="mis. Skripsi di-ACC dan revisi selesai">
+  <div class="grid2"><div><label class="lbl">Target tanggal goal (opsional)</label><input id="o-gdate" type="date" class="input"></div>
+  <div><label class="lbl">Jam target (opsional)</label>${timeInput("o-gtime","")}</div></div>
+  <label class="lbl">First Step — task konkret pertama</label><input id="o-fs" class="input" placeholder="mis. Buka database jurnal, simpan 3 judul">
+  <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="o-fsdate" type="date" class="input" value="${today()}"></div>
+  <div><label class="lbl">Jam (opsional)</label>${timeInput("o-fstime","")}</div></div>
+  <h2>Target inti</h2>
+  <div class="grid2"><div><label class="lbl">Drink (gelas/hari)</label><input id="o-drink" type="number" min="1" max="30" class="input" value="8"></div>
+  <div><label class="lbl">Isi satu gelas (ml)</label><input id="o-drinkml" type="number" min="50" max="2000" step="50" class="input" value="250"></div>
+  <div><label class="lbl">Target tidur (jam)</label><input id="o-sleep" type="number" min="3" max="14" step="0.5" class="input" value="7"></div>
+  <div><label class="lbl">Jam tidur target</label>${timeInput("o-sleeptime","23:30")}</div>
+  <div><label class="lbl">Jam bangun target</label>${timeInput("o-wake","06:30")}</div>
+  <div><label class="lbl">Rest (menit/hari)</label><input id="o-rest" type="number" min="0" max="600" class="input" value="60"></div>
+  <div><label class="lbl">Diary dibuka jam</label>${timeInput("o-diary","21:00")}</div>
+  <div><label class="lbl">Reminder tracker jam</label>${timeInput("o-trackertime","20:00")}</div></div>
+  ${err?`<p class="err">${esc(err)}</p>`:""}
+  <p><button class="btn gold wide" onclick="finishOnboarding()">Mulai Chapter 1</button></p></div>`;
+}
+function finishOnboarding(){
+  const v=id=>$(id).value.trim();
+  if(!v("o-name")||!v("o-goal")||!v("o-fs")||!v("o-fsdate"))return fail("Nama, main goal, First Step, dan tanggal task wajib diisi.");
+  if(!readScopes("o"))return fail("Pilih minimal satu cakupan hidup aktif.");
+  for(const id of["o-sleeptime","o-wake","o-diary","o-trackertime"])if(!isClock(v(id)))return fail("Semua jam wajib format 24 jam HH:MM.");
+  if(v("o-gtime")&&(!v("o-gdate")||!isClock(v("o-gtime"))))return fail("Jam target goal butuh tanggal dan format HH:MM.");
+  if(v("o-fstime")&&!isClock(v("o-fstime")))return fail("Jam First Step harus HH:MM.");
+  const routineDays=[...document.querySelectorAll(".o-day:checked")].map(x=>x.value).join(",");
+  if(v("o-routine")&&(!routineDays||!isClock(v("o-rstart"))||!isClock(v("o-rend"))))return fail("Jadwal utama butuh hari, jam mulai, dan jam selesai HH:MM.");
+  S.profile=[{id:1,name:v("o-name"),cls:v("o-cls"),domains:readScopes("o"),drinkTarget:Math.max(1,+v("o-drink")||8),drinkMl:Math.max(50,+v("o-drinkml")||250),sleepTarget:Math.round(Math.min(14,Math.max(3,+v("o-sleep")||7))*60),sleepTime:v("o-sleeptime"),wakeTime:v("o-wake"),restTarget:Math.max(0,+v("o-rest")||60),diaryTime:v("o-diary"),xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:v("o-trackertime"),quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""}];
+  const g={id:uid(),tier:"major",title:v("o-goal"),domain:v("o-dom"),parentId:0,criteria:v("o-criteria"),targetDate:v("o-gdate"),targetTime:v("o-gtime"),sortOrder:1,status:"active",chapter:1,completedDate:"",note:""};
+  S.goals.push(g);
+  S.tasks.push({id:uid(),title:v("o-fs"),domain:g.domain,goalId:g.id,dueDate:v("o-fsdate"),dueTime:v("o-fstime"),status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:"",note:"",estimateMin:0,weaknessId:0,mistakeId:0});
+  if(v("o-routine"))S.routines.push({id:uid(),kind:"static",title:v("o-routine"),domain:v("o-dom"),days:routineDays,startTime:v("o-rstart"),endTime:v("o-rend"),note:"Jadwal utama dari Essential Setup",targetCount:0,active:1});
+  award("setup:chapter1",30,"Essential Setup");
+  err="";save();render();
+}
+/* ---------------- Home ---------------- */
+function statusRows(){
+  const p=P(),l=logOf(today()),t=trackerTargets(l),fp=freezeProgress();
+  const rows=[
+    ["HP · Sleep",l.sleepMin?`${(l.sleepMin/60).toLocaleString("id-ID",{maximumFractionDigits:2})}/${(t.sleep/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam`:`belum dicatat · target ${(t.sleep/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam`,l.sleepMin?(l.sleepMin>=t.sleep?"target tercapai":`kurang ${((t.sleep-l.sleepMin)/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam`):`${p.sleepTime}–${p.wakeTime||""}`,pct(l.sleepMin,t.sleep),"var(--hp)"],
+    ["MP · Drink",`${l.drink}/${t.drink} gelas`,`${l.drink*(p.drinkMl||250)} ml${l.drink>=t.drink?" · target tercapai":` · kurang ${t.drink-l.drink} gelas`}`,pct(l.drink,t.drink),"var(--mp)"],
+    ["Stamina · Rest",`${l.rest}/${t.rest} menit`,l.rest>=t.rest?"target tercapai":`kurang ${t.rest-l.rest} menit`,pct(l.rest,t.rest),"var(--st)"]];
+  return `<div style="border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);margin-top:18px">
+  ${rows.map(r=>`<div class="status"><span style="color:${r[4]};font-weight:700;font-size:13px">${r[0]}</span>
+  <span style="text-align:right"><strong>${r[1]}</strong> <span class="dim small">${r[2]}</span></span>${bar(r[3],r[4])}</div>`).join("")}
+  <p class="dim small" style="margin:10px 0">Freeze ${p.freeze}/2 · progres Freeze berikutnya ${fp.current}/7 hari streak${l.badDay?" · Bad Day Mode aktif, target hari ini diturunkan":""}${l.frozen?" · hari ini di-Freeze":""}</p></div>`;
+}
+function home(){
+  const p=P(),x=xpInfo(p.xp),active=S.tasks.filter(t=>t.status==="active");
+  const fs=active.find(t=>t.isFirst)||active[0];
+  const major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter);
+  const b=major?breakdown(major):null;
+  const pages=[["habits","Habits",S.habits.length?S.habits.filter(h=>!h.archived).length+" habit":"Belum ada habit"],["tasks","Tasks",active.length+" aktif"],["goals","Goals",major&&!b.complete?"Main goal belum dipecah":S.goals.filter(g=>g.status==="active").length+" goal aktif"],["schedule","Jadwal","Routine dan task hari ini"],["tracker","Tracker","Drink, sleep, rest"],["mistake","Mistake","Catat, lalu Repair Quest"],["achievement","Achievement",S.achievements.length+" tersimpan"],["new-task","New Task","Tindakan konkret, wajib bertanggal"]];
+  return `<header><div class="row small dim" style="justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px">
+  <span>${fmt(today())} · Chapter ${p.chapter}</span><span>streak ${streak()} hari · Freeze ${p.freeze}/2 · berikutnya ${freezeProgress().current}/7</span></div>
+  <div class="row" style="margin-top:14px"><div class="grow"><h1 style="margin:0">${esc(p.name)}</h1><p class="dim">${esc(p.cls)} · Level ${x.level}</p></div>
+  <img class="hero" src="guild-hall.webp" alt=""></div>
+  <div class="row small" style="justify-content:space-between"><strong>XP ${x.current}/${x.target}</strong><span class="dim">${x.remaining} XP lagi ke Level ${x.level+1}</span></div>
+  <div class="pixel">${Array.from({length:20},(_,i)=>`<span><i style="width:${Math.max(0,Math.min(100,(x.current-i*x.target/20)/(x.target/20)*100))}%"></i></span>`).join("")}</div>
+  ${statusRows()}</header>
+  <section class="notice" style="margin-top:20px"><span class="stamp">FIRST STEP</span>
+  ${fs?`<h2>${esc(fs.title)}</h2><p class="dim small">Task · ${fmtS(fs.dueDate)}${fs.dueTime?" · "+fs.dueTime:""} · ${dom(fs.domain)}${fs.isRepair?" · Repair Quest":""}</p>
+  <button class="btn gold wide" onclick="doneTask(${fs.id})">Selesaikan task</button>`
+  :`<h2>Belum ada task aktif</h2><p class="dim">Langkah berikutnya perlu menjadi task konkret bertanggal.</p><button class="btn gold" onclick="goPage('new-task')">Task baru</button>`}
+  ${major?`<p style="margin-top:16px">Main goal Chapter ${p.chapter}: <strong class="q">${esc(major.title)}</strong><br><span class="dim small">${targetText(major)}${b.complete?" · progress "+(progress(major)??0)+"%":""}</span></p>
+  ${b.complete?"":`<p><span class="chip" style="color:var(--seal)">Belum dipecah</span></p><button class="btn gold wide" onclick="goPage('goals')">Pecah goal dulu</button>`}`:""}
+  </section>
+  <h2>Buka halaman</h2><p class="dim small">diary ${S.diary.some(d=>d.date===today())?"sudah ditulis":"belum · "+p.diaryTime}</p>
+  ${pages.map(x=>`<button class="access" onclick="goPage('${x[0]}')"><span class="grow"><strong class="q">${x[1]}</strong><br><span class="dim small">${x[2]}</span></span><span>›</span></button>`).join("")}`;
+}
+function doneTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.status="done";t.completedDate=today();t.isFirst=0;award("task:"+id,t.isRepair?25:20,t.title);grantFreeze();save();render()}
+function reopenTask(id){const t=S.tasks.find(x=>x.id===id);t.status="active";t.completedDate="";save();render()}
+/* ---------------- Tracker ---------------- */
+function trackerPage(){
+  const p=P(),l=logOf(today()),t=trackerTargets(l),fp=freezeProgress();
+  return `<h1>Tracker inti</h1><p class="dim">HP = Sleep · MP = Drink · Stamina = Rest. Koreksi angka langsung bila catatanmu meleset.</p>${err?`<p class="err">${esc(err)}</p>`:""}${statusRows()}
+  <div class="card"><h2><span style="color:var(--mp)">MP</span> · Drink Water</h2>
+  <p class="dim small">1 gelas = ${p.drinkMl||250} ml · tercatat ${l.drink*(p.drinkMl||250)} ml dari target ${t.drink*(p.drinkMl||250)} ml.</p>
+  <div class="row"><button class="btn" onclick="bump('drink',-1)">−1</button><button class="btn grow" onclick="bump('drink',1)">+1 gelas</button></div>
+  <div class="grid2"><div><label class="lbl">Koreksi gelas</label><input id="drink-exact" type="number" min="0" max="50" class="input" value="${l.drink}"></div>
+  <div><label class="lbl">Atau total ml</label><input id="drink-ml" type="number" min="0" max="10000" step="50" class="input" value="${l.drink*(p.drinkMl||250)}"></div></div>
+  <p><button class="btn wide" onclick="saveDrinkExact()">Simpan koreksi drink</button></p></div>
+  <div class="card"><h2><span style="color:var(--hp)">HP</span> · Sleep Schedule</h2>
+  <p class="dim small">Target ${p.sleepTime}–${p.wakeTime||"—"} · ${(t.sleep/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam${l.badDay?" (Bad Day)":""}.</p>
+  <div class="grid2"><div><label class="lbl">Mulai tidur</label>${timeInput("sleep-start",l.sleepStart||p.sleepTime)}</div>
+  <div><label class="lbl">Bangun</label>${timeInput("sleep-wake",l.wakeTime||p.wakeTime)}</div></div>
+  <label class="lbl">Atau durasi tidur semalam (jam)</label><input id="sleep-h" type="number" min="0" max="24" step="0.25" class="input" value="${l.sleepMin?l.sleepMin/60:""}">
+  <label class="lbl">Kualitas tidur</label><select id="sleep-quality" class="input"><option value="0">Belum dinilai</option>${[[1,"1 · buruk"],[2,"2 · kurang"],[3,"3 · cukup"],[4,"4 · baik"],[5,"5 · sangat baik"]].map(x=>`<option value="${x[0]}" ${l.sleepQuality===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select>
+  <p><button class="btn gold wide" onclick="saveSleep()">Simpan tidur</button></p></div>
+  <div class="card"><h2><span style="color:var(--st)">Stamina</span> · Take Rest</h2>
+  <div class="row"><button class="btn" onclick="bump('rest',-10)">−10</button><button class="btn grow" onclick="bump('rest',10)">+10 menit</button><button class="btn grow" onclick="bump('rest',20)">+20 menit</button></div>
+  <label class="lbl">Koreksi rest (menit)</label><input id="rest-exact" type="number" min="0" max="1440" class="input" value="${l.rest}">
+  <p><button class="btn wide" onclick="saveRestExact()">Simpan koreksi rest</button></p>
+  <h3>Timer rest</h3><p class="dim small">${restTimer?`Timer berjalan sejak ${restTimer.label}; selesai akan menambah ${restTimer.minutes} menit.`:"Pilih durasi, istirahat sungguhan, lalu timer mencatatnya."}</p>
+  <div class="row">${[5,10,20,30].map(n=>`<button class="btn grow" ${restTimer?"disabled":""} onclick="startRestTimer(${n})">${n} mnt</button>`).join("")}
+  ${restTimer?'<button class="btn danger" onclick="cancelRestTimer()">Batal timer</button>':""}</div></div>
+  <div class="card"><h2>Bad Day & Freeze</h2>
+  <p class="dim">Bad Day menurunkan target drink/rest dan sleep menjadi 75% (minimal 4 jam). Freeze mulai dari 0: +1 setiap milestone streak 7 hari, maksimal 2. Saldo ${p.freeze}/2 · streak ${fp.streak} hari · Freeze berikutnya ${fp.current}/7.</p>
+  <div class="row"><button class="btn ${l.badDay?"gold":""}" onclick="toggleBad()">Bad Day Mode${l.badDay?": aktif":""}</button>
+  <button class="btn" ${p.freeze<1||l.frozen||validDay(today())?"disabled":""} onclick="useFreeze()">Pakai Freeze hari ini</button></div>
+  ${l.frozen?'<p>Hari ini di-Freeze (cheat day)</p>':""}
+  ${p.freeze<1?'<p class="dim small">Belum ada Freeze. Capai streak 7 hari untuk mendapat 1.</p>':""}</div>`;
+}
+function bump(k,n){const l={...logOf(today())};l[k]=Math.max(0,Math.min(k==="drink"?50:1440,(l[k]||0)+n));if(k==="drink")l.drinkMl=l.drink*(P().drinkMl||250);saveLog(l);if(l[k]>0)award("tracker:"+k+":"+today(),10,k);grantFreeze();save();render()}
+function saveDrinkExact(){const l={...logOf(today())};const ml=+$("drink-ml").value,glasses=+$("drink-exact").value;
+  l.drink=Math.max(0,Math.min(50,Math.round(ml>0&&ml!==l.drink*(P().drinkMl||250)?ml/(P().drinkMl||250):glasses)));
+  l.drinkMl=l.drink*(P().drinkMl||250);saveLog(l);if(l.drink)award("tracker:drink:"+today(),10,"drink");grantFreeze();err="";save();render()}
+function sleepMinutesFromClock(start,wake){if(!isClock(start)||!isClock(wake))return 0;const a=+start.slice(0,2)*60+ +start.slice(3),b=+wake.slice(0,2)*60+ +wake.slice(3);return b>a?b-a:b+1440-a}
+function saveSleep(){const l={...logOf(today())};const start=$("sleep-start").value,wake=$("sleep-wake").value;
+  if((start&&!isClock(start))||(wake&&!isClock(wake)))return fail("Jam tidur/bangun harus HH:MM.");
+  const byClock=sleepMinutesFromClock(start,wake),byHours=Math.round((+$("sleep-h").value||0)*60);
+  l.sleepMin=Math.max(0,Math.min(1440,byHours||byClock));l.sleepStart=start;l.wakeTime=wake;l.sleepQuality=+$("sleep-quality").value||0;
+  saveLog(l);if(l.sleepMin)award("tracker:sleep:"+today(),10,"sleep");grantFreeze();err="";save();render()}
+function saveRestExact(){const l={...logOf(today())};l.rest=Math.max(0,Math.min(1440,+$("rest-exact").value||0));saveLog(l);if(l.rest)award("tracker:rest:"+today(),10,"rest");grantFreeze();err="";save();render()}
+function startRestTimer(minutes){if(restTimer)return;const id=setTimeout(()=>{restTimer=null;bump("rest",minutes)},minutes*60000);
+  restTimer={id,minutes,label:nowJakarta()};render()}
+function cancelRestTimer(){if(restTimer)clearTimeout(restTimer.id);restTimer=null;render()}
+function toggleBad(){const l={...logOf(today())};l.badDay=l.badDay?0:1;saveLog(l);save();render()}
+function useFreeze(){if(P().freeze<1||validDay(today()))return;const l={...logOf(today())};l.frozen=1;saveLog(l);P().freeze--;grantFreeze();save();render()}
+
+/* ---------------- Goals, pecahan, tasks ---------------- */
+function pieceFields(prefix,x){
+  x=x||{title:"",tier:"middle",domain:"school",criteria:"",targetDate:"",targetTime:""};
+  return `<label class="lbl">Pecahan goal — hasil yang diinginkan</label><input id="${prefix}-title" class="input" value="${esc(x.title)}">
+  <label class="lbl">Tingkat</label><select id="${prefix}-tier" class="input"><option value="middle" ${x.tier==="middle"?"selected":""}>Middle — Project</option><option value="minor" ${x.tier==="minor"?"selected":""}>Minor — Hasil kecil</option></select>
+  <label class="lbl">Cakupan</label>${domSelect(prefix+"-dom",x.domain)}
+  <label class="lbl">Ukuran berhasil / deskripsi (opsional)</label><input id="${prefix}-crit" class="input" value="${esc(x.criteria)}">
+  <div class="grid2"><div><label class="lbl">Target tanggal (opsional)</label><input id="${prefix}-date" type="date" class="input" value="${x.targetDate||""}"></div>
+  <div><label class="lbl">Jam target (opsional)</label>${timeInput(prefix+"-time",x.targetTime)}</div></div>
+  <p class="dim small">Waktu pecahan boleh dikosongkan. Yang wajib bertanggal hanya task.</p>`;
+}
+function readPiece(prefix){
+  const x={title:$(prefix+"-title").value.trim(),tier:$(prefix+"-tier").value,domain:$(prefix+"-dom").value,criteria:$(prefix+"-crit").value.trim(),targetDate:$(prefix+"-date").value,targetTime:$(prefix+"-time").value};
+  if(!x.title)return fail("Judul pecahan goal belum diisi."),null;
+  if(x.targetTime&&!x.targetDate)return fail("Jam target butuh tanggal target."),null;
+  if(x.targetTime&&!isClock(x.targetTime))return fail("Jam target harus 24 jam HH:MM."),null;
+  return x;
+}
+function piecesEditor(g){
+  const pieces=piecesOf(g);
+  return `<div>${pieces.length?`<ol class="ledger" style="list-style:none;padding:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  ${pieces.map((x,i)=>`<li style="padding:12px 0">${editingPiece===x.id?`${pieceFields("ep",x)}
+    <div class="row"><button class="btn ghost" onclick="editingPiece=null;render()">Batal</button><button class="btn gold grow" onclick="savePiece(${x.id})">Simpan pecahan</button></div>`
+  :`<div class="row" style="align-items:flex-start"><span class="dim">${i+1}.</span>
+    <input type="checkbox" ${x.status==="done"?"checked":""} onchange="toggleGoal(${x.id},this.checked)" style="width:20px;height:20px">
+    <div class="grow"><strong class="q" ${x.status==="done"?'style="text-decoration:line-through;color:var(--dim)"':""}>${esc(x.title)}</strong><br>
+    <span class="chip">${tierLabel(x.tier)}</span><span class="chip">${dom(x.domain)}</span><span class="chip">${targetText(x)}</span>${x.status==="done"?'<span class="chip">tercapai</span>':""}
+    ${x.criteria?`<div class="dim small">Tercapai jika: ${esc(x.criteria)}</div>`:""}
+    <div class="row" style="margin-top:7px"><button class="btn" ${i===0?"disabled":""} onclick="movePiece(${g.id},${i},-1)">↑</button>
+    <button class="btn" ${i===pieces.length-1?"disabled":""} onclick="movePiece(${g.id},${i},1)">↓</button>
+    <button class="btn" onclick="editingPiece=${x.id};render()">Edit</button>
+    <button class="btn ghost danger" onclick="deleteGoal(${x.id})">Hapus</button></div></div></div>`}</li>`).join("")}</ol>`
+  :'<p class="dim">Belum ada pecahan goal.</p>'}
+  <details><summary style="cursor:pointer;font-weight:700;padding:10px 0">Tambah pecahan goal</summary>
+  ${pieceFields("np",{title:"",tier:"middle",domain:g.domain,criteria:"",targetDate:"",targetTime:""})}
+  <button class="btn gold wide" onclick="addPiece(${g.id})">Simpan pecahan goal</button></details></div>`;
+}
+function addPiece(parentId){const x=readPiece("np");if(!x)return;const g=S.goals.find(a=>a.id===parentId);const sib=piecesOf(g);
+  S.goals.push({id:uid(),...x,parentId,sortOrder:(sib.at(-1)?.sortOrder||0)+1,status:"active",chapter:g.chapter,completedDate:""});err="";save();render()}
+function savePiece(id){const x=readPiece("ep");if(!x)return;Object.assign(S.goals.find(g=>g.id===id),x);editingPiece=null;err="";save();render()}
+function movePiece(parentId,i,d){const g=S.goals.find(a=>a.id===parentId),p=piecesOf(g);const a=p[i],b=p[i+d];if(!a||!b)return;const t=a.sortOrder;a.sortOrder=b.sortOrder;b.sortOrder=t;save();render()}
+function deleteGoal(id){S.goals=S.goals.filter(g=>g.id!==id);S.goals.forEach(g=>{if(g.parentId===id)g.parentId=0});S.tasks.forEach(t=>{if(t.goalId===id){t.goalId=0;t.isGoalFirst=0}});S.milestones=S.milestones.filter(m=>m.goalId!==id);save();render()}
+function toggleGoal(id,done){const g=S.goals.find(x=>x.id===id);if(done&&g.tier==="major"&&!breakdown(g).complete)return fail("Main goal belum dipecah.");g.status=done?"done":"active";g.completedDate=done?today():"";if(done){const xp=award("goal:"+id,g.tier==="major"?500:g.tier==="middle"?150:50,g.title);celebrateMilestone(g.title,xp,g.parentId?S.goals.find(x=>x.id===g.parentId):g)}save();render()}
+
+function setGoalStatus(id,status){const g=S.goals.find(x=>x.id===id);if(!g)return;
+  if(status==="done")return toggleGoal(id,true);
+  g.status=status;if(status!=="done")g.completedDate="";save();render()}
+function saveGoalEdit(id){const x=readPiece("eg");if(!x)return;const g=S.goals.find(a=>a.id===id);
+  if(g.tier==="major"&&x.tier!=="major")return fail("Main goal tetap major; pecahannya yang middle/minor.");
+  Object.assign(g,x,{note:$("eg-note")?.value.trim()||""});editingGoal=null;err="";save();render()}
+function goalEditor(g){return `${pieceFields("eg",g)}<label class="lbl">Catatan / pendekatan</label><textarea id="eg-note" class="input" rows="2">${esc(g.note||"")}</textarea>
+  <div class="row"><button class="btn grow" onclick="editingGoal=null;render()">Batal</button><button class="btn gold grow" onclick="saveGoalEdit(${g.id})">Simpan goal</button></div>`}
+function milestoneManager(g){
+  const ms=S.milestones.filter(m=>m.goalId===g.id).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
+  return `<h3>Milestone</h3><p class="dim small">Checkpoint yang bisa diapresiasi satu per satu; XP +50 hanya sekali per milestone.</p>
+  ${ms.length?`<div class="ledger">${ms.map((m,i)=>`<div style="padding:10px 0">
+    <div class="row" style="align-items:flex-start"><input type="checkbox" ${m.done?"checked":""} onchange="toggleMilestone(${m.id},this.checked)" style="width:20px;height:20px">
+    <span class="grow"><strong class="q">${esc(m.title)}</strong><br><span class="chip">${targetText(m)}</span>${m.done?'<span class="chip">tercapai</span>':""}
+    ${m.criteria?`<br><span class="dim small">Tercapai jika: ${esc(m.criteria)}</span>`:""}</span></div>
+    <details><summary>Edit milestone</summary>
+    <label class="lbl">Judul</label><input id="ms-title-${m.id}" class="input" value="${esc(m.title)}">
+    <label class="lbl">Ukuran berhasil</label><input id="ms-crit-${m.id}" class="input" value="${esc(m.criteria||"")}">
+    <div class="grid2"><div><label class="lbl">Target tanggal (opsional)</label><input id="msd-${m.id}" type="date" class="input" value="${m.targetDate||""}"></div>
+    <div><label class="lbl">Jam target (opsional)</label>${timeInput("mst-"+m.id,m.targetTime)}</div></div>
+    <div class="row"><button class="btn" ${i===0?"disabled":""} onclick="moveMilestone(${g.id},${i},-1)">↑</button>
+    <button class="btn" ${i===ms.length-1?"disabled":""} onclick="moveMilestone(${g.id},${i},1)">↓</button>
+    <button class="btn gold grow" onclick="saveMilestone(${m.id})">Simpan</button>
+    <button class="btn ghost danger" onclick="deleteMilestone(${m.id})">Hapus</button></div></details></div>`).join("")}</div>`:'<p class="dim">Belum ada milestone.</p>'}
+  <details><summary>Tambah milestone</summary>
+  <label class="lbl">Checkpoint</label><input id="nm-title" class="input" placeholder="mis. Proposal di-ACC pembimbing">
+  <label class="lbl">Ukuran berhasil (opsional)</label><input id="nm-crit" class="input">
+  <div class="grid2"><div><label class="lbl">Target tanggal (opsional)</label><input id="nm-date" type="date" class="input"></div>
+  <div><label class="lbl">Jam target (opsional)</label>${timeInput("nm-time","")}</div></div>
+  <p><button class="btn gold wide" onclick="addMilestone(${g.id})">Simpan milestone</button></p></details>`;
+}
+function addMilestone(goalId){const title=$("nm-title").value.trim();if(!title)return fail("Milestone belum diisi.");
+  if($("nm-time").value&&(!$("nm-date").value||!isClock($("nm-time").value)))return fail("Jam milestone butuh tanggal dan format HH:MM.");
+  const ms=S.milestones.filter(m=>m.goalId===goalId);
+  S.milestones.push({id:uid(),goalId,title,done:0,targetDate:$("nm-date").value,targetTime:$("nm-time").value,criteria:$("nm-crit").value.trim(),sortOrder:(ms.at(-1)?.sortOrder||0)+1});
+  err="";save();render()}
+function saveMilestone(id){const m=S.milestones.find(x=>x.id===id);const title=$("ms-title-"+id).value.trim();if(!title)return fail("Milestone belum diisi.");
+  m.title=title;m.criteria=$("ms-crit-"+id).value.trim();m.targetDate=$("msd-"+id).value;m.targetTime=$("mst-"+id).value;
+  if(m.targetTime&&(!m.targetDate||!isClock(m.targetTime)))return fail("Jam milestone butuh tanggal dan format HH:MM.");
+  err="";save();render()}
+function moveMilestone(goalId,i,d){const ms=S.milestones.filter(m=>m.goalId===goalId).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
+  const a=ms[i],b=ms[i+d];if(!a||!b)return;const t=a.sortOrder;a.sortOrder=b.sortOrder;b.sortOrder=t;save();render()}
+function deleteMilestone(id){S.milestones=S.milestones.filter(m=>m.id!==id);save();render()}
+function addExploreStep(goalId,kind){
+  const g=S.goals.find(x=>x.id===goalId);if(!g)return;
+  const titles={research:`Riset contoh untuk: ${g.title}`,ask:`Tanya satu orang yang pernah: ${g.title}`,example:`Cari satu contoh jadi untuk: ${g.title}`,small:`Coba versi terkecil dari: ${g.title}`};
+  S.tasks.push({id:uid(),title:titles[kind]||titles.small,domain:g.domain,goalId:g.id,dueDate:today(),dueTime:"",status:"active",isFirst:0,isGoalFirst:0,isRepair:0,completedDate:"",note:"Langkah eksplorasi: aku belum tahu caranya.",estimateMin:25,weaknessId:0,mistakeId:0});
+  save();goPage("tasks");
+}
+function aiBreakdown(goalId){
+  const g=S.goals.find(x=>x.id===goalId);if(!g)return;
+  aiAsk("breakdown_goal",{context:aiContext(),title:g.title,outcome:g.criteria||"",criteria:g.criteria||"",
+    domain:g.domain,targetDate:g.targetDate||"",targetTime:g.targetTime||"",today:today(),
+    doneSteps:S.milestones.filter(m=>m.goalId===g.id&&m.done).map(m=>m.title),
+    existingPieces:piecesOf(g).map(x=>x.title),
+    routines:routineLines(),weaknessFocus:weaknessFocusText(),recentSummary:recentSummary(14)},
+    "Saran pecahan main goal",
+    result=>{aiDraft={goalId:g.id,pieces:result.pieces,firstStep:result.firstStep,note:result.note||""};err="";render()});
+}
+function aiDraftEditor(g){
+  const d=aiDraft;
+  return `<section class="card" style="border-style:dashed"><h3>Draf Soula — tinjau & edit dulu</h3>
+  ${d.note?`<p class="dim small">${esc(d.note)}</p>`:""}
+  ${d.pieces.map((x,i)=>`<div style="padding:8px 0;border-top:1px solid var(--border)">
+    <label class="lbl">Pecahan ${i+1} — hasil yang diinginkan</label><input id="ai-p${i}-title" class="input" value="${esc(x.title)}">
+    <div class="grid2"><div><label class="lbl">Tingkat</label><select id="ai-p${i}-tier" class="input">
+      <option value="middle" ${x.tier==="middle"?"selected":""}>Middle</option><option value="minor" ${x.tier==="minor"?"selected":""}>Minor</option></select></div>
+    <div><label class="lbl">Cakupan</label>${domSelect("ai-p"+i+"-dom",x.domain)}</div></div>
+    <label class="lbl">Ukuran berhasil</label><input id="ai-p${i}-crit" class="input" value="${esc(x.criteria)}">
+    <div class="grid2"><div><label class="lbl">Target tanggal (opsional)</label><input id="ai-p${i}-date" type="date" class="input" value="${x.targetDate||""}"></div>
+    <div><label class="lbl">Jam target (opsional)</label>${timeInput("ai-p"+i+"-time",x.targetTime)}</div></div></div>`).join("")}
+  <label class="lbl">First Step (task konkret)</label><input id="ai-fs-title" class="input" value="${esc(d.firstStep.title)}">
+  ${d.firstStep.reason?`<p class="dim small">${esc(d.firstStep.reason)}</p>`:""}
+  <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="ai-fs-date" type="date" class="input" value="${d.firstStep.dueDate||today()}"></div>
+  <div><label class="lbl">Jam (opsional)</label>${timeInput("ai-fs-time",d.firstStep.dueTime)}</div></div>
+  <div class="row"><button class="btn grow" onclick="aiDraft=null;render()">Buang draf</button>
+  <button class="btn gold grow" onclick="saveAiDraft(${g.id})">Simpan pecahan + First Step</button></div></section>`;
+}
+function saveAiDraft(goalId){
+  const g=S.goals.find(x=>x.id===goalId),d=aiDraft;if(!g||!d)return;
+  const pieces=[];
+  for(let i=0;i<d.pieces.length;i++){
+    const x=readPiece("ai-p"+i);if(!x)return;
+    pieces.push(x);
+  }
+  const fsTitle=$("ai-fs-title").value.trim(),fsDate=$("ai-fs-date").value;
+  if(!fsTitle||!fsDate)return fail("First Step dan tanggalnya wajib diisi.");
+  const sib=piecesOf(g);let order=(sib.at(-1)?.sortOrder||0);
+  const created=pieces.map(x=>{const row={id:uid(),...x,parentId:g.id,sortOrder:++order,status:"active",chapter:g.chapter,completedDate:""};S.goals.push(row);return row});
+  S.tasks.forEach(t=>t.isFirst=0);
+  S.tasks.push({id:uid(),title:fsTitle,domain:g.domain,goalId:created[0]?created[0].id:g.id,dueDate:fsDate,
+    dueTime:$("ai-fs-time").value,status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:""});
+  aiDraft=null;err="";save();render();
+}
+function goalsPage(){
+  const p=P(),major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter);
+  let h=`<h1>Goals</h1><p class="dim">Goal adalah keinginan atau hasil; target waktunya opsional. Task adalah tindakan konkret yang wajib bertanggal.</p>${err?`<p class="err">${esc(err)}</p>`:""}`;
+  if(major){const b=breakdown(major);
+    h+=`<section class="card"><p class="dim small">MAIN GOAL · CHAPTER ${p.chapter}</p><h2>${esc(major.title)}</h2>
+    <p class="dim small">${dom(major.domain)} · ${targetText(major)}${b.complete?" · progress "+(progress(major)??0)+"%":""}</p>
+    ${b.complete?bar(progress(major)??0,"var(--gold)"):`<p><span class="chip" style="color:var(--seal)">Belum dipecah</span> <span class="dim small">Kurang ${[b.pieces.length||b.ms.length?null:"minimal satu pecahan goal",b.first?null:"satu First Step bertanggal"].filter(Boolean).join(" dan ")}.</span></p>`}
+    <p><button class="btn gold wide" onclick="aiBreakdown(${major.id})">Minta saran pecahan ke Soula</button></p>
+    ${aiDraft&&aiDraft.goalId===major.id?aiDraftEditor(major):""}
+    <h3>Pecahan main goal</h3><p class="dim small">Progress dihitung dari pecahan dan milestone yang tercapai. Tiap pecahan diatur sendiri.</p>
+    ${piecesEditor(major)}
+    ${milestoneManager(major)}
+    ${b.first?`<p><strong>First Step (task):</strong> <span class="q">${esc(b.first.title)}</span> <span class="dim small">${fmtS(b.first.dueDate)}${b.first.dueTime?" · "+b.first.dueTime:""}</span></p>`
+    :`<h3>First Step</h3><label class="lbl">Tindakan konkret pertama</label><input id="fs-title" class="input">
+      <label class="lbl">Terhubung ke</label><select id="fs-goal" class="input"><option value="${major.id}">Main goal: ${esc(major.title)}</option>
+      ${b.pieces.filter(x=>x.status==="active").map(x=>`<option value="${x.id}">Pecahan: ${esc(x.title)}</option>`).join("")}</select>
+      <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="fs-date" type="date" class="input" value="${today()}"></div>
+      <div><label class="lbl">Jam (opsional)</label>${timeInput("fs-time","")}</div></div>
+      <p><button class="btn gold wide" onclick="addFirstStep()">Simpan First Step</button></p>`}
+    ${b.complete?`<p><button class="btn" onclick="toggleGoal(${major.id},true)">Tandai goal tercapai</button></p>`:""}
+    <details><summary>Edit / ubah pendekatan main goal</summary>${editingGoal===major.id?goalEditor(major):`<p><button class="btn" onclick="editingGoal=${major.id};render()">Edit main goal</button></p>`}
+    <p class="dim small">Kecilkan, pecah lagi, tunda, atau hentikan tanpa menghapus riwayat. Chapter Review juga bisa mengganti pendekatan.</p>
+    <div class="row"><button class="btn" onclick="setGoalStatus(${major.id},'postponed')">Tunda</button><button class="btn" onclick="setGoalStatus(${major.id},'stopped')">Berhenti</button></div></details>
+    <details><summary>Aku belum tahu caranya</summary><p class="dim small">Pilih satu langkah eksplorasi bertanggal hari ini; bisa kamu reschedule di Tasks.</p>
+    <div class="row"><button class="btn grow" onclick="addExploreStep(${major.id},'research')">Riset</button><button class="btn grow" onclick="addExploreStep(${major.id},'ask')">Tanya orang</button><button class="btn grow" onclick="addExploreStep(${major.id},'example')">Cari contoh</button><button class="btn grow" onclick="addExploreStep(${major.id},'small')">Versi kecil</button></div></details></section>`;
+  }else h+=`<p class="dim">Belum ada main goal aktif untuk Chapter ini.</p>`;
+  const others=S.goals.filter(g=>g.id!==(major?.id||0)&&g.parentId!==(major?.id||0));
+  h+=`<section class="card"><h2>Goal lain</h2>${others.length?`<div class="ledger">${others.map(g=>`<div style="padding:11px 0">
+    <div class="row" style="align-items:flex-start">${g.status==="active"?`<input type="checkbox" onchange="toggleGoal(${g.id},true)" style="width:20px;height:20px">`:""}
+    <span class="grow"><strong class="q">${esc(g.title)}</strong><br><span class="chip">${tierLabel(g.tier)}</span><span class="chip">${dom(g.domain)}</span><span class="chip">${targetText(g)}</span><span class="chip">${{active:"aktif",done:"tercapai",postponed:"ditunda",stopped:"berhenti"}[g.status]||g.status}</span>
+    ${g.criteria?`<br><span class="dim small">Tercapai jika: ${esc(g.criteria)}</span>`:""}</span></div>
+    ${editingGoal===g.id?goalEditor(g):`<div class="row" style="margin-top:7px"><button class="btn" onclick="editingGoal=${g.id};render()">Edit</button>
+    ${g.status!=="active"?`<button class="btn" onclick="setGoalStatus(${g.id},'active')">Aktifkan</button>`:`<button class="btn" onclick="setGoalStatus(${g.id},'postponed')">Tunda</button><button class="btn" onclick="setGoalStatus(${g.id},'stopped')">Berhenti</button>`}
+    <button class="btn ghost danger" onclick="deleteGoal(${g.id})">Hapus</button></div>`}</div>`).join("")}</div>`:'<p class="dim">Belum ada.</p>'}
+  <details><summary>Goal baru</summary>
+  <label class="lbl">Hasil yang diinginkan</label><input id="ng-title" class="input">
+  <label class="lbl">Tingkat</label><select id="ng-tier" class="input"><option value="minor">Minor — hasil kecil</option><option value="middle">Middle / Project</option><option value="major">Major</option></select>
+  <label class="lbl">Cakupan</label>${domSelect("ng-dom","school")}
+  <label class="lbl">Ukuran berhasil (opsional)</label><input id="ng-crit" class="input">
+  <div class="grid2"><div><label class="lbl">Target tanggal (opsional)</label><input id="ng-date" type="date" class="input"></div>
+  <div><label class="lbl">Jam target (opsional)</label>${timeInput("ng-time","")}</div></div>
+  <p><button class="btn gold wide" onclick="addGoal()">Simpan goal</button></p></details>
+  <details><summary>Template mahasiswa</summary><p class="dim small">Template hanya mengisi draf goal; tetap kamu edit lewat tombol Edit setelah tersimpan.</p>
+  <div class="row">${[["skripsi","Skripsi selesai dan di-ACC"],["magang","Dapat magang sesuai bidang"],["ipk","IPK semester naik"],["organisasi","Aktif satu organisasi tanpa mengganggu kuliah"]].map(x=>`<button class="btn grow" onclick="addGoalTemplate('${x[0]}')">${x[1]}</button>`).join("")}</div></details></section>`;
+  return h;
+}
+function celebrateMilestone(title,xp,goal){
+  milestoneCelebration={title,xp,goalTitle:goal?.title||"",domain:goal?.domain||"school"};
+}
+function toggleMilestone(id,done){
+  const m=S.milestones.find(x=>x.id===id);if(!m)return;
+  m.done=done?1:0;
+  if(done){
+    const xp=award("milestone:"+id,50,m.title); // anti-farming: XP hanya sekali per milestone
+    celebrateMilestone(m.title,xp,S.goals.find(g=>g.id===m.goalId));
+  }
+  save();render();
+}
+function milestoneCelebrationModal(){
+  const c=milestoneCelebration;if(!c)return "";
+  return `<div class="modal" role="dialog" aria-modal="true"><div class="notice">
+    <span class="stamp">SOULA · CHECKPOINT CLEAR</span>
+    <h2>Checkpoint tercapai, party member!</h2>
+    <p><strong class="q">${esc(c.title)}</strong>${c.goalTitle?`<br><span class="dim small">Quest: ${esc(c.goalTitle)}</span>`:""}</p>
+    <p>Soula: “Nice, satu checkpoint lagi berhasil kamu taklukkan. Loot XP-nya ${c.xp?`+${c.xp} XP`:"sudah pernah diklaim, jadi tidak digandakan"} — progresmu resmi naik level secara mental. Simpan momen ini sebagai little achievement biar jejak quest-nya makin kerasa?”</p>
+    <div class="row"><button class="btn grow" onclick="milestoneCelebration=null;render()">Nanti</button>
+    <button class="btn gold grow" onclick="recordMilestoneAchievement()">Catat Little Achievement / Foto</button></div>
+  </div></div>`;
+}
+function recordMilestoneAchievement(){
+  const c=milestoneCelebration;if(!c)return;
+  achievementDraft={title:"Milestone tercapai: "+c.title,domain:c.domain,
+    caption:"Checkpoint clear! "+c.title+(c.goalTitle?" — bagian dari quest "+c.goalTitle+".":".")};
+  milestoneCelebration=null;tab="home";page="achievement";err="";render();scrollTo(0,0);
+}
+function saveMilestoneTarget(id){const m=S.milestones.find(x=>x.id===id);m.targetDate=$("msd-"+id).value;m.targetTime=$("mst-"+id).value;if(m.targetTime&&!m.targetDate)return fail("Jam target butuh tanggal target.");save();render()}
+function addFirstStep(){const title=$("fs-title").value.trim(),date=$("fs-date").value;if(!title||!date)return fail("First Step dan tanggalnya wajib diisi.");
+  S.tasks.forEach(t=>t.isFirst=0);const gid=+$("fs-goal").value;const g=S.goals.find(x=>x.id===gid);
+  S.tasks.push({id:uid(),title,domain:g?g.domain:"school",goalId:gid,dueDate:date,dueTime:$("fs-time").value,status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:""});err="";save();render()}
+function addGoal(){const title=$("ng-title").value.trim();if(!title)return fail("Goal belum diisi.");
+  if($("ng-time").value&&(!$("ng-date").value||!isClock($("ng-time").value)))return fail("Jam target butuh tanggal dan format HH:MM.");
+  S.goals.push({id:uid(),tier:$("ng-tier").value,title,domain:$("ng-dom").value,parentId:0,criteria:$("ng-crit").value.trim(),targetDate:$("ng-date").value,targetTime:$("ng-time").value,sortOrder:Date.now(),status:"active",chapter:P().chapter,completedDate:"",note:""});err="";save();render()}
+function addGoalTemplate(kind){
+  const data={skripsi:["Skripsi selesai dan di-ACC","major","Proposal, bab, review, dan revisi selesai sampai ACC."],
+    magang:["Dapat magang sesuai bidang","middle","CV, portofolio, lamaran, dan interview selesai."],
+    ipk:["IPK semester naik","middle","Nilai mata kuliah inti naik dibanding semester lalu."],
+    organisasi:["Aktif satu organisasi tanpa mengganggu kuliah","minor","Hadir konsisten dan tugas kuliah tetap selesai."]}[kind];
+  if(!data)return;
+  S.goals.push({id:uid(),tier:data[1],title:data[0],domain:"school",parentId:0,criteria:data[2],targetDate:"",targetTime:"",sortOrder:Date.now(),status:"active",chapter:P().chapter,completedDate:"",note:"Dari template mahasiswa; sesuaikan dengan kondisimu."});
+  save();render();
+}
+function taskRow(t){const g=S.goals.find(x=>x.id===t.goalId);const w=S.weaknesses.find(x=>x.id===t.weaknessId);
+  if(editingTask===t.id)return `<div style="padding:11px 0"><label class="lbl">Task</label><input id="et-title" class="input" value="${esc(t.title)}">
+  <label class="lbl">Cakupan</label>${domSelect("et-dom",t.domain)}
+  <label class="lbl">Terhubung ke goal</label><select id="et-goal" class="input"><option value="0">Berdiri sendiri</option>
+  ${S.goals.filter(x=>x.status==="active").map(x=>`<option value="${x.id}" ${x.id===t.goalId?"selected":""}>${tierLabel(x.tier)}: ${esc(x.title)}</option>`).join("")}</select>
+  <div class="grid2"><div><label class="lbl">Tanggal (wajib)</label><input id="et-date" type="date" class="input" value="${t.dueDate}"></div>
+  <div><label class="lbl">Jam (opsional)</label>${timeInput("et-time",t.dueTime)}</div>
+  <div><label class="lbl">Estimasi menit</label><input id="et-est" type="number" min="0" max="1440" class="input" value="${t.estimateMin||""}"></div></div>
+  <label class="lbl">Catatan</label><textarea id="et-note" class="input" rows="2">${esc(t.note||"")}</textarea>
+  <label class="checkline"><input type="checkbox" id="et-first" ${t.isFirst?"checked":""}> Jadikan First Step di Home</label>
+  <div class="row"><button class="btn grow" onclick="editingTask=null;render()">Batal</button><button class="btn gold grow" onclick="saveTaskEdit(${t.id})">Simpan / reschedule</button></div></div>`;
+  return `<div class="row" style="padding:10px 0;align-items:flex-start"><input type="checkbox" ${t.status==="done"?"checked":""} onchange="this.checked?doneTask(${t.id}):reopenTask(${t.id})" style="width:20px;height:20px">
+  <span class="grow"><strong class="q">${esc(t.title)}</strong><br><span class="dim small">${fmtS(t.dueDate)}${t.dueTime?" · "+t.dueTime:""} · ${dom(t.domain)}${g?" · "+esc(g.title):" · berdiri sendiri"}${t.isRepair?" · Repair Quest":""}${t.isFirst?" · First Step":""}${t.estimateMin?" · ±"+t.estimateMin+" mnt":""}${w?" · lawan: "+esc(w.title):""}</span>
+  ${t.note?`<br><span class="dim small">${esc(t.note)}</span>`:""}</span>
+  <button class="btn" onclick="editingTask=${t.id};render()">Edit</button>
+  <button class="btn ghost danger" onclick="deleteTask(${t.id})">×</button></div>`}
+function saveTaskEdit(id){const t=S.tasks.find(x=>x.id===id);const title=$("et-title").value.trim(),date=$("et-date").value;
+  if(!title||!date)return fail("Task dan tanggalnya wajib diisi.");
+  if($("et-time").value&&!isClock($("et-time").value))return fail("Jam task harus HH:MM.");
+  const first=$("et-first").checked;if(first)S.tasks.forEach(x=>x.isFirst=0);
+  Object.assign(t,{title,domain:$("et-dom").value,goalId:+$("et-goal").value,dueDate:date,dueTime:$("et-time").value,
+    estimateMin:Math.max(0,+$("et-est").value||0),note:$("et-note").value.trim(),isFirst:first?1:0,
+    isGoalFirst:first&&+$("et-goal").value?1:(t.isGoalFirst&&+$("et-goal").value?1:0)});
+  editingTask=null;err="";save();render()}
+function deleteTask(id){S.tasks=S.tasks.filter(x=>x.id!==id);S.mistakes.forEach(m=>{if(m.repairTaskId===id)m.repairTaskId=0});save();render()}
+function tasksPage(){const a=S.tasks.filter(t=>t.status==="active").sort((x,y)=>(x.dueDate+x.dueTime).localeCompare(y.dueDate+y.dueTime));
+  const groups=[["Terlambat",a.filter(t=>t.dueDate<today())],["Hari ini",a.filter(t=>t.dueDate===today())],["Berikutnya",a.filter(t=>t.dueDate>today())],["Selesai",S.tasks.filter(t=>t.status==="done").slice(-30).reverse()]];
+  return `<h1>Tasks</h1><p class="dim">Task konkret, wajib bertanggal. Terhubung ke goal atau berdiri sendiri.</p>${err?`<p class="err">${esc(err)}</p>`:""}<button class="btn gold" onclick="goPage('new-task')">Task baru</button>${groups.map(g=>`<section class="card"><h2>${g[0]}</h2>${g[1].length?`<div class="ledger">${g[1].map(taskRow).join("")}</div>`:'<p class="dim">Tidak ada.</p>'}</section>`).join("")}`}
+function newTaskPage(){return `<h1>New Task</h1><p class="dim">Tindakan konkret yang harus dikerjakan pada tanggal tertentu.</p>${err?`<p class="err">${esc(err)}</p>`:""}
+  <label class="lbl">Task</label><input id="nt-title" class="input">
+  <label class="lbl">Cakupan</label>${domSelect("nt-dom","school")}
+  <label class="lbl">Terhubung ke goal (opsional)</label><select id="nt-goal" class="input"><option value="0">Berdiri sendiri</option>
+  ${S.goals.filter(g=>g.status==="active").map(g=>`<option value="${g.id}">${tierLabel(g.tier)}: ${esc(g.title)}</option>`).join("")}</select>
+  <label class="lbl">Melawan kelemahan (opsional)</label><select id="nt-weak" class="input"><option value="0">Tidak terhubung</option>
+  ${S.weaknesses.map(w=>`<option value="${w.id}">${esc(w.title)} · ${dom(w.domain)}</option>`).join("")}</select>
+  <div class="grid2"><div><label class="lbl">Tanggal (wajib)</label><input id="nt-date" type="date" class="input" value="${today()}"></div>
+  <div><label class="lbl">Jam / deadline (opsional)</label>${timeInput("nt-time","")}</div>
+  <div><label class="lbl">Estimasi menit (opsional)</label><input id="nt-est" type="number" min="0" max="1440" class="input"></div></div>
+  <label class="lbl">Catatan (opsional)</label><textarea id="nt-note" class="input" rows="2"></textarea>
+  <label class="checkline"><input type="checkbox" id="nt-first"> Jadikan First Step di Home</label>
+  <p><button class="btn gold wide" onclick="addTask()">Simpan task</button></p>`}
+function addTask(){const title=$("nt-title").value.trim();if(!title||!$("nt-date").value)return fail("Task dan tanggalnya wajib diisi.");
+  if($("nt-time").value&&!isClock($("nt-time").value))return fail("Jam task harus HH:MM.");
+  const first=$("nt-first").checked;if(first)S.tasks.forEach(t=>t.isFirst=0);
+  S.tasks.push({id:uid(),title,domain:$("nt-dom").value,goalId:+$("nt-goal").value,dueDate:$("nt-date").value,dueTime:$("nt-time").value,status:"active",isFirst:first?1:0,isGoalFirst:first&&+$("nt-goal").value?1:0,isRepair:0,completedDate:"",note:$("nt-note").value.trim(),estimateMin:Math.max(0,+$("nt-est").value||0),weaknessId:+$("nt-weak").value,mistakeId:0});
+  err="";save();goPage("tasks")}
+
+/* ---------------- Habits, jadwal, mistake, achievement ---------------- */
+const HABIT_ICONS=[["mark","◆"],["book","▤"],["moon","☾"],["sun","☀"],["heart","♥"],["flag","⚑"],["note","♪"],["plus","✚"]];
+const HABIT_COLORS=[["green","var(--st)"],["red","var(--hp)"],["blue","var(--mp)"],["gold","var(--gold)"],["ink","var(--text)"]];
+const habitIcon=h=>(HABIT_ICONS.find(x=>x[0]===h.icon)||HABIT_ICONS[0])[1];
+const habitColor=h=>(HABIT_COLORS.find(x=>x[0]===h.color)||HABIT_COLORS[0])[1];
+const dateObj=d=>new Date(d+"T00:00:00");
+const daysBetween=(a,b)=>Math.round((dateObj(b)-dateObj(a))/86400000);
+const weekStart=d=>shift(d,-((dateObj(d).getDay()+6)%7));
+function habitEntryOn(id,date){return S.habit_entries.find(x=>x.habitId===id&&x.date===date)}
+function habitDue(h,date){
+  if(date<(h.startDate||h.createdDate||date))return false;
+  const type=h.scheduleType||"daily";
+  if(type==="weekdays")return String(h.scheduleDays||"").split(",").includes(String(dateObj(date).getDay()));
+  if(type==="interval")return daysBetween(h.startDate||date,date)%Math.max(1,h.intervalDays||2)===0;
+  if(type==="dates")return String(h.scheduleDays||"").split(",").includes(date);
+  return true; // daily + quota: boleh dicatat tiap hari, targetnya per periode
+}
+function habitDoneOn(h,date){const e=habitEntryOn(h.id,date);return !!e&&!e.skip&&e.value>=h.target}
+function habitPeriodCount(h,date){
+  const from=h.scheduleType==="quota_month"?date.slice(0,7)+"-01":weekStart(date);
+  const to=h.scheduleType==="quota_month"?date.slice(0,7)+"-31":shift(from,6);
+  return S.habit_entries.filter(e=>e.habitId===h.id&&e.date>=from&&e.date<=to&&!e.skip&&e.value>=h.target).length;
+}
+function habitScheduleLabel(h){
+  return {daily:"Setiap hari",weekdays:"Hari tertentu: "+String(h.scheduleDays||"").split(",").filter(Boolean).map(d=>["Min","Sen","Sel","Rab","Kam","Jum","Sab"][d]).join(", "),
+    quota_week:`${h.quota}x per minggu`,quota_month:`${h.quota}x per bulan`,interval:`Setiap ${h.intervalDays} hari`,dates:"Tanggal tertentu"}[h.scheduleType]||"Setiap hari";
+}
+function habitStats(h){
+  const start=h.startDate||h.createdDate||today(),end=today();
+  const total=S.habit_entries.filter(e=>e.habitId===h.id&&!e.skip&&e.value>=h.target).length;
+  if(h.scheduleType==="quota_week"||h.scheduleType==="quota_month"){
+    const step=h.scheduleType==="quota_week"?7:0;
+    let periods=0,met=0,current=0,best=0,run=0;
+    let cursor=h.scheduleType==="quota_week"?weekStart(start):start.slice(0,7)+"-01";
+    const last=h.scheduleType==="quota_week"?weekStart(end):end.slice(0,7)+"-01";
+    const seen=[];
+    while(cursor<=last&&seen.length<260){
+      const isCurrent=cursor===last;
+      const count=habitPeriodCount(h,cursor);
+      const ok=count>=h.quota;
+      if(!isCurrent||ok){periods++;if(ok)met++}
+      seen.push({cursor,ok,isCurrent});
+      if(h.scheduleType==="quota_week")cursor=shift(cursor,7);
+      else{const d=dateObj(cursor);d.setMonth(d.getMonth()+1);cursor=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"}
+    }
+    for(const x of seen){if(x.ok){run++;best=Math.max(best,run)}else if(!x.isCurrent)run=0}
+    current=run;
+    const strength=periods?Math.round(met/periods*100):0;
+    return{total,current,best,rate:periods?Math.round(met/periods*100):0,strength,unit:h.scheduleType==="quota_week"?"minggu":"bulan"};
+  }
+  let scheduled=0,completed=0,best=0,run=0,weighted=0,weightTotal=0;
+  const totalDays=Math.max(0,daysBetween(start,end));
+  for(let i=0;i<=totalDays;i++){
+    const date=shift(start,i);if(!habitDue(h,date))continue;
+    const e=habitEntryOn(h.id,date),done=habitDoneOn(h,date),isToday=date===end;
+    if(e?.skip)continue;
+    if(!isToday||done){scheduled++;if(done)completed++}
+    if(done){run++;best=Math.max(best,run)}else if(!isToday)run=0;
+    if(totalDays-i<30&&(!isToday||done)){
+      const w=1+(30-(totalDays-i))/30;weightTotal+=w;
+      weighted+=w*Math.min(1,(e&&!e.skip?e.value:0)/h.target);
+    }
+  }
+  // Streak saat ini dihitung mundur; hari ini yang belum selesai tidak memutus.
+  let current=0;let d=end;
+  if(habitDue(h,d)&&!habitDoneOn(h,d)&&!habitEntryOn(h.id,d)?.skip)d=shift(d,-1);
+  for(let guard=0;guard<3650&&d>=start;guard++){
+    if(habitDue(h,d)){
+      if(habitEntryOn(h.id,d)?.skip){/* netral */}
+      else if(habitDoneOn(h,d))current++;
+      else break;
+    }
+    d=shift(d,-1);
+  }
+  return{total,current,best:Math.max(best,current),rate:scheduled?Math.round(completed/scheduled*100):0,
+    strength:weightTotal?Math.round(weighted/weightTotal*100):0,unit:"hari"};
+}
+function habitCell(h,date){
+  const e=habitEntryOn(h.id,date),due=habitDue(h,date);
+  const cls=e?.skip?"skip":habitDoneOn(h,date)?"done":e&&e.value>0?"partial":"";
+  const label=e?.skip?"–":habitDoneOn(h,date)?"✓":e&&e.value>0?"◐":due?"○":"·";
+  return `<span class="${cls}" title="${fmtS(date)} ${e?(e.skip?"skip":e.value+"/"+h.target+" "+h.unit):due?"belum":"tidak terjadwal"}">${habitView==="list"?label:""}</span>`;
+}
+function trackerCell(kind,date){
+  const l=S.tracker.find(x=>x.date===date),p=P();
+  if(l?.frozen)return `<span class="freeze" title="${fmtS(date)} Freeze">${habitView==="list"?"F":""}</span>`;
+  const target=kind==="sleep"?p.sleepTarget:kind==="drink"?p.drinkTarget:p.restTarget;
+  const value=!l?0:kind==="sleep"?l.sleepMin:kind==="drink"?l.drink:l.rest;
+  const cls=value>=target?"done":value>0?"partial":"";
+  return `<span class="${cls}" title="${fmtS(date)} ${value}/${target}">${habitView==="list"?(value>=target?"✓":value>0?"◐":"○"):""}</span>`;
+}
+function habitForm(prefix,h){
+  h=h||{title:"",description:"",domain:"self",icon:"mark",color:"green",type:"check",target:1,unit:"kali",scheduleType:"daily",scheduleDays:"1,2,3,4,5",quota:3,intervalDays:2,startDate:today(),reminderTime:""};
+  return `<label class="lbl">Nama habit</label><input id="${prefix}-title" class="input" value="${esc(h.title)}">
+  <label class="lbl">Deskripsi (opsional)</label><textarea id="${prefix}-desc" class="input" rows="2">${esc(h.description||"")}</textarea>
+  <div class="grid2"><div><label class="lbl">Cakupan</label>${domSelect(prefix+"-dom",h.domain)}</div>
+  <div><label class="lbl">Jenis</label><select id="${prefix}-type" class="input"><option value="check" ${h.type==="check"?"selected":""}>Check-in</option><option value="number" ${h.type==="number"?"selected":""}>Numerik</option></select></div>
+  <div><label class="lbl">Target</label><input id="${prefix}-target" type="number" min="0.1" step="any" class="input" value="${h.target}"></div>
+  <div><label class="lbl">Satuan</label><input id="${prefix}-unit" class="input" value="${esc(h.unit||"kali")}" placeholder="kali / halaman / menit"></div></div>
+  <label class="lbl">Ikon</label><div class="row">${HABIT_ICONS.map(x=>`<label class="chip" style="padding:8px 11px"><input type="radio" name="${prefix}-icon" value="${x[0]}" ${h.icon===x[0]?"checked":""}> ${x[1]}</label>`).join("")}</div>
+  <label class="lbl">Warna penanda</label><div class="row">${HABIT_COLORS.map(x=>`<label class="chip" style="padding:8px 11px;color:${x[1]}"><input type="radio" name="${prefix}-color" value="${x[0]}" ${h.color===x[0]?"checked":""}> ● ${x[0]}</label>`).join("")}</div>
+  <label class="lbl">Jadwal</label><select id="${prefix}-schedule" class="input">
+  ${[["daily","Setiap hari"],["weekdays","Hari tertentu"],["quota_week","x kali per minggu"],["quota_month","x kali per bulan"],["interval","Setiap N hari"],["dates","Tanggal tertentu"]].map(x=>`<option value="${x[0]}" ${h.scheduleType===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select>
+  <label class="lbl">Hari tertentu</label><div class="row">${[["1","Sen"],["2","Sel"],["3","Rab"],["4","Kam"],["5","Jum"],["6","Sab"],["0","Min"]].map(d=>`<label class="chip" style="padding:8px"><input type="checkbox" class="${prefix}-day" value="${d[0]}" ${String(h.scheduleDays||"").split(",").includes(d[0])?"checked":""}> ${d[1]}</label>`).join("")}</div>
+  <div class="grid2"><div><label class="lbl">Kuota per minggu/bulan</label><input id="${prefix}-quota" type="number" min="1" max="31" class="input" value="${h.quota||3}"></div>
+  <div><label class="lbl">Interval hari</label><input id="${prefix}-interval" type="number" min="2" max="365" class="input" value="${h.intervalDays||2}"></div>
+  <div><label class="lbl">Mulai</label><input id="${prefix}-start" type="date" class="input" value="${h.startDate||today()}"></div>
+  <div><label class="lbl">Reminder (opsional, 24 jam)</label>${timeInput(prefix+"-reminder",h.reminderTime)}</div></div>
+  <label class="lbl">Tanggal tertentu (pisahkan koma, YYYY-MM-DD)</label><input id="${prefix}-dates" class="input" value="${h.scheduleType==="dates"?esc(h.scheduleDays||""):""}" placeholder="2026-12-20, 2026-12-27">
+  <p class="dim small">Isi hanya field jadwal yang kamu pilih. Reminder native bersifat perkiraan; Android dapat menggeser beberapa menit.</p>`;
+}
+function readHabitForm(prefix){
+  const title=$(prefix+"-title").value.trim();if(!title)return fail("Nama habit belum diisi."),null;
+  const scheduleType=$(prefix+"-schedule").value;
+  let scheduleDays="";
+  if(scheduleType==="weekdays"){scheduleDays=[...document.querySelectorAll("."+prefix+"-day:checked")].map(x=>x.value).join(",");
+    if(!scheduleDays)return fail("Pilih minimal satu hari habit."),null}
+  if(scheduleType==="dates"){scheduleDays=$(prefix+"-dates").value.split(",").map(x=>x.trim()).filter(Boolean).join(",");
+    if(!scheduleDays||scheduleDays.split(",").some(d=>!/^\d{4}-\d{2}-\d{2}$/.test(d)))return fail("Tanggal tertentu harus YYYY-MM-DD, pisahkan koma."),null}
+  const reminderTime=$(prefix+"-reminder").value;
+  if(reminderTime&&!isClock(reminderTime))return fail("Reminder habit harus HH:MM."),null;
+  const type=$(prefix+"-type").value;
+  return{title,description:$(prefix+"-desc").value.trim(),domain:$(prefix+"-dom").value,type,
+    target:type==="check"?1:Math.max(.1,+$ (prefix+"-target").value||1),unit:$(prefix+"-unit").value.trim()||"kali",
+    icon:document.querySelector(`input[name="${prefix}-icon"]:checked`)?.value||"mark",
+    color:document.querySelector(`input[name="${prefix}-color"]:checked`)?.value||"green",
+    scheduleType,scheduleDays,quota:Math.max(1,Math.min(31,+$ (prefix+"-quota").value||1)),
+    intervalDays:Math.max(2,Math.min(365,+$ (prefix+"-interval").value||2)),
+    startDate:$(prefix+"-start").value||today(),reminderTime};
+}
+function habitsPage(){
+  const habits=S.habits.filter(h=>!h.archived).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
+  const archived=S.habits.filter(h=>h.archived);
+  const days=Array.from({length:habitView==="grid"?28:7},(_,i)=>shift(today(),i-(habitView==="grid"?27:6)));
+  let h=`<h1>Habits</h1><p class="dim">Perilaku positif buatanmu, tanpa batas jumlah. Tracker drink/sleep/rest tetap terpisah di bawah diagram dengan desain yang sama.</p>${err?`<p class="err">${esc(err)}</p>`:""}
+  <div class="row"><button class="btn grow ${habitView==="grid"?"gold":""}" onclick="setHabitView('grid')">Grid heatmap 28 hari</button>
+  <button class="btn grow ${habitView==="list"?"gold":""}" onclick="setHabitView('list')">List 7 hari</button></div>`;
+  h+=habits.length?habits.map(x=>{
+    const e=habitEntryOn(x.id,today()),st=habitStats(x),due=habitDue(x,today());
+    const quotaText=x.scheduleType.startsWith("quota")?` · periode ini ${habitPeriodCount(x,today())}/${x.quota}`:"";
+    return `<section class="card"><div class="row" style="align-items:flex-start"><span class="mark" style="color:${habitColor(x)}">${habitIcon(x)}</span>
+    <div class="grow"><strong class="q" style="font-size:19px">${esc(x.title)}</strong><br>
+    <span class="chip">${dom(x.domain)}</span><span class="chip">${habitScheduleLabel(x)}</span>${due?"":'<span class="chip">tidak terjadwal hari ini</span>'}
+    ${x.description?`<div class="dim small">${esc(x.description)}</div>`:""}
+    <div class="small">${e?.skip?"Skip / rest day hari ini":`${e?e.value:0}/${x.target} ${esc(x.unit)} hari ini`}${quotaText} · streak ${st.current} ${st.unit} · total ${st.total} hari · strength ${st.strength}%</div></div></div>
+    <div class="heat">${days.map(d=>habitCell(x,d)).join("")}</div>
+    ${bar(pct(e&&!e.skip?e.value:0,x.target),habitColor(x))}
+    <div class="row" style="margin-top:9px">
+    ${x.type==="number"?`<input id="hv-${x.id}" type="number" min="0" step="any" class="input" style="max-width:120px" placeholder="+${esc(x.unit)}">
+      <button class="btn gold grow" onclick="checkHabit(${x.id},+$('hv-${x.id}').value||1)">Tambah nilai</button>`
+      :`<button class="btn gold grow" onclick="checkHabit(${x.id},1)">${habitDoneOn(x,today())?"Check-in lagi":"Check-in"}</button>`}
+    <button class="btn" onclick="skipHabit(${x.id})">Skip</button>
+    <button class="btn" onclick="openHabitDetail(${x.id})">Detail</button></div>
+    ${editingHabit===x.id?`<div>${habitForm("eh",x)}<div class="row"><button class="btn grow" onclick="editingHabit=null;render()">Batal</button>
+      <button class="btn gold grow" onclick="saveHabitEdit(${x.id})">Simpan habit</button></div></div>`
+      :`<div class="row" style="margin-top:7px"><button class="btn" onclick="editingHabit=${x.id};render()">Edit</button>
+      <button class="btn" onclick="archiveHabit(${x.id},1)">Arsip</button>
+      <button class="btn ghost danger" onclick="deleteHabit(${x.id})">Hapus</button></div>`}
+    </section>`}).join(""):'<p class="dim">Belum ada habit.</p>';
+  if(habitDetail)h+=habitDetailHtml(S.habits.find(x=>x.id===habitDetail));
+  h+=`<section class="card"><h2>Tracker</h2><p class="dim small">Sistem terpisah dari Habit; ditampilkan di bawah diagram Habits dengan heatmap/list yang sama.</p>
+  ${[["sleep","HP · Sleep","var(--hp)"],["drink","MP · Drink","var(--mp)"],["rest","Stamina · Rest","var(--st)"]].map(x=>`
+    <div style="padding:9px 0;border-top:1px solid var(--border)"><div class="row"><strong class="grow" style="color:${x[2]}">${x[1]}</strong>
+    <span class="dim small">${x[0]==="sleep"?`${logOf(today()).sleepMin?Math.round(logOf(today()).sleepMin/60*100)/100:0}/${P().sleepTarget/60} jam`:x[0]==="drink"?`${logOf(today()).drink}/${P().drinkTarget} gelas`:`${logOf(today()).rest}/${P().restTarget} menit`}</span></div>
+    <div class="heat">${days.map(d=>trackerCell(x[0],d)).join("")}</div></div>`).join("")}
+  ${statusRows()}<p><button class="btn gold wide" onclick="goPage('tracker')">Catat / koreksi Tracker</button></p></section>
+  <section class="card"><h2>Habit baru</h2>${habitForm("nh",null)}
+  <p><button class="btn gold wide" onclick="addHabit()">Simpan habit</button></p></section>`;
+  if(archived.length)h+=`<section class="card"><h2>Arsip habit</h2>${archived.map(x=>`<div class="row"><span class="mark" style="color:${habitColor(x)}">${habitIcon(x)}</span><span class="grow q">${esc(x.title)}</span>
+    <button class="btn" onclick="archiveHabit(${x.id},0)">Aktifkan</button><button class="btn ghost danger" onclick="deleteHabit(${x.id})">Hapus</button></div>`).join("")}</section>`;
+  return h;
+}
+function setHabitView(v){habitView=v;localStorage.setItem("soulsona-habit-view",v);render()}
+function habitDetailHtml(h){
+  if(!h)return"";
+  const st=habitStats(h),first=habitMonth+"-01",offset=(dateObj(first).getDay()+6)%7;
+  const monthDays=new Date(+habitMonth.slice(0,4),+habitMonth.slice(5,7),0).getDate();
+  const cells=[...Array(offset).fill(""),...Array.from({length:monthDays},(_,i)=>habitMonth+"-"+String(i+1).padStart(2,"0"))];
+  const e=habitEntryOn(h.id,selectedHabitDate);
+  return `<section class="card" id="habit-detail"><div class="row"><span class="mark" style="color:${habitColor(h)}">${habitIcon(h)}</span>
+  <div class="grow"><h2 style="margin:0">${esc(h.title)}</h2><span class="dim small">${habitScheduleLabel(h)} · target ${h.target} ${esc(h.unit)}</span></div>
+  <button class="btn ghost" onclick="habitDetail=null;render()">Tutup</button></div>
+  <div class="grid2" style="grid-template-columns:repeat(3,1fr);text-align:center;margin:14px 0">
+  ${[[st.current,"streak "+st.unit],[st.best,"best "+st.unit],[st.total,"total hari"],[st.rate+"%","completion"],[st.strength+"%","strength"],[habitPeriodCount(h,today()),"periode ini"]].map(x=>`<div><strong class="q" style="font-size:22px">${x[0]}</strong><br><span class="dim small">${x[1]}</span></div>`).join("")}</div>
+  <div class="row"><button class="btn" onclick="shiftHabitMonth(-1)">‹</button><strong class="grow" style="text-align:center">${new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(dateObj(first))}</strong>
+  <button class="btn" onclick="shiftHabitMonth(1)">›</button></div>
+  <div class="cal" style="margin-top:8px">${["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(d=>`<span class="dim small" style="text-align:center">${d}</span>`).join("")}
+  ${cells.map(d=>{if(!d)return"<span></span>";const x=habitEntryOn(h.id,d);
+    const cls=x?.skip?"skip":habitDoneOn(h,d)?"done":x&&x.value>0?"partial":"";
+    return `<button class="${cls} ${d===today()?"today":""}" ${d>today()?"disabled":""} onclick="selectedHabitDate='${d}';render()">${+d.slice(8)}<br><small>${x?(x.skip?"skip":x.value):habitDue(h,d)?"○":"·"}</small></button>`}).join("")}</div>
+  <h3>Backfill / koreksi ${fmt(selectedHabitDate)}</h3>
+  <p class="dim small">${e?(e.skip?"Status skip / rest day.":`Tercatat ${e.value}/${h.target} ${h.unit}.`):"Belum tercatat."}</p>
+  <div class="grid2"><div><label class="lbl">Nilai tepat</label><input id="hd-value" type="number" min="0" step="any" class="input" value="${e&&!e.skip?e.value:""}"></div>
+  <div><label class="lbl">Tambah</label><input id="hd-add" type="number" min="0" step="any" class="input" value="1"></div></div>
+  <div class="row"><button class="btn gold grow" onclick="setHabitValue(${h.id},selectedHabitDate,+$('hd-value').value)">Simpan nilai</button>
+  <button class="btn grow" onclick="addHabitValue(${h.id},selectedHabitDate,+$('hd-add').value||1)">Tambah</button>
+  <button class="btn" onclick="skipHabitOn(${h.id},selectedHabitDate)">Skip</button>
+  <button class="btn ghost danger" onclick="clearHabitDay(${h.id},selectedHabitDate)">Hapus catatan</button></div></section>`;
+}
+function openHabitDetail(id){habitDetail=id;habitMonth=today().slice(0,7);selectedHabitDate=today();render();setTimeout(()=>$("habit-detail")?.scrollIntoView(),50)}
+function shiftHabitMonth(n){const d=dateObj(habitMonth+"-01");d.setMonth(d.getMonth()+n);habitMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render()}
+function addHabit(){const x=readHabitForm("nh");if(!x)return;
+  S.habits.push({id:uid(),...x,archived:0,createdDate:today(),sortOrder:(S.habits.at(-1)?.sortOrder||0)+1});err="";save();render()}
+function saveHabitEdit(id){const x=readHabitForm("eh");if(!x)return;Object.assign(S.habits.find(h=>h.id===id),x);editingHabit=null;err="";save();render()}
+function archiveHabit(id,v){S.habits.find(h=>h.id===id).archived=v;save();render()}
+function deleteHabit(id){S.habits=S.habits.filter(h=>h.id!==id);S.habit_entries=S.habit_entries.filter(e=>e.habitId!==id);if(habitDetail===id)habitDetail=null;save();render()}
+function habitEntry(id,date=today()){let e=habitEntryOn(id,date);if(!e){e={id:uid(),habitId:id,date,value:0,skip:0,note:""};S.habit_entries.push(e)}return e}
+function awardHabit(h,date){
+  if(date!==today())return;
+  const already=S.xp_ledger.filter(x=>x.key.startsWith("habit:")&&x.date===today()).length;
+  if(already<5)award("habit:"+h.id+":"+date,5,h.title);
+}
+function addHabitValue(id,date,amount){const h=S.habits.find(x=>x.id===id),e=habitEntry(id,date);e.skip=0;e.value=Math.max(0,(e.value||0)+amount);
+  if(e.value>=h.target)awardHabit(h,date);save();render()}
+function setHabitValue(id,date,value){const h=S.habits.find(x=>x.id===id),e=habitEntry(id,date);e.skip=0;e.value=Math.max(0,value||0);
+  if(e.value>=h.target)awardHabit(h,date);save();render()}
+function checkHabit(id,amount=1){addHabitValue(id,today(),amount)}
+function skipHabitOn(id,date){const e=habitEntry(id,date);e.skip=1;save();render()}
+function skipHabit(id){skipHabitOn(id,today())}
+function clearHabitDay(id,date){S.habit_entries=S.habit_entries.filter(e=>!(e.habitId===id&&e.date===date));save();render()}
+function schedulePage(){
+  const wd=dateObj(today()).getDay();
+  const r=S.routines.filter(x=>x.active&&x.kind==="static"&&String(x.days).split(",").includes(String(wd))).sort((a,b)=>a.startTime.localeCompare(b.startTime));
+  const dyn=S.routines.filter(x=>x.active&&x.kind==="dynamic");
+  const t=S.tasks.filter(x=>x.status==="active"&&x.dueDate<=today()).sort((a,b)=>(a.dueDate+a.dueTime).localeCompare(b.dueDate+b.dueTime));
+  const habits=S.habits.filter(h=>!h.archived&&habitDue(h,today()));
+  return `<h1>Jadwal</h1><p class="dim">${fmt(today())} · Asia/Jakarta · 24 jam</p>
+  <section class="card"><h2>Routine statis hari ini</h2>
+  ${r.length?`<div class="ledger">${r.map(x=>`<div class="row" style="padding:10px 0"><strong style="min-width:118px">${x.startTime||"—"}${x.endTime?"–"+x.endTime:""}</strong><span class="grow q">${esc(x.title)}</span><span class="dim small">${dom(x.domain)}</span></div>`).join("")}</div>`
+  :'<p class="dim">Belum ada jadwal statis hari ini. Isi di Deep Setup pada Profile.</p>'}</section>
+  <section class="card"><h2>Routine dinamis yang di-tracking</h2>
+  ${dyn.length?dyn.map(x=>`<p><strong class="q">${esc(x.title)}</strong><br><span class="dim small">${dom(x.domain)}${x.note?" · "+esc(x.note):""}${x.targetCount?" · target "+x.targetCount+"x":""}</span></p>`).join(""):'<p class="dim">Belum ada.</p>'}</section>
+  <section class="card"><h2>Habit terjadwal hari ini</h2>
+  ${habits.length?habits.map(h=>`<div class="row"><span class="mark" style="color:${habitColor(h)}">${habitIcon(h)}</span><span class="grow q">${esc(h.title)}</span><span class="dim small">${habitDoneOn(h,today())?"tercapai":habitEntryOn(h.id,today())?.skip?"skip":"belum"}${h.reminderTime?" · "+h.reminderTime:""}</span></div>`).join(""):'<p class="dim">Tidak ada.</p>'}</section>
+  <section class="card"><h2>Task jatuh tempo</h2>${t.length?`<div class="ledger">${t.map(taskRow).join("")}</div>`:'<p class="dim">Tidak ada.</p>'}</section>
+  <section class="card"><h2>Diary</h2><p>Diary dibuka jam <strong>${P().diaryTime}</strong>. ${S.diary.some(d=>d.date===today())?"Entry hari ini sudah tersimpan.":"Belum ada entry hari ini."}</p>
+  <button class="btn gold" onclick="go('diary')">Buka Diary</button></section>`;
+}
+function mistakePage(){return `<h1>Mistake</h1><p class="dim">Mistake tidak mengurangi XP; Repair Quest-nya yang memberi XP saat selesai.</p>${err?`<p class="err">${esc(err)}</p>`:""}
+  <label class="lbl">Apa yang terjadi?</label><input id="mi-what" class="input">
+  <div class="grid2"><div><label class="lbl">Cakupan</label>${domSelect("mi-dom","self")}</div>
+  <div><label class="lbl">Dampak</label><select id="mi-severity" class="input"><option value="1">1 · ringan</option><option value="2" selected>2 · terasa</option><option value="3">3 · besar</option></select></div></div>
+  <label class="lbl">Terkait kelemahan (opsional)</label><select id="mi-weak" class="input"><option value="0">Tidak terhubung</option>
+  ${S.weaknesses.map(w=>`<option value="${w.id}">${esc(w.title)} · ${dom(w.domain)}</option>`).join("")}</select>
+  <label class="lbl">Pelajaran (opsional)</label><input id="mi-lesson" class="input">
+  <label class="lbl">Repair Quest — tindakan perbaikannya</label><input id="mi-repair" class="input">
+  <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="mi-date" type="date" class="input" value="${today()}"></div>
+  <div><label class="lbl">Jam (opsional)</label>${timeInput("mi-time","")}</div></div>
+  <p><button class="btn gold wide" onclick="addMistake()">Simpan mistake + Repair Quest</button></p>
+  <section class="card"><h2>Tercatat</h2>${S.mistakes.length?`<div class="ledger">${S.mistakes.slice().reverse().map(m=>{
+    const repair=S.tasks.find(t=>t.id===m.repairTaskId),w=S.weaknesses.find(x=>x.id===m.weaknessId);
+    return `<div style="padding:10px 0"><strong class="q">${esc(m.what)}</strong><br>
+    <span class="dim small">${fmtS(m.date)} · ${dom(m.domain)} · dampak ${m.severity||2}${w?" · kelemahan: "+esc(w.title):""}${m.lesson?" · "+esc(m.lesson):""}</span>
+    ${repair?`<br><span class="chip">Repair: ${esc(repair.title)} · ${repair.status==="done"?"selesai":fmtS(repair.dueDate)}</span>`:""}
+    <div class="row"><button class="btn ghost danger" onclick="deleteMistake(${m.id})">Hapus mistake</button></div></div>`}).join("")}</div>`:'<p class="dim">Belum ada.</p>'}</section>`}
+function addMistake(){const w=$("mi-what").value.trim(),r=$("mi-repair").value.trim();if(!w||!r||!$("mi-date").value)return fail("Mistake, Repair Quest, dan tanggalnya wajib diisi.");
+  if($("mi-time").value&&!isClock($("mi-time").value))return fail("Jam Repair Quest harus HH:MM.");
+  const mistake={id:uid(),date:today(),domain:$("mi-dom").value,what:w,lesson:$("mi-lesson").value.trim(),weaknessId:+$("mi-weak").value,repairTaskId:0,severity:+$("mi-severity").value};
+  const task={id:uid(),title:r,domain:$("mi-dom").value,goalId:0,dueDate:$("mi-date").value,dueTime:$("mi-time").value,status:"active",isFirst:0,isGoalFirst:0,isRepair:1,completedDate:"",note:"Repair Quest untuk mistake: "+w,estimateMin:0,weaknessId:mistake.weaknessId,mistakeId:mistake.id};
+  mistake.repairTaskId=task.id;S.mistakes.push(mistake);S.tasks.push(task);
+  err="";save();goPage("tasks")}
+function deleteMistake(id){S.mistakes=S.mistakes.filter(m=>m.id!==id);S.tasks.forEach(t=>{if(t.mistakeId===id)t.mistakeId=0});save();render()}
+function photoData(name){if(!name)return"";try{return window.Android?Android.getPhoto(name):(localStorage.getItem("photo:"+name)||"")}catch(e){return""}}
+function storePhoto(file,cb){if(!file)return cb("");const r=new FileReader();r.onload=()=>{const name="p"+uid()+".jpg";
+  if(window.Android)Android.savePhoto(name,String(r.result));else localStorage.setItem("photo:"+name,String(r.result));cb(name)};r.readAsDataURL(file)}
+function deletePhotoFile(name){try{if(window.Android&&Android.deletePhoto)Android.deletePhoto(name);else localStorage.removeItem("photo:"+name)}catch(e){}}
+function achievementPage(){return `<h1>Little Achievement</h1><p class="dim">Momen kecil yang layak disimpan. Foto tetap lokal; share hanya saat kamu menekan Bagikan.</p>${err?`<p class="err">${esc(err)}</p>`:""}
+  <label class="lbl">Pencapaiannya</label><input id="ac-title" class="input" value="${esc(achievementDraft?.title||"")}">
+  <label class="lbl">Cakupan</label>${domSelect("ac-dom",achievementDraft?.domain||"self")}
+  <label class="lbl">Caption (opsional)</label><input id="ac-cap" class="input" value="${esc(achievementDraft?.caption||"")}">
+  <label class="lbl">Foto (opsional, lokal)</label><input id="ac-photo" type="file" accept="image/*" class="input">
+  <label class="checkline"><input type="checkbox" id="ac-ai-photo"> Sertakan foto ke Soula (hanya bila kamu memilih)</label>
+  <p><button class="btn wide" onclick="aiCaption()">Minta caption ke Soula</button></p>
+  <p class="dim small">Caption dari Soula masuk ke kolom Caption di atas untuk kamu edit sebelum disimpan.</p><p id="ac-ai-alt" class="dim small"></p>
+  <p><button class="btn gold wide" onclick="addAchievement()">Simpan achievement</button></p>
+  <section class="card"><h2>Tersimpan</h2>${S.achievements.length?S.achievements.slice().reverse().map(a=>`
+  <div style="margin-bottom:20px;border-top:1px solid var(--border);padding-top:12px">
+  ${editingAchievement===a.id?`<label class="lbl">Pencapaian</label><input id="ea-title" class="input" value="${esc(a.title)}">
+    <label class="lbl">Cakupan</label>${domSelect("ea-dom",a.domain)}
+    <label class="lbl">Caption</label><input id="ea-cap" class="input" value="${esc(a.caption||"")}">
+    <label class="lbl">Ganti foto (opsional)</label><input id="ea-photo" type="file" accept="image/*" class="input">
+    <div class="row"><button class="btn grow" onclick="editingAchievement=null;render()">Batal</button>
+    <button class="btn gold grow" onclick="saveAchievementEdit(${a.id})">Simpan</button></div>`
+  :`<strong class="q">${esc(a.title)}</strong><br><span class="dim small">${fmtS(a.date)} · ${dom(a.domain)}${a.caption?" · "+esc(a.caption):""}${a.shared?" · pernah dibagikan":""}</span>
+    ${a.photo?`<img src="${photoData(a.photo)}" style="width:100%;border-radius:18px 10px 18px 10px;margin-top:8px">`:""}
+    <div class="row" style="margin-top:8px"><button class="btn gold grow" onclick="shareAchievement(${a.id})">Bagikan</button>
+    <button class="btn" onclick="editingAchievement=${a.id};render()">Edit</button>
+    ${a.photo?`<button class="btn" onclick="deleteAchievementPhoto(${a.id})">Hapus foto</button>`:""}
+    <button class="btn ghost danger" onclick="deleteAchievement(${a.id})">Hapus</button></div>`}
+  </div>`).join(""):'<p class="dim">Belum ada yang tersimpan.</p>'}</section>`}
+function shareAchievement(id){const a=S.achievements.find(x=>x.id===id);if(!a)return;
+  if(P().sharePrivacy==="private"&&!confirm("Achievement ini akan dibagikan lewat share sheet. Lanjut?"))return;
+  const text=(a.caption||a.title)+"\n\n— SoulSona Guild, "+fmtS(a.date);
+  a.shared=1;save();
+  if(window.Android&&Android.shareAchievement)Android.shareAchievement(a.title,text,a.photo||"");
+  else if(navigator.share)navigator.share({title:a.title,text}).catch(()=>{});
+  else{navigator.clipboard?.writeText(text);err="Caption disalin; share sheet tidak tersedia di browser ini.";render()}}
+function saveAchievementEdit(id){const a=S.achievements.find(x=>x.id===id);const title=$("ea-title").value.trim();if(!title)return fail("Pencapaian belum diisi.");
+  storePhoto($("ea-photo").files[0],name=>{if(name&&a.photo)deletePhotoFile(a.photo);
+    Object.assign(a,{title,domain:$("ea-dom").value,caption:$("ea-cap").value.trim(),photo:name||a.photo});
+    editingAchievement=null;err="";save();render()})}
+function deleteAchievementPhoto(id){const a=S.achievements.find(x=>x.id===id);if(a?.photo)deletePhotoFile(a.photo);if(a)a.photo="";save();render()}
+function deleteAchievement(id){const a=S.achievements.find(x=>x.id===id);if(a?.photo)deletePhotoFile(a.photo);S.achievements=S.achievements.filter(x=>x.id!==id);save();render()}
+
+function aiCaption(){
+  const title=$("ac-title").value.trim();
+  if(!title)return fail("Isi pencapaiannya dulu, baru minta caption.");
+  const send=photo=>{
+    const payload={context:aiContext(),title,domain:$("ac-dom").value,date:today(),note:$("ac-cap").value.trim()};
+    if(photo){payload.photoBase64=photo.data;payload.photoMimeType=photo.mime}
+    aiAsk("achievement_caption",payload,"Caption little achievement",result=>{
+      render(); /* tutup pratinjau; form achievement digambar ulang kosong, jadi isi kembali */
+      if($("ac-title"))$("ac-title").value=title;
+      if($("ac-cap"))$("ac-cap").value=result.captions[0]||"";
+      if($("ac-ai-alt")&&result.captions.length>1)
+        $("ac-ai-alt").textContent="Pilihan lain: "+result.captions.slice(1).join(" | ");
+    });
+  };
+  const file=$("ac-photo").files[0];
+  if($("ac-ai-photo").checked&&file){
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{const scale=Math.min(1,768/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      send({data:c.toDataURL("image/jpeg",0.7).split(",")[1],mime:"image/jpeg"})};
+    img.onerror=()=>fail("Foto tidak bisa dibaca untuk Soula.");
+    img.src=url;
+  }else send(null);
+}
+function addAchievement(){const t=$("ac-title").value.trim();if(!t)return fail("Pencapaiannya belum diisi.");
+  storePhoto($("ac-photo").files[0],name=>{S.achievements.push({id:uid(),date:today(),title:t,domain:$("ac-dom").value,caption:$("ac-cap").value.trim(),photo:name,shared:0});achievementDraft=null;err="";save();render()})}
+/* ---------------- Diary + Diary Book ---------------- */
+const hashPinLegacy=s=>{let h=5381;for(const c of String(s))h=((h<<5)+h+c.charCodeAt(0))>>>0;return String(h)};
+const hashPin=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;const str="soulsona-diary:"+String(s);
+  for(let round=0;round<20000;round++)for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);
+    h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  return "v2:"+((h2>>>0).toString(16).padStart(8,"0"))+((h1>>>0).toString(16).padStart(8,"0"))};
+const DIARY_PROMPTS=["Apa satu hal kecil yang berjalan lebih baik hari ini?","Bagian mana dari hari ini yang paling menguras tenaga?","Apa yang ingin kamu ulangi besok, dan apa yang tidak?","Siapa atau apa yang membantumu hari ini?","Kalau hari ini satu quest, checkpoint-nya apa?"];
+function toggleBacksound(mood){
+  if(backsoundState){backsoundState.nodes.forEach(n=>{try{n.stop()}catch(e){}});backsoundState.ctx.close();backsoundState=null;render();return}
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const master=ctx.createGain();master.gain.value=.045;master.connect(ctx.destination);
+  const scales={chilling:[220,261.63,329.63,392],vibrant:[261.63,329.63,392,523.25],lofi:[196,246.94,293.66,349.23],relaxing:[174.61,220,261.63,329.63]};
+  const notes=scales[mood]||scales.chilling,nodes=[];
+  notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
+    osc.type=mood==="vibrant"?"triangle":"sine";osc.frequency.value=freq;
+    gain.gain.value=.18/(i+1);lfo.frequency.value=.07+i*.03;lfoGain.gain.value=.05;
+    lfo.connect(lfoGain);lfoGain.connect(gain.gain);osc.connect(gain);gain.connect(master);
+    osc.start();lfo.start();nodes.push(osc,lfo)});
+  backsoundState={ctx,nodes,mood};render();
+}
+function diaryPage(){
+  const p=P();
+  if(p.pin&&!diaryUnlocked)return `<h1>Diary</h1><section class="card"><h2>Diary terkunci</h2>
+    <p class="dim">PIN melindungi diary, Diary Book, pencarian, dan ekspor di aplikasi ini.</p>
+    <label class="lbl">PIN diary</label><input id="pin" type="password" inputmode="numeric" class="input">${err?`<p class="err">${esc(err)}</p>`:""}
+    <p><button class="btn gold wide" onclick="unlockDiary()">Buka diary</button></p></section>`;
+  const e=S.diary.find(d=>d.date===diaryDate)||{mood:p.backsound||"chilling",did:"",reflection:"",extra:"",photo:"",chapter:p.chapter,prompt:"",backsound:p.backsound||"chilling"};
+  const q=diaryQuery.trim().toLowerCase();
+  const results=q?S.diary.filter(d=>[d.date,d.mood,d.did,d.reflection,d.extra].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)):[];
+  return `<div class="noprint"><div class="row"><div class="grow"><h1>Diary</h1><p class="dim small">${S.diary.length} entry · diary dibuka jam ${p.diaryTime} · Chapter ${p.chapter}</p></div><img class="hero" src="diary-campfire.webp" alt=""></div>
+  ${err?`<p class="err">${esc(err)}</p>`:""}
+  <label class="lbl">Tanggal diary</label><input type="date" class="input" value="${diaryDate}" max="${today()}" onchange="diaryDate=this.value||today();render()">
+  <div class="grid2"><div><label class="lbl">Mood</label><select id="d-mood" class="input">${["chilling","vibrant","lofi","relaxing"].map(m=>`<option ${m===e.mood?"selected":""}>${m}</option>`).join("")}</select></div>
+  <div><label class="lbl">Backsound lokal</label><select id="d-backsound" class="input">${["chilling","vibrant","lofi","relaxing"].map(m=>`<option ${m===(e.backsound||e.mood)?"selected":""}>${m}</option>`).join("")}</select></div></div>
+  <p><button class="btn wide" onclick="toggleBacksound($('d-backsound').value)">${backsoundState?"Hentikan backsound":"Putar backsound "+esc(e.backsound||e.mood)}</button></p>
+  <p class="dim small">Backsound dibuat lokal di ponsel sebagai nada ambient; bukan lagu streaming dan tidak memakai internet.</p>
+  <label class="lbl">Prompt opsional</label><select id="d-prompt" class="input"><option value="">Tanpa prompt</option>
+  ${DIARY_PROMPTS.map(x=>`<option ${x===e.prompt?"selected":""}>${esc(x)}</option>`).join("")}</select>
+  <label class="lbl q" style="font-size:17px;color:var(--text)">Apa yang kamu lakukan dan alami hari ini?</label><textarea id="d-did" class="input" rows="5">${esc(e.did)}</textarea>
+  <label class="lbl q" style="font-size:17px;color:var(--text)">Apa yang menjadi refleksimu hari ini?</label><textarea id="d-ref" class="input" rows="5">${esc(e.reflection)}</textarea>
+  <label class="lbl q" style="font-size:17px;color:var(--text)">Ada yang mau ditambahkan untuk hari ini?</label>
+  <p class="dim small">Termasuk mistake yang belum sempat dimasukkan.</p><textarea id="d-extra" class="input" rows="4">${esc(e.extra)}</textarea>
+  <label class="lbl">Atau unggah foto diary tulismu (lokal)</label><input id="d-photo" type="file" accept="image/*" class="input">
+  ${e.photo?`<img src="${photoData(e.photo)}" style="width:100%;border-radius:18px 10px 18px 10px;margin-top:8px">
+  <p><button class="btn danger" onclick="deleteDiaryPhoto('${diaryDate}')">Hapus foto diary ini</button></p>`:""}
+  <div class="row"><button class="btn gold grow" onclick="saveDiary()">Simpan ke Diary Book</button>
+  ${S.diary.some(d=>d.date===diaryDate)?`<button class="btn danger" onclick="deleteDiaryEntry('${diaryDate}')">Hapus entry</button>`:""}</div>
+  <p class="dim small">Diary pribadi dan tersimpan lokal. Selesai dengan minimal satu section terisi atau foto. Backdate diperbolehkan; tanggal masa depan tidak.</p>
+  <section class="card"><h2>Cari & ekspor diary</h2>
+  <label class="lbl">Cari tanggal, mood, atau kata</label><input class="input" value="${esc(diaryQuery)}" oninput="diaryQuery=this.value;render();const x=document.querySelector('[data-diary-search]');x.focus();x.setSelectionRange(x.value.length,x.value.length)" data-diary-search>
+  ${q?`<p class="dim small">${results.length} hasil</p>${results.map(d=>`<p><button class="btn ghost" onclick="diaryDate='${d.date}';diaryQuery='';render()">${fmtS(d.date)} · ${esc(d.mood)} · Chapter ${d.chapter}</button><br><span class="dim small">${esc((d.did||d.reflection||d.extra).slice(0,140))}</span></p>`).join("")}`:""}
+  <div class="row"><button class="btn grow" onclick="exportDiaryText()">Ekspor teks diary</button>
+  <button class="btn grow" onclick="diaryUnlocked=false;render()">${p.pin?"Kunci diary":"Diary tanpa PIN"}</button></div>
+  <p class="dim small">Ekspor teks tidak menyertakan foto; foto tetap di Diary Book/PDF dan backup lokal.</p></section>
+  <section class="card"><h2>Ringkasan Soula (opsional)</h2>
+  <p class="dim small">Hanya entry tanggal ini yang dikirim, dan hanya setelah kamu menyetujui pratinjau konteksnya. Diary tidak pernah dikirim otomatis.</p>
+  <p class="err">Peringatan privasi: free tier Gemini dapat memakai konten terkirim untuk meningkatkan produk Google. Jangan kirim diary yang sangat sensitif.</p>
+  <label class="checkline"><input type="checkbox" id="d-ai-consent"> Saya setuju entry diary tanggal ini dikirim ke Soula untuk diringkas</label>
+  <p><button class="btn wide" onclick="aiDiary()">Minta ringkasan diary ini</button></p>
+  ${aiDiarySummary?`<label class="lbl">Ringkasan Soula — edit dulu sebelum dipakai</label>
+  <textarea id="d-ai-result" class="input" rows="5">${esc(aiDiarySummary)}</textarea>
+  <div class="row"><button class="btn grow" onclick="aiDiarySummary='';render()">Buang</button>
+  <button class="btn gold grow" onclick="appendAiSummary()">Tambahkan ke section Tambahan</button></div>`:""}
+  </section></div>
+  ${diaryBook()}`;
+}
+function exportDiaryText(){
+  const text=S.diary.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(d=>
+    `${fmt(d.date)} · Chapter ${d.chapter} · mood ${d.mood}\n\nYang kulakukan dan alami:\n${d.did||"-"}\n\nRefleksi:\n${d.reflection||"-"}\n\nTambahan:\n${d.extra||"-"}${d.photo?"\n\n[Foto diary tulisan tangan tersimpan lokal]":""}`).join("\n\n---\n\n");
+  if(window.Android)Android.exportBackup(text||"Belum ada diary.");
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download="soulsona-diary.txt";a.click()}
+}
+function deleteDiaryPhoto(date){const d=S.diary.find(x=>x.date===date);if(d?.photo)deletePhotoFile(d.photo);if(d)d.photo="";save();render()}
+function deleteDiaryEntry(date){const d=S.diary.find(x=>x.date===date);if(d?.photo)deletePhotoFile(d.photo);S.diary=S.diary.filter(x=>x.date!==date);save();render()}
+
+function aiDiary(){
+  if(!$("d-ai-consent").checked)return fail("Centang persetujuan dulu sebelum diary dikirim ke Soula.");
+  const entry={date:diaryDate,mood:$("d-mood").value,did:$("d-did").value,reflection:$("d-ref").value,extra:$("d-extra").value};
+  if(!entry.did.trim()&&!entry.reflection.trim()&&!entry.extra.trim())
+    return fail("Isi diary tanggal ini dulu, baru minta ringkasan.");
+  const g=S.goals.find(x=>x.tier==="major"&&x.status==="active"&&x.chapter===P().chapter);
+  aiAsk("diary_summary",{context:aiContext(),consent:true,entries:[entry],
+    goalContext:g?`Chapter ${P().chapter}, main goal: ${g.title}`:`Chapter ${P().chapter}`},
+    "Ringkasan diary "+fmtS(diaryDate),
+    result=>{const keep={did:entry.did,reflection:entry.reflection,extra:entry.extra,mood:entry.mood};
+      aiDiarySummary=result.summary+(result.patterns.length?"\nPola: "+result.patterns.join("; "):"")+
+      (result.gentleNextStep?"\nLangkah kecil: "+result.gentleNextStep:"");err="";render();
+      if($("d-did"))$("d-did").value=keep.did;
+      if($("d-ref"))$("d-ref").value=keep.reflection;
+      if($("d-extra"))$("d-extra").value=keep.extra;
+      if($("d-mood"))$("d-mood").value=keep.mood;});
+}
+function appendAiSummary(){
+  const extra=$("d-extra"),result=$("d-ai-result");if(!extra||!result)return;
+  const did=$("d-did").value,ref=$("d-ref").value,mood=$("d-mood").value;
+  extra.value=(extra.value.trim()?extra.value.trim()+"\n\n":"")+"Ringkasan Soula: "+result.value.trim();
+  const merged=extra.value;aiDiarySummary="";
+  err="Ringkasan ditambahkan ke section Tambahan. Tekan Simpan ke Diary Book untuk menyimpannya.";render();
+  if($("d-did"))$("d-did").value=did;
+  if($("d-ref"))$("d-ref").value=ref;
+  if($("d-extra"))$("d-extra").value=merged;
+  if($("d-mood"))$("d-mood").value=mood;
+}
+function unlockDiary(){const v=$("pin").value;if(hashPin(v)===P().pin||hashPinLegacy(v)===P().pin){P().pin=hashPin(v);diaryUnlocked=true;err="";save();render()}else fail("PIN-nya belum cocok.")}
+function saveDiary(){
+  if(diaryDate>today())return fail("Diary tanggal masa depan tidak bisa disimpan.");
+  const did=$("d-did").value,reflection=$("d-ref").value,extra=$("d-extra").value,file=$("d-photo").files[0];
+  const old=S.diary.find(d=>d.date===diaryDate);
+  if(!did.trim()&&!reflection.trim()&&!extra.trim()&&!file&&!(old&&old.photo))return fail("Isi minimal satu section atau unggah foto diary.");
+  storePhoto(file,name=>{if(name&&old?.photo)deletePhotoFile(old.photo);
+    const row={id:old?old.id:uid(),date:diaryDate,mood:$("d-mood").value,did,reflection,extra,
+      photo:name||(old?old.photo:""),chapter:old?.chapter||P().chapter,prompt:$("d-prompt").value,
+      backsound:$("d-backsound").value,updatedAt:today()+" "+nowJakarta()};
+    if(old)Object.assign(old,row);else S.diary.push(row);award("diary:"+diaryDate,20,"Diary");grantFreeze();err="";save();render()});
+}
+let bookMonth="",bookYear="",bookChapter=0,bookFrom="",bookTo="";
+function bookPeriod(){
+  const entries=S.diary.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  if(bookMode==="month"){const m=bookMonth||(entries.at(-1)?.date.slice(0,7)||today().slice(0,7));
+    return{label:new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date(m+"-01T00:00:00")),from:m+"-01",to:m+"-31"}}
+  if(bookMode==="year"){const y=bookYear||(entries.at(-1)?.date.slice(0,4)||today().slice(0,4));return{label:"Tahun "+y,from:y+"-01-01",to:y+"-12-31"}}
+  if(bookMode==="chapter"){const n=bookChapter||P().chapter;return{label:"Chapter "+n,from:"",to:"9999-12-31",chapter:n}}
+  const f=bookFrom||entries[0]?.date||today(),t=bookTo||today();return{label:fmtS(f)+" – "+fmtS(t),from:f,to:t};
+}
+function diaryBook(){
+  const p=P(),period=bookPeriod();
+  const entries=S.diary.filter(e=>period.chapter?e.chapter===period.chapter:(!period.from||e.date>=period.from)&&e.date<=period.to).sort((a,b)=>a.date.localeCompare(b.date));
+  const months=[...new Set(S.diary.map(e=>e.date.slice(0,7)))].sort().reverse();
+  const years=[...new Set(S.diary.map(e=>e.date.slice(0,4)))].sort().reverse();
+  const inP=d=>d&&(period.chapter?entries.some(e=>e.date===d):(!period.from||d>=period.from)&&d<=period.to);
+  const logs=S.tracker.filter(l=>inP(l.date)),x=xpInfo(p.xp);
+  const doneGoals=S.goals.filter(g=>inP(g.completedDate));
+  const summary=`<section class="page" id="buku-ringkasan"><h2>Ringkasan periode</h2><p class="dim small">${esc(period.label)}</p>
+  <p>${entries.length} entry diary. Saat buku dibuat: ${esc(p.name)} · ${esc(p.cls)} · Level ${x.level} · ${p.xp} XP total (XP ${x.current}/${x.target}) · streak ${streak()} hari · Chapter ${p.chapter}.</p>
+  <h3>Goal dan pecahan</h3>${doneGoals.length?doneGoals.map(g=>`<p>${tierLabel(g.tier)} tercapai: ${esc(g.title)}</p>`).join(""):'<p class="dim">Belum ada goal tercapai dalam periode ini.</p>'}
+  ${S.goals.filter(g=>g.tier==="major").map(g=>{const ps=piecesOf(g);return ps.length?`<p>Main goal: ${esc(g.title)} — ${ps.filter(a=>a.status==="done").length}/${ps.length} pecahan tercapai.</p>`:""}).join("")}
+  <h3>Habit dan tracker</h3><p>${logs.length} hari tracker tercatat${logs.length?` · drink rata-rata ${(logs.reduce((n,l)=>n+l.drink,0)/logs.length).toLocaleString("id-ID",{maximumFractionDigits:1})} gelas · rest rata-rata ${Math.round(logs.reduce((n,l)=>n+l.rest,0)/logs.length)} menit`:""}.</p>
+  ${S.habits.map(h=>{const n=S.habit_entries.filter(e=>e.habitId===h.id&&!e.skip&&inP(e.date)).length;return n?`<p>Habit ${esc(h.title)}: tercatat ${n} hari.</p>`:""}).join("")}
+  <h3>Little Achievement</h3>${S.achievements.filter(a=>inP(a.date)).map(a=>`<p>${fmtS(a.date)}: ${esc(a.title)}</p>`).join("")||'<p class="dim">Belum ada.</p>'}
+  <h3>Weekly Review</h3>${S.reviews.filter(r=>r.kind==="weekly"&&inP(r.date)).map(r=>`<p>${fmt(r.date)} — ${esc(r.nextFocus||r.keepWin||"")}</p>`).join("")||'<p class="dim">Belum ada.</p>'}</section>`;
+  return `<section class="card"><div class="noprint"><h2>Buku Diary · PDF</h2>
+  <p class="dim">Sampul, daftar isi, entry berurutan dengan fotonya, dan ringkasan periode. Ekspor memakai cetak Android — pilih “Save as PDF”.</p>
+  <div class="row">${[["month","Bulan"],["chapter","Chapter"],["year","Tahun"],["range","Rentang"]].map(m=>`<button class="btn grow ${bookMode===m[0]?"gold":""}" onclick="bookMode='${m[0]}';render()">${m[1]}</button>`).join("")}</div>
+  ${bookMode==="month"?`<label class="lbl">Bulan</label><select class="input" onchange="bookMonth=this.value;render()">${(months.length?months:[today().slice(0,7)]).map(m=>`<option ${m===bookMonth?"selected":""}>${m}</option>`).join("")}</select>`:""}
+  ${bookMode==="year"?`<label class="lbl">Tahun</label><select class="input" onchange="bookYear=this.value;render()">${(years.length?years:[today().slice(0,4)]).map(y=>`<option ${y===bookYear?"selected":""}>${y}</option>`).join("")}</select>`:""}
+  ${bookMode==="chapter"?`<label class="lbl">Chapter</label><select class="input" onchange="bookChapter=+this.value;render()">${Array.from({length:p.chapter},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===(bookChapter||p.chapter)?"selected":""}>Chapter ${n}</option>`).join("")}</select>`:""}
+  ${bookMode==="range"?`<div class="grid2"><div><label class="lbl">Dari</label><input type="date" class="input" value="${period.from}" onchange="bookFrom=this.value;render()"></div><div><label class="lbl">Sampai</label><input type="date" class="input" value="${period.to}" onchange="bookTo=this.value;render()"></div></div>`:""}
+  ${entries.length?`<p><strong>${esc(period.label)}</strong> <span class="dim">· ${entries.length} entry</span></p>
+  <div class="row"><button class="btn grow" onclick="bookPreview=!bookPreview;render()">${bookPreview?"Tutup pratinjau":"Pratinjau buku"}</button>
+  <button class="btn gold grow" onclick="printBook()">Ekspor / cetak PDF</button></div>`
+  :`<p class="dim">Belum ada diary pada periode ${esc(period.label)}.</p>`}</div>
+  ${entries.length&&bookPreview?`<div id="book">
+    <div class="notice" style="text-align:center;margin-top:20px"><img src="diary-campfire.webp" style="width:100%;max-width:460px;height:170px;object-fit:cover;border-radius:18px 10px 18px 10px">
+    <p class="dim small">SOULSONA GUILD</p><h1>Diary Book</h1><h2>${esc(p.name)}</h2><p class="dim">${esc(p.cls)} · Level ${x.level} · Chapter ${p.chapter}</p>
+    <p class="q"><em>${esc(period.label)}</em></p><p class="dim small">${entries.length} entry</p></div>
+    <nav style="position:static;display:block;background:none;border:0;padding:0" class="page"><h2>Daftar isi</h2>
+    ${entries.map((e,i)=>`<p><a href="#buku-${e.id}" style="color:inherit">${i+1}. ${fmt(e.date)} · ${esc(e.mood)}</a></p>`).join("")}
+    <p><a href="#buku-ringkasan" style="color:inherit">${entries.length+1}. Ringkasan periode</a></p></nav>
+    ${entries.map(e=>`<article class="page" id="buku-${e.id}"><h2>${fmt(e.date)}</h2><p class="dim small">Mood: ${esc(e.mood)}</p>
+      ${[["did","Yang kulakukan dan alami"],["reflection","Refleksi"],["extra","Tambahan"]].filter(s=>e[s[0]].trim()).map(s=>`<h3>${s[1]}</h3><p class="book-entry">${esc(e[s[0]])}</p>`).join("")}
+      ${e.photo?`<h3>Foto diary tulisan tangan</h3><img src="${photoData(e.photo)}" style="width:100%">`:""}</article>`).join("")}
+    ${summary}</div>`:""}</section>`;
+}
+function printBook(){bookPreview=true;render();setTimeout(()=>{if(window.Android)Android.printPage();else print()},250)}
+
+/* ---------------- Progress & Profile ---------------- */
+function progressPage(){
+  const p=P(),x=xpInfo(p.xp),fp=freezeProgress();
+  const week=Array.from({length:7},(_,i)=>shift(today(),i-6));
+  const byTier=t=>S.goals.filter(g=>g.tier===t);
+  const linked=S.tasks.filter(t=>t.goalId),standalone=S.tasks.filter(t=>!t.goalId);
+  const focus=S.weaknesses.find(w=>w.focus);
+  const focusMistakes=focus?S.mistakes.filter(m=>m.weaknessId===focus.id):[];
+  const focusRepairs=focus?S.tasks.filter(t=>t.weaknessId===focus.id&&t.isRepair):[];
+  return `<h1>Progress</h1><p class="dim">Level ${x.level} · XP ${x.current}/${x.target} · ${x.remaining} XP lagi · streak ${fp.streak} hari · Freeze ${p.freeze}/2 · Freeze berikutnya ${fp.current}/7 · Chapter ${p.chapter}</p>
+  <div class="pixel">${Array.from({length:20},(_,i)=>`<span><i style="width:${Math.max(0,Math.min(100,(x.current-i*x.target/20)/(x.target/20)*100))}%"></i></span>`).join("")}</div>
+  <section class="card"><h2>Goal per tingkat</h2>
+  <div class="grid2" style="grid-template-columns:repeat(3,1fr);text-align:center">
+  ${[["minor","Minor"],["middle","Middle"],["major","Major"]].map(t=>{const a=byTier(t[0]);
+    return `<div><strong class="q" style="font-size:22px">${a.filter(g=>g.status==="done").length}/${a.length}</strong><br><span class="dim small">${t[1]} tercapai</span></div>`}).join("")}</div>
+  <p class="dim small">Task terhubung goal: ${linked.filter(t=>t.status==="done").length}/${linked.length} selesai · task berdiri sendiri: ${standalone.filter(t=>t.status==="done").length}/${standalone.length} selesai.</p>
+  ${S.goals.filter(g=>g.tier!=="major"&&!g.parentId).map(g=>`<p><strong class="q">${esc(g.title)}</strong> <span class="chip">${tierLabel(g.tier)}</span><span class="chip">${g.status}</span><span class="chip">${targetText(g)}</span></p>`).join("")}</section>
+  ${S.goals.filter(g=>g.tier==="major").map(g=>{const b=breakdown(g);return `<section class="card"><h2>${esc(g.title)}</h2>
+    <p class="dim small">Major goal · Chapter ${g.chapter} · ${dom(g.domain)} · ${targetText(g)}${b.complete?" · progress "+(progress(g)??0)+"%":""} · status ${g.status}</p>
+    ${g.criteria?`<p class="dim small">Tercapai jika: ${esc(g.criteria)}</p>`:""}
+    ${b.complete?bar(progress(g)??0,"var(--gold)"):'<p><span class="chip" style="color:var(--seal)">Belum dipecah</span></p><button class="btn gold" onclick="tab=\'home\';goPage(\'goals\')">Pecah goal dulu</button>'}
+    ${b.pieces.length||b.complete?`<h3>Pecahan</h3>${piecesEditor(g)}${milestoneManager(g)}`:""}</section>`}).join("")}
+  <section class="card"><h2>Improvement & kelemahan fokus</h2>
+  ${focus?`<p><strong class="q">${esc(focus.title)}</strong> <span class="chip">${dom(focus.domain)}</span><span class="chip">dampak ${focus.impact}/3</span></p>
+  <p class="dim">Mistake terkait: ${focusMistakes.length} · Repair Quest selesai ${focusRepairs.filter(t=>t.status==="done").length}/${focusRepairs.length}.</p>
+  ${focus.progressNote?`<p>${esc(focus.progressNote)}</p>`:""}
+  <label class="lbl">Catatan progress perbaikan</label><textarea id="weak-progress" class="input" rows="2">${esc(focus.progressNote||"")}</textarea>
+  <p><button class="btn" onclick="saveWeaknessProgress(${focus.id})">Simpan catatan</button></p>`
+  :'<p class="dim">Belum ada kelemahan fokus. Atur di Deep Setup pada Profile.</p>'}
+  ${p.improvementFocus?`<p><strong>Fokus improvement:</strong> ${esc(p.improvementFocus)}</p>`:""}
+  <h3>Per cakupan</h3>${DOMAINS.map(d=>{const gs=S.goals.filter(g=>g.domain===d[0]),ts=S.tasks.filter(t=>t.domain===d[0]),hs=S.habits.filter(h=>h.domain===d[0]&&!h.archived);
+    return `<p><strong>${d[1]}</strong> <span class="dim small">goal ${gs.filter(g=>g.status==="done").length}/${gs.length} · task ${ts.filter(t=>t.status==="done").length}/${ts.length} · habit aktif ${hs.length} · mistake ${S.mistakes.filter(m=>m.domain===d[0]).length}</span></p>`}).join("")}</section>
+  <section class="card"><h2>Konsistensi tracker 7 hari</h2>
+  ${week.map(d=>{const l=logOf(d),t=trackerTargets(l);return `<div style="padding:10px 0;border-top:1px solid var(--border)"><strong>${fmtS(d)}</strong>${l.frozen?' <span class="chip">Freeze</span>':""}${l.badDay?' <span class="chip">Bad Day</span>':""}
+    <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:7px">
+    <span>${bar(pct(l.sleepMin,t.sleep),"var(--hp)")}<span class="dim small">Sleep ${l.sleepMin?(l.sleepMin/60).toLocaleString("id-ID")+" j":"—"}</span></span>
+    <span>${bar(pct(l.drink,t.drink),"var(--mp)")}<span class="dim small">Drink ${l.drink}/${t.drink}</span></span>
+    <span>${bar(pct(l.rest,t.rest),"var(--st)")}<span class="dim small">Rest ${l.rest}/${t.rest} m</span></span></div></div>`}).join("")}</section>
+  <section class="card"><h2>Weekly Review</h2><p class="dim">Review harus menghasilkan keputusan dan satu task bertanggal untuk minggu depan.</p>${err?`<p class="err">${esc(err)}</p>`:""}
+  ${[["wr-win","Satu kemenangan yang mau dipertahankan"],["wr-red","Satu pola mistake yang mau dikurangi"],["wr-focus","Fokus atau hasil utama minggu depan"],["wr-adj","Target routine yang perlu disesuaikan"],["wr-decision","Keputusan minggu depan"]].map(f=>`<label class="lbl">${f[1]}</label><input id="${f[0]}" class="input">`).join("")}
+  <label class="lbl">Task minggu depan</label><input id="wr-task" class="input" placeholder="Tindakan konkret">
+  <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="wr-task-date" type="date" class="input" value="${shift(today(),7)}"></div>
+  <div><label class="lbl">Jam (opsional)</label>${timeInput("wr-task-time","")}</div></div>
+  <p><button class="btn gold wide" onclick="saveWeekly()">Simpan Weekly Review + task</button></p>
+  ${S.reviews.filter(r=>r.kind==="weekly").slice().reverse().map(r=>{const t=S.tasks.find(x=>x.id===r.taskId);
+    return `<div style="border-top:1px solid var(--border);padding:9px 0"><strong>${fmtS(r.date)}</strong>
+    <div class="dim small">Pertahankan: ${esc(r.keepWin||"-")}<br>Kurangi: ${esc(r.reducePattern||"-")}<br>Fokus: ${esc(r.nextFocus||"-")}<br>Penyesuaian: ${esc(r.adjustment||"-")}<br>Keputusan: ${esc(r.decision||"-")}${t?`<br>Task: ${esc(t.title)} · ${fmtS(t.dueDate)} · ${t.status}`:""}</div></div>`}).join("")}</section>
+  <section class="card"><h2>Chapter Review</h2>
+  ${(()=>{const g=S.goals.find(x=>x.tier==="major"&&x.chapter===p.chapter&&x.status!=="stopped");
+    const b=g?breakdown(g):null;
+    return g?`<p>Main goal Chapter ${p.chapter}: <strong class="q">${esc(g.title)}</strong><br>
+    <span class="dim small">${b.complete?"Progress "+(progress(g)??0)+"%":"Belum dipecah; belum bisa ditutup sebagai tercapai."}</span></p>`:'<p class="dim">Belum ada main goal Chapter ini.</p>'})()}
+  <label class="lbl">Keputusan</label><select id="ch-action" class="input">
+  <option value="extend">Perpanjang Chapter</option><option value="approach">Ganti pendekatan</option>
+  <option value="stop">Hentikan main goal</option><option value="close">Tutup Chapter & pilih fokus berikutnya</option></select>
+  <label class="lbl">Catatan keputusan / pendekatan baru</label><textarea id="ch-focus" class="input" rows="2"></textarea>
+  <label class="lbl">Main goal Chapter berikutnya (untuk Tutup Chapter)</label><input id="ch-next-goal" class="input">
+  <label class="lbl">Cakupan main goal berikutnya</label>${domSelect("ch-next-dom","school")}
+  <label class="lbl">First Step Chapter berikutnya</label><input id="ch-next-step" class="input">
+  <div class="grid2"><div><label class="lbl">Tanggal First Step</label><input id="ch-next-date" type="date" class="input" value="${today()}"></div>
+  <div><label class="lbl">Jam (opsional)</label>${timeInput("ch-next-time","")}</div></div>
+  <p><button class="btn gold wide" onclick="closeChapter()">Simpan Chapter Review</button></p>
+  ${S.reviews.filter(r=>r.kind==="chapter"||r.kind==="cycle").slice().reverse().map(r=>`<p><strong>${fmtS(r.date)} · Chapter ${r.chapter||""}</strong><br><span class="dim small">${esc(r.decision||r.nextFocus||"")}</span></p>`).join("")}</section>`;
+}
+function saveWeaknessProgress(id){const w=S.weaknesses.find(x=>x.id===id);w.progressNote=$("weak-progress").value.trim();save();render()}
+function saveWeekly(){const v=id=>$(id).value.trim();
+  if(![v("wr-win"),v("wr-red"),v("wr-focus"),v("wr-adj"),v("wr-decision")].some(Boolean))return fail("Weekly Review masih kosong.");
+  if(!v("wr-task")||!$("wr-task-date").value)return fail("Weekly Review butuh task minggu depan dan tanggalnya.");
+  if($("wr-task-time").value&&!isClock($("wr-task-time").value))return fail("Jam task Weekly Review harus HH:MM.");
+  const task={id:uid(),title:v("wr-task"),domain:"self",goalId:0,dueDate:$("wr-task-date").value,dueTime:$("wr-task-time").value,status:"active",isFirst:0,isGoalFirst:0,isRepair:0,completedDate:"",note:"Dari Weekly Review: "+v("wr-decision"),estimateMin:0,weaknessId:0,mistakeId:0};
+  S.tasks.push(task);
+  S.reviews.push({id:uid(),kind:"weekly",date:today(),keepWin:v("wr-win"),reducePattern:v("wr-red"),nextFocus:v("wr-focus"),adjustment:v("wr-adj"),decision:v("wr-decision"),taskId:task.id,chapter:P().chapter});
+  award("weekly:"+today(),40,"Weekly Review");err="";save();render()}
+function closeChapter(){
+  const p=P(),action=$("ch-action").value,note=$("ch-focus").value.trim();
+  const g=S.goals.find(x=>x.tier==="major"&&x.chapter===p.chapter&&x.status!=="stopped");
+  if(action==="close"){
+    if(g&&g.status!=="done"&&!breakdown(g).complete)return fail("Main goal belum dipecah; pecah dulu atau pilih perpanjang/ganti pendekatan.");
+    const nextGoal=$("ch-next-goal").value.trim(),nextStep=$("ch-next-step").value.trim(),nextDate=$("ch-next-date").value;
+    if(!nextGoal||!nextStep||!nextDate)return fail("Tutup Chapter butuh main goal berikutnya, First Step, dan tanggalnya.");
+    if($("ch-next-time").value&&!isClock($("ch-next-time").value))return fail("Jam First Step harus HH:MM.");
+    S.reviews.push({id:uid(),kind:"chapter",date:today(),keepWin:"",reducePattern:"",nextFocus:nextGoal,adjustment:"",decision:note||"Chapter ditutup; fokus berikutnya: "+nextGoal,taskId:0,chapter:p.chapter});
+    if(g&&g.status==="active")g.status="done",g.completedDate=today();
+    p.chapter++;
+    const ng={id:uid(),tier:"major",title:nextGoal,domain:$("ch-next-dom").value,parentId:0,criteria:"",targetDate:"",targetTime:"",sortOrder:Date.now(),status:"active",chapter:p.chapter,completedDate:"",note:""};
+    S.goals.push(ng);S.tasks.forEach(t=>t.isFirst=0);
+    S.tasks.push({id:uid(),title:nextStep,domain:ng.domain,goalId:ng.id,dueDate:nextDate,dueTime:$("ch-next-time").value,status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:"",note:"",estimateMin:0,weaknessId:0,mistakeId:0});
+  }else{
+    if(!note)return fail("Isi catatan keputusan Chapter Review.");
+    if(action==="approach"&&g)g.note=(g.note?g.note+"\n":"")+"Pendekatan baru: "+note;
+    if(action==="stop"&&g)g.status="stopped";
+    S.reviews.push({id:uid(),kind:"chapter",date:today(),keepWin:"",reducePattern:"",nextFocus:note,adjustment:"",decision:{extend:"Chapter diperpanjang: ",approach:"Ganti pendekatan: ",stop:"Main goal dihentikan: "}[action]+note,taskId:0,chapter:p.chapter});
+  }
+  err="";save();render();
+}
+function profilePage(){
+  const p=P();
+  const major=S.goals.find(x=>x.tier==="major"&&x.status==="active"&&x.chapter===p.chapter);
+  return `<h1>Profile</h1><p class="dim small">${esc(p.name)} · ${esc(p.cls)} · Level ${xpInfo(p.xp).level} · Chapter ${p.chapter} · data lokal SQLite</p>
+  ${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card"><h2>Persona & Settings</h2>
+  <label class="lbl">Nama persona</label><input id="pr-name" class="input" value="${esc(p.name)}">
+  <label class="lbl">Class</label>${classSelect("pr-cls",p.cls)}
+  <label class="lbl">Cakupan hidup aktif</label>${scopeChecks("pr",activeDomains())}
+  <div class="grid2"><div><label class="lbl">Drink (gelas/hari)</label><input id="pr-drink" type="number" min="1" max="30" class="input" value="${p.drinkTarget}"></div>
+  <div><label class="lbl">Isi satu gelas (ml)</label><input id="pr-drinkml" type="number" min="50" max="2000" step="50" class="input" value="${p.drinkMl||250}"></div>
+  <div><label class="lbl">Tidur (jam)</label><input id="pr-sleep" type="number" min="3" max="14" step="0.5" class="input" value="${p.sleepTarget/60}"></div>
+  <div><label class="lbl">Jam tidur target</label>${timeInput("pr-sleeptime",p.sleepTime)}</div>
+  <div><label class="lbl">Jam bangun target</label>${timeInput("pr-wake",p.wakeTime)}</div>
+  <div><label class="lbl">Rest (menit/hari)</label><input id="pr-rest" type="number" min="0" max="600" class="input" value="${p.restTarget}"></div>
+  <div><label class="lbl">Diary dibuka jam</label>${timeInput("pr-diary",p.diaryTime)}</div>
+  <div><label class="lbl">Reminder tracker jam</label>${timeInput("pr-trackertime",p.trackerTime||"20:00")}</div></div>
+  <p><button class="btn gold wide" onclick="saveProfile()">Simpan settings</button></p></section>
+  <section class="card"><h2>Notifikasi, backsound & privasi</h2>
+  <label class="checkline"><input type="checkbox" id="pr-notif" ${p.notifications?"checked":""}> Notifikasi aplikasi</label>
+  <label class="checkline"><input type="checkbox" id="pr-diary-rem" ${p.diaryReminder?"checked":""}> Reminder diary jam ${p.diaryTime}</label>
+  <label class="checkline"><input type="checkbox" id="pr-habit-rem" ${p.habitReminder?"checked":""}> Reminder habit yang punya jam</label>
+  <label class="checkline"><input type="checkbox" id="pr-tracker-rem" ${p.trackerReminder?"checked":""}> Reminder tracker</label>
+  <div class="grid2"><div><label class="lbl">Quiet hours mulai</label>${timeInput("pr-quiet-start",p.quietStart)}</div>
+  <div><label class="lbl">Quiet hours selesai</label>${timeInput("pr-quiet-end",p.quietEnd)}</div></div>
+  <p class="dim small">Reminder native memakai alarm tidak eksak agar tidak butuh izin exact alarm; Android dapat menggeser beberapa menit. Jam mengikuti zona perangkat, tampilan aplikasi Asia/Jakarta.</p>
+  <p><button class="btn" onclick="requestNotificationPermission()">Izinkan notifikasi Android</button></p>
+  <label class="lbl">Backsound diary default</label><select id="pr-backsound" class="input">${["chilling","vibrant","lofi","relaxing"].map(m=>`<option ${m===p.backsound?"selected":""}>${m}</option>`).join("")}</select>
+  <label class="lbl">Privasi share achievement</label><select id="pr-share" class="input">
+  <option value="ask" ${p.sharePrivacy==="ask"?"selected":""}>Selalu tampilkan share sheet</option>
+  <option value="text" ${p.sharePrivacy==="text"?"selected":""}>Utamakan teks/caption</option>
+  <option value="private" ${p.sharePrivacy==="private"?"selected":""}>Private — ingatkan sebelum share</option></select>
+  <p class="dim small">Achievement tidak pernah dibagikan otomatis. Diary tidak punya tombol share publik.</p>
+  <p><button class="btn gold wide" onclick="savePreferenceSettings()">Simpan notifikasi & privasi</button></p></section>
+  <section class="card" id="deep-setup"><h2>Deep Setup · Routine</h2>
+  <p class="dim small">Routine statis adalah jadwal tetap. Routine dinamis adalah pola yang di-tracking dengan range jam atau target konsistensi.</p>
+  ${S.routines.length?`<div class="ledger">${S.routines.map(r=>`<div style="padding:10px 0">
+    ${editingRoutine===r.id?routineForm("er",r)+`<div class="row"><button class="btn grow" onclick="editingRoutine=null;render()">Batal</button><button class="btn gold grow" onclick="saveRoutineEdit(${r.id})">Simpan routine</button></div>`
+    :`<div class="row" style="align-items:flex-start"><span class="grow"><strong class="q">${esc(r.title)}</strong><br>
+      <span class="dim small">${r.kind==="static"?`${String(r.days).split(",").filter(Boolean).map(d=>["Min","Sen","Sel","Rab","Kam","Jum","Sab"][d]).join(", ")}${r.startTime?" · "+r.startTime+(r.endTime?"–"+r.endTime:""):""}`:"Dinamis · "+esc(r.note||"")}${r.targetCount?" · target "+r.targetCount+"x":""} · ${dom(r.domain)}${r.active?"":" · nonaktif"}</span></span>
+      <button class="btn" onclick="editingRoutine=${r.id};render()">Edit</button>
+      <button class="btn" onclick="toggleRoutine(${r.id})">${r.active?"Nonaktifkan":"Aktifkan"}</button>
+      <button class="btn ghost danger" onclick="deleteRoutine(${r.id})">×</button></div>`}</div>`).join("")}</div>`:'<p class="dim">Belum ada routine.</p>'}
+  <details ${S.routines.length?"":"open"}><summary>Tambah routine</summary>${routineForm("rt",null)}
+  <p><button class="btn wide" onclick="addRoutine()">Tambah routine</button></p></details></section>
+  <section class="card"><h2>Deep Setup · Kekurangan & Kelemahan</h2>
+  ${S.weaknesses.length?`<div class="ledger">${S.weaknesses.map(w=>`<div style="padding:10px 0">
+    ${editingWeakness===w.id?`<label class="lbl">Kelemahan</label><input id="ew-title" class="input" value="${esc(w.title)}">
+      <label class="lbl">Cakupan</label>${domSelect("ew-dom",w.domain)}
+      <label class="lbl">Dampak</label><select id="ew-impact" class="input">${[1,2,3].map(n=>`<option ${n===w.impact?"selected":""}>${n}</option>`).join("")}</select>
+      <label class="lbl">Catatan</label><textarea id="ew-note" class="input" rows="2">${esc(w.note||"")}</textarea>
+      <label class="checkline"><input type="checkbox" id="ew-focus" ${w.focus?"checked":""}> Fokus dilawan Chapter ini</label>
+      <div class="row"><button class="btn grow" onclick="editingWeakness=null;render()">Batal</button><button class="btn gold grow" onclick="saveWeaknessEdit(${w.id})">Simpan</button></div>`
+    :`<div class="row" style="align-items:flex-start"><span class="grow"><strong class="q">${esc(w.title)}</strong><br>
+      <span class="dim small">${dom(w.domain)} · dampak ${w.impact}/3${w.focus?" · fokus Chapter ini":""}${w.note?" · "+esc(w.note):""}</span></span>
+      ${w.focus?"":`<button class="btn" onclick="setWeaknessFocus(${w.id})">Jadikan fokus</button>`}
+      <button class="btn" onclick="editingWeakness=${w.id};render()">Edit</button>
+      <button class="btn ghost danger" onclick="deleteWeakness(${w.id})">×</button></div>`}</div>`).join("")}</div>`:'<p class="dim">Belum ada kelemahan tercatat.</p>'}
+  <label class="lbl">Kelemahan baru</label><input id="wk-title" class="input">
+  <div class="grid2"><div><label class="lbl">Cakupan</label>${domSelect("wk-dom","self")}</div>
+  <div><label class="lbl">Dampak</label><select id="wk-impact" class="input"><option>1</option><option selected>2</option><option>3</option></select></div></div>
+  <label class="lbl">Catatan (opsional)</label><input id="wk-note" class="input">
+  <label class="checkline"><input type="checkbox" id="wk-focus"> Fokus dilawan Chapter ini</label>
+  <label class="lbl">Fokus improvement Chapter ini</label><input id="pr-improvement" class="input" value="${esc(p.improvementFocus||"")}" placeholder="mis. Tidur sebelum 23:30 pada hari kuliah">
+  <div class="row"><button class="btn grow" onclick="addWeakness()">Tambah kelemahan</button>
+  <button class="btn gold grow" onclick="saveImprovementFocus()">Simpan fokus</button></div></section>
+  <section class="card"><h2>Deep Setup · Steps Main Goal yang Sudah Dilakukan</h2>
+  ${major?`<p class="dim">Untuk <strong class="q">${esc(major.title)}</strong>: tercatat sebagai milestone tercapai, tanpa XP.</p>
+    ${S.milestones.filter(m=>m.goalId===major.id&&m.done).map(m=>`<p>✓ <span class="q">${esc(m.title)}</span></p>`).join("")}
+    <label class="lbl">Step yang sudah dilakukan</label><input id="done-step" class="input">
+    <p><button class="btn wide" onclick="addDoneStep(${major.id})">Catat step</button></p>`:'<p class="dim">Belum ada main goal aktif.</p>'}
+  <p><button class="btn ${p.deepDone?"":"gold"} wide" onclick="finishDeepSetup()">${p.deepDone?"Deep Setup sudah ditandai selesai":"Tandai Deep Setup selesai"}</button></p></section>
+  <section class="card"><h2>Soula · AI Buddy Gemini via Vercel</h2>
+  <p class="dim">Soula hanya aktif saat kamu memanggilnya dari aplikasi dan menunggu panggilan berikutnya; ia tidak berjalan atau mengirim data otomatis. Selama sesi dibuka, Soula memakai konteks aplikasi relevan yang ditampilkan di pratinjau; konteks sesi dibuang saat sesi ditutup dan tidak disimpan di Vercel/cloud. Database tetap lokal dan zona waktu Soula GMT+7 (Asia/Jakarta).</p>
+  <label class="lbl">Endpoint Vercel (*.vercel.app)</label><input id="ai-endpoint" class="input" placeholder="https://soulsona-guild-ai.vercel.app" value="${esc(p.aiEndpoint||"")}">
+  <label class="lbl">App token (sama dengan SOULSONA_APP_TOKEN di Vercel)</label><input id="ai-token" type="password" class="input" value="${esc(aiTokenDraft||p.aiToken||"")}">
+  <div class="row"><button class="btn grow" onclick="generateAppToken()">Buat token baru di kolom</button>
+  <button class="btn grow" onclick="copyAppToken()">Salin token</button></div>
+  <p class="dim small">Token baru belum tersimpan sampai kamu menekan Simpan. Pasang nilai yang sama sebagai SOULSONA_APP_TOKEN di Vercel, lalu redeploy. Jangan kirim token ke chat.</p>
+  <label class="lbl">Ringkasan memori Soula (lokal, ikut dikirim sebagai konteks)</label>
+  <textarea id="ai-memory" class="input" rows="3" placeholder="Preferensi, keputusan Weekly/Chapter Review, pola yang kamu setujui…">${esc(p.aiMemory||"")}</textarea>
+  <p class="dim small">Token dan memori tersimpan lokal di ponsel. Token tidak ikut file backup.</p>
+  <p><button class="btn gold wide" onclick="saveAiSettings()">Simpan pengaturan Soula</button></p>
+  <h3>Feedback routine & kelemahan</h3>
+  <p class="dim small">Soula memakai konteks aplikasi relevan selama sesi ini; pratinjau konteks ditampilkan sebelum dikirim dan dibuang saat sesi ditutup.</p>
+  <p><button class="btn wide" onclick="aiRoutineFeedback()">Minta feedback Soula</button></p>
+  ${aiFeedback?`<label class="lbl">Feedback Soula — edit dulu sebelum disimpan</label>
+  <textarea id="ai-feedback-result" class="input" rows="6">${esc(aiFeedback)}</textarea>
+  <div class="row"><button class="btn grow" onclick="aiFeedback='';render()">Buang</button>
+  <button class="btn gold grow" onclick="saveAiFeedback()">Simpan sebagai fokus minggu depan</button></div>`:""}
+  </section>
+  <section class="card"><h2>Privasi Diary</h2><p class="dim">PIN mengunci diary, buku, pencarian, dan ekspor di aplikasi ini. PIN disimpan sebagai hash iteratif, bukan teks asli.</p>
+  <label class="lbl">PIN baru (4–8 angka, kosongkan untuk menghapus)</label><input id="pr-pin" type="password" inputmode="numeric" class="input">
+  <p><button class="btn" onclick="savePin()">${p.pin?"Ganti / hapus PIN":"Pasang PIN"}</button></p></section>
+  <section class="card"><h2>Backup lokal</h2>
+  <p class="dim">Database SQLite dan foto hanya ada di ponsel ini — tanpa Supabase atau cloud. Ekspor backup sebelum ganti ponsel, lalu impor di ponsel baru. App token tidak ikut backup.</p>
+  <div class="row"><button class="btn gold grow" onclick="exportBackup()">Ekspor backup</button></div>
+  <label class="lbl">Impor backup (mengganti data lokal saat ini)</label>
+  <input id="import-file" type="file" accept="application/json,.json" class="input" onchange="importBackup(this.files[0])">
+  <details><summary>Hapus semua data lokal</summary>
+  <p class="err">Ini menghapus persona, goal, task, habit, tracker, diary, foto, XP, dan pengaturan Soula dari aplikasi ini. Ekspor backup dulu bila masih dibutuhkan.</p>
+  <label class="lbl">Ketik HAPUS untuk konfirmasi</label><input id="delete-confirm" class="input">
+  <p><button class="btn danger wide" onclick="deleteAllLocalData()">Hapus semua data lokal</button></p></details></section>
+  <section class="card"><h2>Aturan Main Guild</h2>
+  ${[["Goal","keinginan atau hasil; main goal adalah kumpulan pecahan middle/minor yang diatur sendiri, target tanggal dan jam 24 jam opsional"],
+  ["Task","tindakan konkret yang wajib bertanggal; jam opsional"],
+  ["Class","identitas persona saja; tidak mengubah gameplay dan bisa diganti tanpa penalti"],
+  ["XP","task 20 · Repair Quest 25 · minor 50 · milestone 50 · middle 150 · major 500 · diary 20 · Weekly Review 40 · habit 5 (maks. 5 habit/hari)"],
+  ["Level","XP per level tetap dalam satu blok, lalu naik 100 di blok berikutnya: Level 1→5 butuh 200 XP per level, 5→10 butuh 300, 10→15 butuh 400, dan seterusnya"],
+  ["Streak","sah kalau diary terisi, atau minimal 2 dari 3 tracker tercatat; Bad Day cukup 1"],
+  ["Freeze","perk cheat day; mulai dari 0, +1 setiap milestone streak 7 hari, maksimal 2"],
+  ["Waktu","GMT+7 (Asia/Jakarta), seluruh jam format 24 jam HH:MM, tanpa AM/PM"],
+  ["Soula","AI Buddy hanya aktif saat dipanggil; konteks sesi dibuang saat sesi ditutup; target default sleep 7 jam, drink 8 gelas, rest 60 menit, lalu mengikuti inputmu"],
+  ["Milestone","setiap milestone/pecahan yang tercapai diapresiasi Soula; XP hanya sekali per milestone/goal agar tidak farming, dan momennya bisa dicatat sebagai little achievement/foto"],
+  ["Data","SQLite lokal di ponsel; foto lokal; backup lewat ekspor/impor file (tanpa app token)"]].map(r=>`<p><strong>${r[0]}</strong> — ${r[1]}</p>`).join("")}
+  <p class="dim small">Font Bitter dan JetBrains Mono dibundel lokal dengan lisensi SIL OFL 1.1 di folder fonts aplikasi.</p></section>`;
+}
+function routineForm(prefix,r){
+  r=r||{kind:"static",title:"",domain:"school",days:"1,2,3,4,5",startTime:"",endTime:"",note:"",targetCount:0,active:1};
+  return `<label class="lbl">Jenis routine</label><select id="${prefix}-kind" class="input">
+  <option value="static" ${r.kind==="static"?"selected":""}>Statis — kuliah, kerja</option>
+  <option value="dynamic" ${r.kind==="dynamic"?"selected":""}>Dinamis — di-tracking</option></select>
+  <label class="lbl">Nama routine</label><input id="${prefix}-title" class="input" value="${esc(r.title)}">
+  <label class="lbl">Cakupan</label>${domSelect(prefix+"-dom",r.domain)}
+  <label class="lbl">Hari (statis)</label><div class="row">${[["1","Sen"],["2","Sel"],["3","Rab"],["4","Kam"],["5","Jum"],["6","Sab"],["0","Min"]].map(d=>`<label class="chip" style="padding:8px"><input type="checkbox" class="${prefix}-day" value="${d[0]}" ${String(r.days||"").split(",").includes(d[0])?"checked":""}> ${d[1]}</label>`).join("")}</div>
+  <div class="grid2"><div><label class="lbl">Mulai / range awal</label>${timeInput(prefix+"-start",r.startTime)}</div>
+  <div><label class="lbl">Selesai / range akhir</label>${timeInput(prefix+"-end",r.endTime)}</div>
+  <div><label class="lbl">Target konsistensi (x/minggu)</label><input id="${prefix}-target" type="number" min="0" max="7" class="input" value="${r.targetCount||""}"></div></div>
+  <label class="lbl">Range jam / target konsistensi (dinamis)</label><input id="${prefix}-note" class="input" value="${esc(r.note||"")}" placeholder="mis. tidur 23:00–00:30, atau 5 dari 7 hari">`;
+}
+function readRoutineForm(prefix){
+  const title=$(prefix+"-title").value.trim();if(!title)return fail("Nama routine belum diisi."),null;
+  const kind=$(prefix+"-kind").value,days=[...document.querySelectorAll("."+prefix+"-day:checked")].map(x=>x.value).join(",");
+  if(kind==="static"&&!days)return fail("Pilih minimal satu hari routine statis."),null;
+  const startTime=$(prefix+"-start").value,endTime=$(prefix+"-end").value;
+  if((startTime&&!isClock(startTime))||(endTime&&!isClock(endTime)))return fail("Jam routine harus HH:MM."),null;
+  return{kind,title,domain:$(prefix+"-dom").value,days:kind==="static"?days:"",startTime,endTime,
+    note:$(prefix+"-note").value.trim(),targetCount:Math.max(0,Math.min(7,+$ (prefix+"-target").value||0))};
+}
+function requestNotificationPermission(){try{if(window.Android&&Android.requestNotifications)Android.requestNotifications()}catch(e){}}
+function generateAppToken(){
+  const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
+  aiTokenDraft=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+  err="Token baru dibuat di kolom. Salin ke Vercel sebagai SOULSONA_APP_TOKEN, redeploy, lalu simpan di sini.";render();
+}
+function copyAppToken(){const v=$("ai-token").value;if(!v)return fail("Kolom app token kosong.");
+  navigator.clipboard?.writeText(v);err="App token disalin ke clipboard ponsel.";render()}
+function deleteAllLocalData(){
+  if($("delete-confirm").value!=="HAPUS")return fail("Ketik HAPUS untuk menghapus semua data lokal.");
+  [...S.diary,...S.achievements].forEach(x=>{if(x.photo)deletePhotoFile(x.photo)});
+  TABLES.forEach(t=>S[t]=[]);diaryUnlocked=false;aiSession=null;aiPending=null;save();tab="home";page="overview";err="";render();
+}
+
+function saveAiSettings(){
+  const p=P(),u=$("ai-endpoint").value.trim();
+  if(u&&!validSoulaEndpoint(u))return fail("Endpoint Soula harus HTTPS dan berakhiran .vercel.app.");
+  p.aiEndpoint=u.replace(/\/+$/,"");p.aiToken=$("ai-token").value.trim();p.aiMemory=$("ai-memory").value.trim();aiTokenDraft="";
+  err="";save();render();
+}
+function aiRoutineFeedback(){
+  const from=shift(today(),-13);
+  const counts={};
+  S.mistakes.filter(m=>m.date>=from).forEach(m=>{const k=m.what.trim().toLowerCase();counts[k]=(counts[k]||0)+1});
+  const recurring=Object.entries(counts).filter(([,n])=>n>1).map(([k,n])=>`${k} (${n}x)`);
+  aiAsk("routine_feedback",{context:aiContext(),routines:routineLines(),
+    consistencySummary:recentSummary(14),streak:streak(),freeze:P().freeze,
+    recurringMistakes:recurring,weaknessFocus:weaknessFocusText(),question:""},
+    "Feedback routine & kelemahan",
+    result=>{aiFeedback=result.summary+
+      (result.observations.length?"\nPola: "+result.observations.join("; "):"")+
+      (result.adjustments.length?"\nPenyesuaian: "+result.adjustments.join("; "):"")+
+      (result.focusNextWeek?"\nFokus minggu depan: "+result.focusNextWeek:"");
+      err="";render()});
+}
+function saveAiFeedback(){
+  const v=$("ai-feedback-result").value.trim();if(!v)return fail("Feedback Soula kosong.");
+  S.reviews.push({id:uid(),kind:"weekly",date:today(),keepWin:"",reducePattern:"",nextFocus:v,adjustment:""});
+  aiFeedback="";err="";save();render();
+}
+function saveProfile(){const p=P();
+  for(const id of["pr-sleeptime","pr-wake","pr-diary","pr-trackertime"])if(!isClock($(id).value))return fail("Semua jam harus format 24 jam HH:MM.");
+  if(!readScopes("pr"))return fail("Pilih minimal satu cakupan hidup aktif.");
+  p.name=$("pr-name").value.trim()||p.name;p.cls=$("pr-cls").value;p.domains=readScopes("pr");
+  p.drinkTarget=Math.max(1,Math.min(30,+$("pr-drink").value||8));p.drinkMl=Math.max(50,Math.min(2000,+$("pr-drinkml").value||250));
+  p.sleepTarget=Math.round(Math.min(14,Math.max(3,+$("pr-sleep").value||7))*60);p.sleepTime=$("pr-sleeptime").value;p.wakeTime=$("pr-wake").value;
+  p.restTarget=Math.max(0,Math.min(600,+$("pr-rest").value||60));p.diaryTime=$("pr-diary").value;p.trackerTime=$("pr-trackertime").value;
+  err="";save();render()}
+function savePreferenceSettings(){const p=P();
+  if(!isClock($("pr-quiet-start").value)||!isClock($("pr-quiet-end").value))return fail("Quiet hours harus HH:MM.");
+  p.notifications=$("pr-notif").checked?1:0;p.diaryReminder=$("pr-diary-rem").checked?1:0;
+  p.habitReminder=$("pr-habit-rem").checked?1:0;p.trackerReminder=$("pr-tracker-rem").checked?1:0;
+  p.quietStart=$("pr-quiet-start").value;p.quietEnd=$("pr-quiet-end").value;
+  p.backsound=$("pr-backsound").value;p.sharePrivacy=$("pr-share").value;
+  if(p.notifications)requestNotificationPermission();
+  err="";save();render()}
+function addRoutine(){const x=readRoutineForm("rt");if(!x)return;S.routines.push({id:uid(),...x,active:1});err="";save();render()}
+function saveRoutineEdit(id){const x=readRoutineForm("er");if(!x)return;Object.assign(S.routines.find(r=>r.id===id),x);editingRoutine=null;err="";save();render()}
+function toggleRoutine(id){const r=S.routines.find(x=>x.id===id);r.active=r.active?0:1;save();render()}
+function deleteRoutine(id){S.routines=S.routines.filter(x=>x.id!==id);save();render()}
+function addWeakness(){const t=$("wk-title").value.trim();if(!t)return fail("Kelemahan belum diisi.");
+  if($("wk-focus").checked)S.weaknesses.forEach(x=>x.focus=0);
+  S.weaknesses.push({id:uid(),title:t,domain:$("wk-dom").value,impact:+$("wk-impact").value,focus:$("wk-focus").checked?1:0,note:$("wk-note").value.trim(),progressNote:""});err="";save();render()}
+function saveWeaknessEdit(id){const w=S.weaknesses.find(x=>x.id===id);const t=$("ew-title").value.trim();if(!t)return fail("Kelemahan belum diisi.");
+  if($("ew-focus").checked)S.weaknesses.forEach(x=>x.focus=0);
+  Object.assign(w,{title:t,domain:$("ew-dom").value,impact:+$("ew-impact").value,note:$("ew-note").value.trim(),focus:$("ew-focus").checked?1:0});
+  editingWeakness=null;err="";save();render()}
+function setWeaknessFocus(id){S.weaknesses.forEach(x=>x.focus=x.id===id?1:0);save();render()}
+function deleteWeakness(id){S.weaknesses=S.weaknesses.filter(x=>x.id!==id);S.tasks.forEach(t=>{if(t.weaknessId===id)t.weaknessId=0});S.mistakes.forEach(m=>{if(m.weaknessId===id)m.weaknessId=0});save();render()}
+function saveImprovementFocus(){P().improvementFocus=$("pr-improvement").value.trim();err="";save();render()}
+function finishDeepSetup(){P().deepDone=1;P().deepSeen=1;save();render()}
+function addDoneStep(goalId){const t=$("done-step").value.trim();if(!t)return fail("Step belum diisi.");
+  const ms=S.milestones.filter(m=>m.goalId===goalId);
+  S.milestones.push({id:uid(),goalId,title:t,done:1,targetDate:"",targetTime:"",criteria:"",sortOrder:(ms.at(-1)?.sortOrder||0)+1});err="";save();render()}
+function savePin(){const v=$("pr-pin").value;if(v&&!/^\d{4,8}$/.test(v))return fail("PIN harus 4–8 angka.");P().pin=v?hashPin(v):"";diaryUnlocked=false;err="";save();render()}
+function exportBackup(){
+  const photos={};
+  [...S.diary,...S.achievements].forEach(x=>{if(x.photo)photos[x.photo]=photoData(x.photo)});
+  const data=JSON.parse(JSON.stringify(S));
+  if(data.profile[0])data.profile[0].aiToken="";
+  const json=JSON.stringify({app:"soulsona-guild",version:2,exportedAt:new Date().toISOString(),data,photos},null,2);
+  if(window.Android)Android.exportBackup(json);
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download="soulsona-backup.json";a.click()}
+}
+function importBackup(file){if(!file)return;const r=new FileReader();r.onload=()=>{try{
+  const d=JSON.parse(String(r.result));if(d.app!=="soulsona-guild"||!d.data)throw 0;
+  const oldToken=P()?.aiToken||"";
+  TABLES.forEach(t=>S[t]=Array.isArray(d.data[t])?d.data[t]:[]);
+  normalizeState();
+  if(S.profile[0]&&!S.profile[0].aiToken)S.profile[0].aiToken=oldToken;
+  Object.entries(d.photos||{}).forEach(([name,data])=>{if(window.Android)Android.savePhoto(name,data);else localStorage.setItem("photo:"+name,data)});
+  err="";save();diaryUnlocked=false;go("home");
+}catch(e){fail("File backup tidak dikenali.")}};r.readAsText(file)}
+/* ---------------- Shell ---------------- */
+function render(){
+  const app=$("app");
+  if(!P()){app.innerHTML=onboarding();$("modal").innerHTML="";return}
+  let body="";
+  if(tab==="home")body=page==="overview"?home():
+    `<button class="btn ghost noprint" onclick="goPage('overview')">‹ Home</button>`+
+    ({tracker:trackerPage,goals:goalsPage,tasks:tasksPage,"new-task":newTaskPage,habits:habitsPage,schedule:schedulePage,mistake:mistakePage,achievement:achievementPage}[page]||home)();
+  else if(tab==="diary")body=diaryPage();
+  else if(tab==="progress")body=progressPage();
+  else body=profilePage();
+  app.innerHTML=body+`<nav>${[["home","Home"],["diary","Diary"],["progress","Progress"],["profile","Profile"]].map(n=>`<button class="${tab===n[0]?"on":""}" onclick="go('${n[0]}')">${n[1]}</button>`).join("")}</nav>`;
+  /* Popup Deep Setup sekali per profil, begitu Home pertama tampil. */
+  $("modal").innerHTML=aiPreviewModal()||milestoneCelebrationModal()||(diaryPopupDue()?`<div class="modal" role="dialog" aria-modal="true">
+    <div class="notice"><span class="stamp">DIARY ${P().diaryTime}</span><h2>Diary hari ini sudah dibuka</h2>
+    <p class="dim">Tiga section singkat, atau foto diary tulisan tangan. Entry hari ini belum tersimpan.</p>
+    <div class="row"><button class="btn grow" onclick="snoozeDiaryPopup()">Ingatkan 30 menit lagi</button>
+    <button class="btn gold grow" autofocus onclick="openDiaryFromPopup()">Pergi ke Diary</button></div></div></div>`
+    :((!P().deepSeen&&tab==="home")?`<div class="modal" role="dialog" aria-modal="true">
+    <div class="notice"><span class="stamp">DEEP SETUP</span>
+    <h2>Essential Setup beres. Lanjut Deep Setup?</h2>
+    <p class="dim">Yang belum tercatat dari harimu, supaya Jadwal dan Chapter ini punya pijakan:</p>
+    <div class="ledger">
+    <p><strong class="q">Routine statis</strong> <span class="dim">— jadwal tetap kuliah atau kerja, jam 24 jam, mis. Senin 09:00–13:00</span></p>
+    <p><strong class="q">Routine dinamis</strong> <span class="dim">— yang mau di-tracking, range jam atau target konsistensi</span></p>
+    <p><strong class="q">Kekurangan & kelemahan</strong> <span class="dim">— plus satu fokus perbaikan Chapter ini</span></p>
+    <p><strong class="q">Steps main goal</strong> <span class="dim">— yang sudah dilakukan sebelum mulai mencatat</span></p></div>
+    <p class="dim small">Semuanya opsional dan bisa diubah kapan saja dari Profile.</p>
+    <div class="row"><button class="btn grow" onclick="closeDeep(false)">Nanti</button>
+    <button class="btn gold grow" autofocus onclick="closeDeep(true)">Mulai Deep Setup</button></div></div></div>`:""));
+}
+function closeDeep(start){P().deepSeen=1;save();if(start){go("profile");setTimeout(()=>$("deep-setup")?.scrollIntoView(),60)}else render()}
+function snoozeDiaryPopup(){localStorage.setItem("soulsona-diary-snooze",String(Date.now()+30*60000));render()}
+function openDiaryFromPopup(){diaryPopupDismissed=today();go("diary")}
+setInterval(()=>{if(P()&&diaryPopupDue())render()},30000);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P()&&!P().deepSeen&&tab==="home")closeDeep(false)});
+scheduleNativeReminders();
+render();
+
+</script>
+</body></html>
