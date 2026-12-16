@@ -69,8 +69,10 @@ const domSelect=(id,val)=>`<select id="${id}" class="input">${DOMAINS.map(d=>`<o
 const isClock=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v||"");
 /* Jam selalu 24 jam HH:MM: input teks milik aplikasi, bukan kontrol native
    yang mengikuti locale dan bisa menampilkan AM/PM. */
-function fmtClock(raw){const t=String(raw).replace(/[^\d:]/g,"");if(t.includes(":")){const p=t.split(":");return p[0].slice(0,2)+":"+p.slice(1).join("").slice(0,2)}const d=t.slice(0,4);return d.length>2?d.slice(0,2)+":"+d.slice(2):d}
-function normClock(v){if(!v)return"";const p=v.split(":");if(!p[0])return v;return p[0].padStart(2,"0")+":"+((p[1]||"00").padStart(2,"0"))}
+/* Jam melewati 23:59 kembali ke 00:00. Menit di atas 59 naik ke jam berikutnya. */
+function wrapClock(h,m){if(m>59){h++;m=0}if(h>23)h=0;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+function fmtClock(raw){const t=String(raw).replace(/[^\d:]/g,"");let v;if(t.includes(":")){const p=t.split(":");v=p[0].slice(0,2)+":"+p.slice(1).join("").slice(0,2)}else{const d=t.slice(0,4);v=d.length>2?d.slice(0,2)+":"+d.slice(2):d}return /^\d\d:\d\d$/.test(v)?wrapClock(+v.slice(0,2),+v.slice(3)):v}
+function normClock(v){if(!/\d/.test(v||""))return"";const p=v.split(":");return wrapClock(+p[0]||0,+(p[1]||0))}
 const timeInput=(id,val)=>`<input id="${id}" class="input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(val||"")}" oninput="this.value=fmtClock(this.value)" onblur="this.value=normClock(this.value)">`;
 const P=()=>S.profile[0];
 const CLASSES=[["Scholar","belajar & riset"],["Knight","disiplin & konsisten"],["Mage","kreatif & fokus"],["Ranger","aktif & adaptif"],["Cleric","tenang & rohani"],["Bard","sosial & ekspresif"]];
@@ -139,7 +141,12 @@ let selectedHabitDate=today(),habitView=localStorage.getItem("soulsona-habit-vie
 let aiTokenDraft="",aiBusy=false,aiPending=null,aiDraft=null,aiFeedback="",aiDiarySummary="",aiSession=null,milestoneCelebration=null,achievementDraft=null;
 function go(t){tab=t;page="overview";err="";render();scrollTo(0,0)}
 function goPage(p){page=p;err="";render();scrollTo(0,0)}
-function fail(m){err=m;render()}
+/* Pesan error menggambar ulang halaman; isian pengguna dipasang lagi supaya tidak hilang. */
+const fieldKey=e=>e.id||e.className+":"+e.value;
+function fail(m){const keep=new Map([...document.querySelectorAll("#app input,#app select,#app textarea")].filter(e=>e.type!=="file").map(e=>[fieldKey(e),[e.value,e.checked]]));
+  err=m;render();
+  document.querySelectorAll("#app input,#app select,#app textarea").forEach(e=>{const k=keep.get(fieldKey(e));if(!k||e.type==="file")return;if(e.type==="checkbox"||e.type==="radio")e.checked=k[1];else e.value=k[0]});
+  document.querySelector("#app .err")?.scrollIntoView({block:"center"})}
 /* ---------------- Soula, AI Buddy (Gemini via Vercel) ----------------
    Soula hanya aktif saat dipanggil dari aplikasi. Snapshot konteks sesi
    hanya hidup di memori selama sesi dibuka dan dibuang saat sesi ditutup.
@@ -263,8 +270,9 @@ function onboarding(){
   <label class="lbl">Ukuran berhasil (opsional)</label><input id="o-criteria" class="input" placeholder="mis. Skripsi di-ACC dan revisi selesai">
   <div class="grid2"><div><label class="lbl">Target tanggal goal (opsional)</label><input id="o-gdate" type="date" class="input"></div>
   <div><label class="lbl">Jam target (opsional)</label>${timeInput("o-gtime","")}</div></div>
-  <label class="lbl">First Step — task konkret pertama</label><input id="o-fs" class="input" placeholder="mis. Buka database jurnal, simpan 3 judul">
-  <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="o-fsdate" type="date" class="input" value="${today()}"></div>
+  <label class="lbl">First Step — task konkret pertama (opsional)</label>
+  <p class="dim small">Belum tahu mulai dari mana? Kosongkan saja. Setelah ini kamu bisa minta bantuan Soula atau pilih langkah kecil.</p><input id="o-fs" class="input" placeholder="mis. Buka database jurnal, simpan 3 judul">
+  <div class="grid2"><div><label class="lbl">Tanggal First Step</label><input id="o-fsdate" type="date" class="input" value="${today()}"></div>
   <div><label class="lbl">Jam (opsional)</label>${timeInput("o-fstime","")}</div></div>
   <h2>Target inti</h2>
   <div class="grid2"><div><label class="lbl">Drink (gelas/hari)</label><input id="o-drink" type="number" min="1" max="30" class="input" value="8"></div>
@@ -280,7 +288,8 @@ function onboarding(){
 }
 function finishOnboarding(){
   const v=id=>$(id).value.trim();
-  if(!v("o-name")||!v("o-goal")||!v("o-fs")||!v("o-fsdate"))return fail("Nama, main goal, First Step, dan tanggal task wajib diisi.");
+  if(!v("o-name")||!v("o-goal"))return fail("Nama dan main goal wajib diisi.");
+  if(v("o-fs")&&!v("o-fsdate"))return fail("First Step butuh tanggal.");
   if(!readScopes("o"))return fail("Pilih minimal satu cakupan hidup aktif.");
   for(const id of["o-sleeptime","o-wake","o-diary","o-trackertime"])if(!isClock(v(id)))return fail("Semua jam wajib format 24 jam HH:MM.");
   if(v("o-gtime")&&(!v("o-gdate")||!isClock(v("o-gtime"))))return fail("Jam target goal butuh tanggal dan format HH:MM.");
@@ -290,7 +299,7 @@ function finishOnboarding(){
   S.profile=[{id:1,name:v("o-name"),cls:v("o-cls"),domains:readScopes("o"),drinkTarget:Math.max(1,+v("o-drink")||8),drinkMl:Math.max(50,+v("o-drinkml")||250),sleepTarget:Math.round(Math.min(14,Math.max(3,+v("o-sleep")||7))*60),sleepTime:v("o-sleeptime"),wakeTime:v("o-wake"),restTarget:Math.max(0,+v("o-rest")||60),diaryTime:v("o-diary"),xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:v("o-trackertime"),quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""}];
   const g={id:uid(),tier:"major",title:v("o-goal"),domain:v("o-dom"),parentId:0,criteria:v("o-criteria"),targetDate:v("o-gdate"),targetTime:v("o-gtime"),sortOrder:1,status:"active",chapter:1,completedDate:"",note:""};
   S.goals.push(g);
-  S.tasks.push({id:uid(),title:v("o-fs"),domain:g.domain,goalId:g.id,dueDate:v("o-fsdate"),dueTime:v("o-fstime"),status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:"",note:"",estimateMin:0,weaknessId:0,mistakeId:0});
+  if(v("o-fs"))S.tasks.push({id:uid(),title:v("o-fs"),domain:g.domain,goalId:g.id,dueDate:v("o-fsdate"),dueTime:v("o-fstime"),status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:"",note:"",estimateMin:0,weaknessId:0,mistakeId:0});
   if(v("o-routine"))S.routines.push({id:uid(),kind:"static",title:v("o-routine"),domain:v("o-dom"),days:routineDays,startTime:v("o-rstart"),endTime:v("o-rend"),note:"Jadwal utama dari Essential Setup",targetCount:0,active:1});
   award("setup:chapter1",30,"Essential Setup");
   err="";save();render();
@@ -323,6 +332,9 @@ function home(){
   <section class="notice" style="margin-top:20px"><span class="stamp">FIRST STEP</span>
   ${fs?`<h2>${esc(fs.title)}</h2><p class="dim small">Task · ${fmtS(fs.dueDate)}${fs.dueTime?" · "+fs.dueTime:""} · ${dom(fs.domain)}${fs.isRepair?" · Repair Quest":""}</p>
   <button class="btn gold wide" onclick="doneTask(${fs.id})">Selesaikan task</button>`
+  :major&&!b.complete?`<h2>Belum tahu mulai dari mana?</h2><p class="dim">Minta Soula memecah goalmu, atau ambil satu langkah kecil untuk hari ini.</p>
+  <button class="btn gold wide" onclick="goPage('goals');aiBreakdown(${major.id})">Minta bantuan Soula</button>
+  <div class="row" style="margin-top:8px"><button class="btn grow" onclick="addExploreStep(${major.id},'example')">Cari contoh dulu</button><button class="btn grow" onclick="addExploreStep(${major.id},'ask')">Tanya orang</button><button class="btn grow" onclick="goPage('new-task')">Tulis sendiri</button></div>`
   :`<h2>Belum ada task aktif</h2><p class="dim">Langkah berikutnya perlu menjadi task konkret bertanggal.</p><button class="btn gold" onclick="goPage('new-task')">Task baru</button>`}
   ${major?`<p style="margin-top:16px">Main goal Chapter ${p.chapter}: <strong class="q">${esc(major.title)}</strong><br><span class="dim small">${targetText(major)}${b.complete?" · progress "+(progress(major)??0)+"%":""}</span></p>
   ${b.complete?"":`<p><span class="chip" style="color:var(--seal)">Belum dipecah</span></p><button class="btn gold wide" onclick="goPage('goals')">Pecah goal dulu</button>`}`:""}
@@ -470,7 +482,8 @@ function deleteMilestone(id){S.milestones=S.milestones.filter(m=>m.id!==id);save
 function addExploreStep(goalId,kind){
   const g=S.goals.find(x=>x.id===goalId);if(!g)return;
   const titles={research:`Riset contoh untuk: ${g.title}`,ask:`Tanya satu orang yang pernah: ${g.title}`,example:`Cari satu contoh jadi untuk: ${g.title}`,small:`Coba versi terkecil dari: ${g.title}`};
-  S.tasks.push({id:uid(),title:titles[kind]||titles.small,domain:g.domain,goalId:g.id,dueDate:today(),dueTime:"",status:"active",isFirst:0,isGoalFirst:0,isRepair:0,completedDate:"",note:"Langkah eksplorasi: aku belum tahu caranya.",estimateMin:25,weaknessId:0,mistakeId:0});
+  const first=breakdown(g).first?0:1;if(first)S.tasks.forEach(t=>t.isFirst=0);
+  S.tasks.push({id:uid(),title:titles[kind]||titles.small,domain:g.domain,goalId:g.id,dueDate:today(),dueTime:"",status:"active",isFirst:first,isGoalFirst:first,isRepair:0,completedDate:"",note:"Langkah eksplorasi: aku belum tahu caranya.",estimateMin:25,weaknessId:0,mistakeId:0});
   save();goPage("tasks");
 }
 function aiBreakdown(goalId){
