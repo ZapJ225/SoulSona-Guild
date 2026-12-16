@@ -64,11 +64,13 @@ const SCHEMA = {
 
 class ApiError extends Error {
   // canFallback: kegagalan ini mungkin berhasil di model cadangan.
-  constructor(status, code, message, canFallback = false) {
+  // reason: alasan teknis singkat untuk diagnosis, tanpa data pengguna.
+  constructor(status, code, message, canFallback = false, reason = "") {
     super(message);
     this.status = status;
     this.code = code;
     this.canFallback = canFallback;
+    this.reason = reason;
   }
 }
 
@@ -126,7 +128,7 @@ function readInput(req) {
   return input;
 }
 
-async function askModel({ id, timeoutMs }, input) {
+async function askModel({ id, timeoutMs, thinking }, input) {
   let reply;
   try {
     reply = await fetch(`${BASE}${id}:generateContent`, {
@@ -139,30 +141,31 @@ async function askModel({ id, timeoutMs }, input) {
           responseMimeType: "application/json",
           responseJsonSchema: SCHEMA,
           maxOutputTokens: 8192,
-          // Tugasnya ringan. Level rendah menjaga jawaban tetap cepat.
-          thinkingConfig: { thinkingLevel: "LOW" },
+          // Tugasnya ringan. Level terendah tiap model menjaga jawaban tetap cepat.
+          thinkingConfig: { thinkingLevel: thinking },
         },
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
-    throw new ApiError(504, "ai_unreachable", "AI Buddy tidak merespons. Coba lagi sebentar.", true);
+  } catch (e) {
+    const reason = e.name === "TimeoutError" ? "timeout" : e.cause?.code || e.name;
+    throw new ApiError(504, "ai_unreachable", "AI Buddy tidak merespons. Coba lagi sebentar.", true, reason);
   }
   if (!reply.ok) {
     // Dicatat di log Vercel saja. Isi goal pengguna tidak ikut dicatat.
     console.error("gemini", id, reply.status, (await reply.text().catch(() => "")).slice(0, 500));
-    if (reply.status === 429) throw new ApiError(503, "ai_quota", "Kuota AI Buddy sedang habis. Coba lagi nanti.", true);
+    if (reply.status === 429) throw new ApiError(503, "ai_quota", "Kuota AI Buddy sedang habis. Coba lagi nanti.", true, "429");
     // 400/401/403 berarti permintaan atau key-nya salah, jadi model lain juga akan gagal.
     const canFallback = reply.status === 404 || reply.status >= 500;
-    throw new ApiError(502, "ai_error", "AI Buddy sedang bermasalah. Coba lagi nanti.", canFallback);
+    throw new ApiError(502, "ai_error", "AI Buddy sedang bermasalah. Coba lagi nanti.", canFallback, String(reply.status));
   }
   const data = await reply.json().catch(() => null);
-  if (!data) throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak terbaca. Coba lagi.", true);
+  if (!data) throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak terbaca. Coba lagi.", true, "body");
   const candidate = data.candidates?.[0];
   const raw = (candidate?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
   if (candidate?.finishReason !== "STOP" || !raw) {
     console.error("gemini finish", id, candidate?.finishReason, data.promptFeedback?.blockReason);
-    throw new ApiError(502, "ai_no_answer", "AI Buddy tidak bisa membuat saran untuk goal ini. Coba ubah kalimatnya.", candidate?.finishReason === "MAX_TOKENS");
+    throw new ApiError(502, "ai_no_answer", "AI Buddy tidak bisa membuat saran untuk goal ini. Coba ubah kalimatnya.", candidate?.finishReason === "MAX_TOKENS", candidate?.finishReason || data.promptFeedback?.blockReason || "empty");
   }
   let out;
   try {
@@ -174,12 +177,19 @@ async function askModel({ id, timeoutMs }, input) {
 }
 
 async function suggest(input) {
+  const attempts = [];
   for (const [i, model] of MODELS.entries()) {
+    const start = Date.now();
     try {
-      return { suggestion: await askModel(model, input), model: model.id };
+      const suggestion = await askModel(model, input);
+      attempts.push({ model: model.id, result: "ok", ms: Date.now() - start });
+      return { suggestion, model: model.id, attempts };
     } catch (e) {
-      if (!(e instanceof ApiError) || !e.canFallback || i === MODELS.length - 1) throw e;
-      console.error("fallback from", model.id, e.code);
+      if (!(e instanceof ApiError)) throw e;
+      attempts.push({ model: model.id, result: e.reason || e.code, ms: Date.now() - start });
+      console.error("attempt failed", JSON.stringify(attempts.at(-1)));
+      e.attempts = attempts;
+      if (!e.canFallback || i === MODELS.length - 1) throw e;
     }
   }
 }
@@ -234,7 +244,7 @@ module.exports = async (req, res) => {
     checkToken(req);
     send(200, await suggest(readInput(req)));
   } catch (e) {
-    if (e instanceof ApiError) return send(e.status, { error: e.code, message: e.message });
+    if (e instanceof ApiError) return send(e.status, { error: e.code, message: e.message, attempts: e.attempts });
     console.error("chat", e);
     send(500, { error: "server_error", message: "Terjadi kesalahan di server." });
   }
