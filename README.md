@@ -21,7 +21,7 @@
 
 ## Izin Android
 
-- `INTERNET` — hanya saat tombol Soula ditekan, untuk memanggil endpoint Vercel milik pengguna.
+- `INTERNET` — hanya saat tombol Soula ditekan, untuk memanggil server Soula di Vercel.
 - `POST_NOTIFICATIONS` — reminder diary, habit, dan tracker.
 - `RECEIVE_BOOT_COMPLETED` — menjadwalkan ulang reminder lokal setelah ponsel restart/update aplikasi.
 
@@ -53,13 +53,11 @@ Tidak ada izin lokasi, kontak, kamera, mikrofon, atau akses file umum. Foto dipi
 
 ## Menyambungkan Soula
 
-ZapJ sudah melaporkan `/api/health` Vercel `true` semua. Itu membuktikan API terkonfigurasi; agent belum menguji request Gemini asli dari APK karena endpoint/token pengguna tidak tersedia untuk agent.
+**Versi web dan APK 0.7.1 ke atas:** tidak perlu diatur. Soula langsung memakai `https://soulsona-guild.vercel.app`, tanpa token. Pertanyaan pertama menampilkan data yang dikirim; setelah disetujui, tombol Soula langsung bekerja. Diary dan foto selalu ditanya lagi.
 
-1. Di APK buka **Profile > Soula**.
-2. Isi endpoint domain Vercel, misalnya `https://nama-project.vercel.app`. APK menolak endpoint yang bukan HTTPS `*.vercel.app`.
-3. Isi app token yang sama persis dengan `SOULSONA_APP_TOKEN` di Vercel. Bila perlu token baru, pakai tombol **Buat token baru di kolom**, salin nilainya ke Environment Variables Vercel, redeploy, lalu simpan di APK.
-4. Tekan **Simpan pengaturan Soula**.
-5. Uji satu fungsi, misalnya **Goals > Minta saran pecahan ke Soula** atau **Profile > Minta feedback Soula**. Periksa pratinjau konteks, lalu tekan **Kirim ke Soula**. Hasil selalu editable sebelum disimpan.
+**APK 0.7.0 di repo ini:** masih mewajibkan kolom endpoint dan app token di **Profile > Soula**. Isi endpoint dengan `https://soulsona-guild.vercel.app` dan token dengan teks apa saja.
+
+Karena tanpa token, `/api/ai-buddy` hanya menerima panggilan dari halaman kita dan APK, maksimal 5 kali per menit dan 60 kali per hari per IP. Penghitungnya ada di memori server, jadi bukan batas mutlak. `/api/chat` tetap butuh `SOULSONA_APP_TOKEN`.
 
 Soula hanya aktif saat dipanggil dan menunggu panggilan berikutnya; tidak berjalan/memantau/mengirim data otomatis. Konteks sesi relevan ditampilkan di pratinjau, hanya hidup di memori, dan dibuang saat sesi ditutup/hasil diterima. Diary dikecualikan dari konteks sesi; ringkasan diary hanya entry terpilih + consent eksplisit + peringatan free tier. Foto achievement hanya dikirim bila checkbox dipilih. Breakdown boleh lebih dari 10 untuk goal masif. Zona waktu GMT+7 (Asia/Jakarta), jam 24 jam, default sleep 7 jam, drink 8 gelas, rest 60 menit mengikuti input pengguna. Gaya Soula santai, akrab, kolaboratif, istilah gim/RPG natural.
 

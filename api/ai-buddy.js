@@ -1,18 +1,20 @@
 // Soula, AI Buddy di aplikasi SoulSona Guild.
-// POST /api/ai-buddy, header "Authorization: Bearer <SOULSONA_APP_TOKEN>"
+// POST /api/ai-buddy. Tanpa token, supaya Soula langsung bisa dipakai.
+// Penggantinya: hanya halaman kita dan APK yang diterima, plus batas pemakaian.
 // Body:   { task, payload }  (daftar tugas ada di _tasks.js)
 // Balasan: { ok: true, result } atau { ok: false, error: { code, message } }
 // Tidak ada data pengguna yang disimpan atau dicatat di log.
-const { createHash, timingSafeEqual } = require("node:crypto");
 const { BASE, MODELS } = require("./_models");
 const { PERSONA, TASKS, takePhoto } = require("./_tasks");
 
-const MAX_TEXT = 200000;
+const MAX_TEXT = 100000;
 
 // Batas per IP. Memori ini per instance, jadi hanya rem pertama;
 // batas yang tegas dipasang di Vercel Firewall.
 const WINDOW_MS = 60000;
 const MAX_PER_WINDOW = 5;
+const DAY_MS = 86400000;
+const MAX_PER_DAY = 60;
 const hits = new Map();
 
 class ApiError extends Error {
@@ -27,21 +29,26 @@ class ApiError extends Error {
 function checkRate(req) {
   const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
   const now = Date.now();
-  if (hits.size > 1000) for (const [k, v] of hits) if (now - v.start > WINDOW_MS) hits.delete(k);
-  const h = hits.get(ip);
-  if (!h || now - h.start > WINDOW_MS) return void hits.set(ip, { start: now, count: 1 });
+  if (hits.size > 1000) for (const [k, v] of hits) if (now - v.day > DAY_MS) hits.delete(k);
+  let h = hits.get(ip);
+  if (!h || now - h.day > DAY_MS) hits.set(ip, (h = { day: now, total: 0, start: now, count: 0 }));
+  if (now - h.start > WINDOW_MS) Object.assign(h, { start: now, count: 0 });
   if (++h.count > MAX_PER_WINDOW)
     throw new ApiError(429, "rate_limited", "Terlalu sering. Coba lagi sekitar satu menit lagi.");
+  if (++h.total > MAX_PER_DAY)
+    throw new ApiError(429, "daily_limit", "Soula sudah banyak membantu hari ini. Coba lagi besok.");
 }
 
-function checkToken(req) {
-  const expected = (process.env.SOULSONA_APP_TOKEN || "").trim();
-  if (!expected || !(process.env.GEMINI_API_KEY || "").trim())
-    throw new ApiError(500, "not_configured", "Soula belum dikonfigurasi di server.");
-  const given = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
-  const hash = (s) => createHash("sha256").update(s).digest();
-  if (!timingSafeEqual(hash(given), hash(expected)))
-    throw new ApiError(401, "unauthorized", "Token aplikasi tidak cocok.");
+// Browser selalu mengirim Origin. APK memuat halaman dari file lokal, jadi nilainya "null".
+// Ini mencegah website lain menumpang, bukan mencegah orang yang sengaja memalsukannya.
+function checkOrigin(req) {
+  const origin = req.headers.origin;
+  let host = "";
+  try {
+    host = new URL(origin).host;
+  } catch {}
+  if (origin !== "null" && (!host || host !== req.headers.host))
+    throw new ApiError(403, "forbidden_origin", "Soula hanya bisa dipanggil dari aplikasi SoulSona Guild.");
 }
 
 function readRequest(req) {
@@ -141,7 +148,7 @@ module.exports = async (req, res) => {
     res.end(JSON.stringify(data));
   };
   // WebView aplikasi memuat halaman dari file lokal, jadi origin-nya "null".
-  // Yang menjaga akses adalah token, bukan origin.
+  // Balasan tidak berisi rahasia; asal pemanggil diperiksa di checkOrigin.
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
@@ -152,8 +159,10 @@ module.exports = async (req, res) => {
   }
   try {
     if (req.method !== "POST") throw new ApiError(405, "method_not_allowed", "Gunakan POST.");
+    checkOrigin(req);
+    if (!(process.env.GEMINI_API_KEY || "").trim())
+      throw new ApiError(500, "not_configured", "Soula belum dikonfigurasi di server.");
     checkRate(req);
-    checkToken(req);
     send(200, await askSoula(readRequest(req)));
   } catch (e) {
     if (e instanceof ApiError)

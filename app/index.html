@@ -293,26 +293,34 @@ function weaknessFocusText(){
   const w=S.weaknesses.find(x=>x.focus)||S.weaknesses[0];
   return w?`${w.title} (${dom(w.domain)})`:"";
 }
+const SOULA_HOME="https://soulsona-guild.vercel.app";
 function aiEndpoint(){
-  let u=(P().aiEndpoint||"").trim().replace(/\/+$/,"");
+  let u=(P().aiEndpoint||SOULA_HOME).trim().replace(/\/+$/,"");
   try{const url=new URL(u);if(url.protocol!=="https:"||!url.hostname.endsWith(".vercel.app"))return ""}catch(e){return ""}
   if(u.endsWith("/api/ai-buddy"))return u;
   return u+"/api/ai-buddy";
 }
 const validSoulaEndpoint=u=>{if(!u)return true;try{const url=new URL(u);return url.protocol==="https:"&&url.hostname.endsWith(".vercel.app")}catch(e){return false}};
-/* Pratinjau konteks dulu; request hanya jalan setelah pengguna menekan Kirim. */
-function aiAsk(task,payload,label,onResult){
-  if(!aiEndpoint()||!(P().aiToken||"").trim())
-    return fail("Soula belum diatur. Isi endpoint Vercel dan app token di Profile > Soula.");
-  aiPending={task,payload,label,onResult};err="";render();
+/* Pemakaian pertama menampilkan dulu data yang dikirim. Setelah disetujui, tombol Soula langsung bekerja.
+   Diary dan foto selalu minta persetujuan lagi. direct: tombolnya sendiri sudah menjelaskan isi yang dikirim. */
+const soulaAllowed=()=>{try{return localStorage.getItem("soulsona-soula-ok")==="1"}catch(e){return false}};
+const isPrivateAsk=r=>r.task==="diary_summary"||!!r.payload.photoBase64;
+function aiAsk(task,payload,label,onResult,direct){
+  if(!aiEndpoint())return fail("Alamat server Soula belum benar. Periksa di Profile > Soula > Pengaturan lanjutan.");
+  if(aiBusy)return;
+  aiPending={task,payload,label,onResult};
+  if(direct||(soulaAllowed()&&!isPrivateAsk(aiPending))){aiPending.direct=true;return aiSend()}
+  render();
 }
+/* Persetujuan hanya dicatat dari tombol Kirim di jendela pratinjau. */
+function aiAgree(){if(!isPrivateAsk(aiPending))try{localStorage.setItem("soulsona-soula-ok","1")}catch(e){}aiSend()}
 async function aiSend(){
   const req=aiPending;if(!req||aiBusy)return;
   aiBusy=true;req.error="";render();
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
   try{
     const res=await fetch(aiEndpoint(),{method:"POST",signal:ctl.signal,
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+P().aiToken.trim()},
+      headers:{"Content-Type":"application/json",...((P().aiToken||"").trim()?{"Authorization":"Bearer "+P().aiToken.trim()}:{})},
       body:JSON.stringify({task:req.task,payload:req.payload})});
     const data=await res.json().catch(()=>null);
     if(!res.ok||!data||!data.ok)throw new Error(data?.error?.message||("HTTP "+res.status));
@@ -327,16 +335,17 @@ async function aiSend(){
 }
 function aiPreviewModal(){
   if(!aiPending)return "";
-  const shown=JSON.parse(JSON.stringify(aiPending.payload));
+  const shown=JSON.parse(JSON.stringify(aiPending.payload)),direct=aiPending.direct;
   if(shown.photoBase64)shown.photoBase64="[foto terpilih, "+Math.round(shown.photoBase64.length/1024)+" KB base64]";
   return `<div class="modal" role="dialog" aria-modal="true"><div class="notice">
     <span class="stamp">SOULA</span><h2>${esc(aiPending.label)}</h2>
-    <p class="dim small">Soula hanya aktif karena kamu memanggilnya. Ini seluruh konteks aplikasi relevan untuk sesi ini yang akan dikirim ke endpoint Vercel milikmu, lalu ke Gemini. Konteks sesi dibuang saat sesi ditutup dan tidak disimpan di Vercel/cloud. Diary tidak masuk konteks sesi; diary hanya entry terpilih dengan persetujuan eksplisit.</p>
-    <pre style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;background:var(--surface2);padding:10px;border-radius:12px 6px 12px 6px;font-size:12px">${esc(JSON.stringify(shown,null,2))}</pre>
+    ${direct?`${aiBusy?'<p>Soula sedang membaca datamu dan menyusun jawaban. Biasanya 5 sampai 20 detik.</p>':""}<details data-k="ai-data"><summary>Lihat data yang dikirim</summary>`
+    :`<p class="dim small">Ini data yang dikirim ke server Soula, lalu ke Gemini (Google). Google dapat memakai isinya untuk meningkatkan produknya. Server Soula tidak menyimpannya, dan diary tidak pernah ikut tanpa persetujuanmu.${isPrivateAsk(aiPending)?"":" Setelah kamu kirim sekali, tombol Soula langsung bekerja tanpa layar ini; bisa diubah di Profile."}</p>`}
+    <pre style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;background:var(--surface2);padding:10px;border-radius:12px 6px 12px 6px;font-size:12px">${esc(JSON.stringify(shown,null,2))}</pre>${direct?"</details>":""}
     ${aiPending.task==="diary_summary"?'<p class="err">Peringatan privasi: free tier Gemini dapat memakai konten terkirim untuk meningkatkan produk Google. Jangan kirim diary yang sangat sensitif.</p>':""}
     ${aiPending.error?`<p class="err">${esc(aiPending.error)}</p>`:""}
     <div class="row"><button class="btn grow" ${aiBusy?"disabled":""} onclick="aiCloseSession()">Tutup sesi Soula</button>
-    <button class="btn gold grow" ${aiBusy?"disabled":""} onclick="aiSend()">${aiBusy?"Mengirim…":"Kirim ke Soula"}</button></div></div></div>`;
+    <button class="btn gold grow" ${aiBusy?"disabled":""} onclick="${direct?"aiSend()":"aiAgree()"}">${aiBusy?"Soula berpikir…":aiPending.error?"Coba lagi":"Kirim ke Soula"}</button></div></div></div>`;
 }
 
 const piecesOf=g=>S.goals.filter(x=>x.parentId===g.id).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
@@ -383,9 +392,11 @@ function onboarding(){
   <div><label class="lbl">Diary dibuka jam</label>${timeInput("o-diary","21:00")}</div>
   <div><label class="lbl">Reminder tracker jam</label>${timeInput("o-trackertime","20:00")}</div></div>
   ${err?`<p class="err">${esc(err)}</p>`:""}
-  <p><button class="btn gold wide" onclick="finishOnboarding()">Mulai Chapter 1</button></p></div>`;
+  <p><button class="btn gold wide" onclick="finishOnboarding(true)">Mulai, lalu minta Soula pecah goalku</button></p>
+  <p class="dim small">Soula membaca nama persona, goal, First Step, dan jadwal di atas lewat Gemini (Google). Google dapat memakai isi yang dikirim untuk meningkatkan produknya.</p>
+  <p><button class="btn wide" onclick="finishOnboarding()">Mulai tanpa Soula</button></p></div>`;
 }
-function finishOnboarding(){
+function finishOnboarding(withSoula){
   const v=id=>$(id).value.trim();
   if(!v("o-name")||!v("o-goal"))return fail("Nama dan main goal wajib diisi.");
   if(v("o-fs")&&!v("o-fsdate"))return fail("First Step butuh tanggal.");
@@ -402,6 +413,7 @@ function finishOnboarding(){
   if(v("o-routine"))S.routines.push({id:uid(),kind:"static",title:v("o-routine"),domain:v("o-dom"),days:routineDays,startTime:v("o-rstart"),endTime:v("o-rend"),note:"Jadwal utama dari Essential Setup",targetCount:0,active:1});
   award("setup:chapter1",30,"Essential Setup");localStorage.removeItem("soulsona-setup-draft");
   err="";save();render();
+  if(withSoula){goPage("goals");aiBreakdown(g.id,true)}
 }
 /* ---------------- Home ---------------- */
 function statusRows(){
@@ -599,7 +611,7 @@ function addExploreStep(goalId,kind){
   S.tasks.push({id:uid(),title:titles[kind]||titles.small,domain:g.domain,goalId:g.id,dueDate:today(),dueTime:"",status:"active",isFirst:first,isGoalFirst:first,isRepair:0,completedDate:"",note:"Langkah eksplorasi: aku belum tahu caranya.",estimateMin:25,weaknessId:0,mistakeId:0});
   save();goPage("tasks");
 }
-function aiBreakdown(goalId){
+function aiBreakdown(goalId,direct){
   const g=S.goals.find(x=>x.id===goalId);if(!g)return;
   aiAsk("breakdown_goal",{context:aiContext(),title:g.title,outcome:g.criteria||"",criteria:g.criteria||"",
     domain:g.domain,targetDate:g.targetDate||"",targetTime:g.targetTime||"",today:today(),
@@ -607,11 +619,11 @@ function aiBreakdown(goalId){
     existingPieces:piecesOf(g).map(x=>x.title),
     routines:routineLines(),weaknessFocus:weaknessFocusText(),recentSummary:recentSummary(14)},
     "Saran pecahan main goal",
-    result=>{aiDraft={goalId:g.id,pieces:result.pieces,firstStep:result.firstStep,note:result.note||""};render("ai-p","ai-fs")});
+    result=>{aiDraft={goalId:g.id,pieces:result.pieces,firstStep:result.firstStep,note:result.note||""};render("ai-p","ai-fs");$("ai-draft")?.scrollIntoView()},direct);
 }
 function aiDraftEditor(g){
   const d=aiDraft;
-  return `<section class="card" style="border-style:dashed"><h3>Draf Soula — tinjau & edit dulu</h3>
+  return `<section id="ai-draft" class="card" style="border-style:dashed;padding:12px"><h3>Draf Soula — tinjau & edit dulu</h3>
   ${d.note?`<p class="dim small">${esc(d.note)}</p>`:""}
   ${d.pieces.map((x,i)=>`<div style="padding:8px 0;border-top:1px solid var(--border)">
     <div class="row"><label class="lbl grow">Pecahan ${i+1} — hasil yang diinginkan</label><button class="btn ghost danger" onclick="dropAiPiece(${i})">Buang</button></div><input id="ai-p${i}-title" class="input" value="${esc(x.title)}">
@@ -1458,16 +1470,17 @@ function profilePage(){
     <label class="lbl">Step yang sudah dilakukan</label><input id="done-step" class="input">
     <p><button class="btn wide" onclick="addDoneStep(${major.id})">Catat step</button></p>`:'<p class="dim">Belum ada main goal aktif.</p>'}
   <p><button class="btn ${p.deepDone?"":"gold"} wide" onclick="finishDeepSetup()">${p.deepDone?"Deep Setup sudah ditandai selesai":"Tandai Deep Setup selesai"}</button></p></section>
-  <section class="card"><h2>Soula · AI Buddy Gemini via Vercel</h2>
-  <p class="dim">Soula hanya aktif saat kamu memanggilnya dari aplikasi dan menunggu panggilan berikutnya; ia tidak berjalan atau mengirim data otomatis. Selama sesi dibuka, Soula memakai konteks aplikasi relevan yang ditampilkan di pratinjau; konteks sesi dibuang saat sesi ditutup dan tidak disimpan di Vercel/cloud. Database tetap lokal dan zona waktu Soula GMT+7 (Asia/Jakarta).</p>
-  <label class="lbl">Endpoint Vercel (*.vercel.app)</label><input id="ai-endpoint" class="input" placeholder="https://soulsona-guild.vercel.app" value="${esc(p.aiEndpoint||"")}">
-  <label class="lbl">App token (sama dengan SOULSONA_APP_TOKEN di Vercel)</label><input id="ai-token" type="password" class="input" value="${esc(aiTokenDraft||p.aiToken||"")}">
-  <div class="row"><button class="btn grow" onclick="generateAppToken()">Buat token baru di kolom</button>
-  <button class="btn grow" onclick="copyAppToken()">Salin token</button></div>
-  <p class="dim small">Token baru belum tersimpan sampai kamu menekan Simpan. Pasang nilai yang sama sebagai SOULSONA_APP_TOKEN di Vercel, lalu redeploy. Jangan kirim token ke chat.</p>
+  <section class="card"><h2>Soula · AI Buddy</h2>
+  <p class="dim">Soula siap kapan saja, tanpa perlu diatur. Tekan tombol Soula di Goals, Achievement, Diary, atau di bawah ini. Ia hanya membaca datamu saat kamu menekan tombolnya.</p>
+  <label class="checkline"><input type="checkbox" ${soulaAllowed()?"checked":""} onchange="setSoulaAllowed(this.checked)"> Langsung kirim tanpa layar pratinjau (diary dan foto tetap selalu ditanya)</label>
   <label class="lbl">Ringkasan memori Soula (lokal, ikut dikirim sebagai konteks)</label>
   <textarea id="ai-memory" class="input" rows="3" placeholder="Preferensi, keputusan Weekly/Chapter Review, pola yang kamu setujui…">${esc(p.aiMemory||"")}</textarea>
-  <p class="dim small">Token dan memori tersimpan lokal di ponsel. Token tidak ikut file backup.</p>
+  <details><summary>Pengaturan lanjutan: pakai server sendiri</summary>
+  <p class="dim small">Kosongkan keduanya untuk memakai server Soula bawaan. Token tersimpan di ponsel ini dan tidak ikut file backup.</p>
+  <label class="lbl">Alamat server (*.vercel.app)</label><input id="ai-endpoint" class="input" placeholder="${SOULA_HOME}" value="${esc(p.aiEndpoint||"")}">
+  <label class="lbl">App token (kalau servermu memintanya)</label><input id="ai-token" type="password" class="input" value="${esc(aiTokenDraft||p.aiToken||"")}">
+  <div class="row"><button class="btn grow" onclick="generateAppToken()">Buat token baru</button>
+  <button class="btn grow" onclick="copyAppToken()">Salin token</button></div></details>
   <p><button class="btn gold wide" onclick="saveAiSettings()">Simpan pengaturan Soula</button></p>
   <h3>Feedback routine & kelemahan</h3>
   <p class="dim small">Soula memakai konteks aplikasi relevan selama sesi ini; pratinjau konteks ditampilkan sebelum dikirim dan dibuang saat sesi ditutup.</p>
@@ -1548,13 +1561,14 @@ function deleteAllLocalData(){
 }
 /* Buang semua sisa data lama yang hanya hidup di memori. */
 function resetSession(){
-  if(backsoundState)toggleBacksound();setRestTimer(null);photoCache.clear();localStorage.removeItem("soulsona-diary-snooze");localStorage.removeItem("soulsona-setup-draft");
+  if(backsoundState)toggleBacksound();setRestTimer(null);photoCache.clear();for(const k of["diary-snooze","setup-draft","soula-ok"])localStorage.removeItem("soulsona-"+k);
   aiSession=aiPending=aiDraft=achievementDraft=milestoneCelebration=habitDetail=null;aiBusy=diaryUnlocked=bookPreview=false;
   editingPiece=editingHabit=editingTask=editingGoal=editingRoutine=editingWeakness=editingAchievement=null;
   aiFeedback=aiDiarySummary=aiTokenDraft=diaryQuery=diaryPopupDismissed=bookMonth=bookYear=bookFrom=bookTo="";bookChapter=0;
   diaryDate=selectedHabitDate=today();drawnView="";
 }
 
+function setSoulaAllowed(on){try{on?localStorage.setItem("soulsona-soula-ok","1"):localStorage.removeItem("soulsona-soula-ok")}catch(e){}render()}
 function saveAiSettings(){
   const p=P(),u=$("ai-endpoint").value.trim();
   if(u&&!validSoulaEndpoint(u))return fail("Endpoint Soula harus HTTPS dan berakhiran .vercel.app.");
@@ -1680,7 +1694,7 @@ function draw(){
     <p class="dim">Tiga section singkat, atau foto diary tulisan tangan. Entry hari ini belum tersimpan.</p>
     <div class="row"><button class="btn grow" onclick="snoozeDiaryPopup()">Ingatkan 30 menit lagi</button>
     <button class="btn gold grow" autofocus onclick="openDiaryFromPopup()">Pergi ke Diary</button></div></div></div>`
-    :((!P().deepSeen&&tab==="home")?`<div class="modal" role="dialog" aria-modal="true">
+    :((!P().deepSeen&&!aiDraft&&tab==="home")?`<div class="modal" role="dialog" aria-modal="true">
     <div class="notice"><span class="stamp">DEEP SETUP</span>
     <h2>Essential Setup beres. Lanjut Deep Setup?</h2>
     <p class="dim">Yang belum tercatat dari harimu, supaya Jadwal dan Chapter ini punya pijakan:</p>
@@ -1703,7 +1717,7 @@ function tick(){if(!P())return;finishRestTimer();
   else if(diaryPopupDue()&&!$("modal").innerHTML)render()}
 setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P()&&!P().deepSeen&&tab==="home")closeDeep(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P()&&!P().deepSeen&&!aiDraft&&!aiPending&&tab==="home")closeDeep(false)});
 if(isWeb)navigator.storage?.persist?.().catch(()=>{}); // minta browser tidak menghapus data otomatis
 scheduleNativeReminders();
 history.replaceState({root:1},"");
