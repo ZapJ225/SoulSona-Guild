@@ -5,6 +5,6 @@ module.exports = {
   BASE: "https://generativelanguage.googleapis.com/v1beta/models/",
   MODELS: [
     { id: "gemini-4-hydrogen", timeoutMs: 30000, thinking: "LOW" },
-    { id: "gemini-3.6-flash", timeoutMs: 25000, thinking: "MINIMAL" },
+    { id: "gemini-3.5-flash-lite", timeoutMs: 25000, thinking: "MINIMAL" },
   ],
 };
