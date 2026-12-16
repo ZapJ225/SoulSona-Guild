@@ -4,9 +4,8 @@
 // Hasilnya hanya saran. Aplikasi menyimpannya setelah pengguna mengonfirmasi.
 // Isi Diary tidak boleh dikirim ke sini (lihat blueprint).
 const { createHash, timingSafeEqual } = require("node:crypto");
+const { BASE, MODELS } = require("./_models");
 
-const MODEL = "gemini-3.5-flash-lite";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const DOMAINS = ["self", "spiritual", "family", "school", "friendship"];
 const LIMITS = { goal: 200, outcome: 500, stepsDone: 1000, weakness: 500, routine: 500 };
 const MAX_BODY = 10000;
@@ -64,10 +63,12 @@ const SCHEMA = {
 };
 
 class ApiError extends Error {
-  constructor(status, code, message) {
+  // canFallback: kegagalan ini mungkin berhasil di model cadangan.
+  constructor(status, code, message, canFallback = false) {
     super(message);
     this.status = status;
     this.code = code;
+    this.canFallback = canFallback;
   }
 }
 
@@ -125,10 +126,10 @@ function readInput(req) {
   return input;
 }
 
-async function askGemini(input) {
+async function askModel({ id, timeoutMs }, input) {
   let reply;
   try {
-    reply = await fetch(GEMINI_URL, {
+    reply = await fetch(`${BASE}${id}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY.trim() },
       body: JSON.stringify({
@@ -137,31 +138,49 @@ async function askGemini(input) {
         generationConfig: {
           responseMimeType: "application/json",
           responseJsonSchema: SCHEMA,
-          maxOutputTokens: 4096,
+          maxOutputTokens: 8192,
+          // Tugasnya ringan. Level rendah menjaga jawaban tetap cepat.
+          thinkingConfig: { thinkingLevel: "LOW" },
         },
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
-    throw new ApiError(504, "ai_unreachable", "AI Buddy tidak merespons. Coba lagi sebentar.");
+    throw new ApiError(504, "ai_unreachable", "AI Buddy tidak merespons. Coba lagi sebentar.", true);
   }
   if (!reply.ok) {
     // Dicatat di log Vercel saja. Isi goal pengguna tidak ikut dicatat.
-    console.error("gemini", reply.status, (await reply.text().catch(() => "")).slice(0, 500));
-    if (reply.status === 429) throw new ApiError(503, "ai_quota", "Kuota AI Buddy sedang habis. Coba lagi nanti.");
-    throw new ApiError(502, "ai_error", "AI Buddy sedang bermasalah. Coba lagi nanti.");
+    console.error("gemini", id, reply.status, (await reply.text().catch(() => "")).slice(0, 500));
+    if (reply.status === 429) throw new ApiError(503, "ai_quota", "Kuota AI Buddy sedang habis. Coba lagi nanti.", true);
+    // 400/401/403 berarti permintaan atau key-nya salah, jadi model lain juga akan gagal.
+    const canFallback = reply.status === 404 || reply.status >= 500;
+    throw new ApiError(502, "ai_error", "AI Buddy sedang bermasalah. Coba lagi nanti.", canFallback);
   }
-  const data = await reply.json().catch(() => ({}));
+  const data = await reply.json().catch(() => null);
+  if (!data) throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak terbaca. Coba lagi.", true);
   const candidate = data.candidates?.[0];
   const raw = (candidate?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
   if (candidate?.finishReason !== "STOP" || !raw) {
-    console.error("gemini finish", candidate?.finishReason, data.promptFeedback?.blockReason);
-    throw new ApiError(502, "ai_no_answer", "AI Buddy tidak bisa membuat saran untuk goal ini. Coba ubah kalimatnya.");
+    console.error("gemini finish", id, candidate?.finishReason, data.promptFeedback?.blockReason);
+    throw new ApiError(502, "ai_no_answer", "AI Buddy tidak bisa membuat saran untuk goal ini. Coba ubah kalimatnya.", candidate?.finishReason === "MAX_TOKENS");
   }
+  let out;
   try {
-    return JSON.parse(raw);
+    out = JSON.parse(raw);
   } catch {
-    throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak terbaca. Coba lagi.");
+    throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak terbaca. Coba lagi.", true);
+  }
+  return tidy(out, input);
+}
+
+async function suggest(input) {
+  for (const [i, model] of MODELS.entries()) {
+    try {
+      return { suggestion: await askModel(model, input), model: model.id };
+    } catch (e) {
+      if (!(e instanceof ApiError) || !e.canFallback || i === MODELS.length - 1) throw e;
+      console.error("fallback from", model.id, e.code);
+    }
   }
 }
 
@@ -171,7 +190,7 @@ function tidy(out, input) {
   const list = (v) => (Array.isArray(v) ? v : []);
   const step = out?.firstStep || {};
   const title = clean(step.title, 200);
-  if (!title) throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak lengkap. Coba lagi.");
+  if (!title) throw new ApiError(502, "ai_bad_answer", "Jawaban AI Buddy tidak lengkap. Coba lagi.", true);
   return {
     pieces: list(out.pieces)
       .map((p) => ({
@@ -213,8 +232,7 @@ module.exports = async (req, res) => {
     if (req.method !== "POST") throw new ApiError(405, "method_not_allowed", "Gunakan POST.");
     checkRate(req);
     checkToken(req);
-    const input = readInput(req);
-    send(200, { suggestion: tidy(await askGemini(input), input) });
+    send(200, await suggest(readInput(req)));
   } catch (e) {
     if (e instanceof ApiError) return send(e.status, { error: e.code, message: e.message });
     console.error("chat", e);

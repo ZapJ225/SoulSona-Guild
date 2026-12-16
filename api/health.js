@@ -1,7 +1,21 @@
 // Cek apakah environment variable di Vercel terpasang dan key Gemini diterima.
 // Hanya mengembalikan true/false, isi key tidak pernah ditampilkan.
-// Memakai daftar model, bukan generate, jadi tidak memakai kuota token.
-const MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1";
+// Hanya membaca info model, bukan generate, jadi tidak memakai kuota token.
+const { BASE, MODELS } = require("./_models");
+
+async function checkModel(id, key) {
+  try {
+    const reply = await fetch(BASE + id, {
+      headers: { "x-goog-api-key": key },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!reply.ok) return reply.status;
+    const info = await reply.json();
+    return (info.supportedGenerationMethods || []).includes("generateContent") ? "ok" : "no_generateContent";
+  } catch {
+    return "unreachable";
+  }
+}
 
 module.exports = async (req, res) => {
   const key = (process.env.GEMINI_API_KEY || "").trim();
@@ -13,16 +27,9 @@ module.exports = async (req, res) => {
   };
 
   if (result.keyFound) {
-    try {
-      const reply = await fetch(MODELS_URL, {
-        headers: { "x-goog-api-key": key },
-        signal: AbortSignal.timeout(8000),
-      });
-      result.keyWorks = reply.ok;
-      if (!reply.ok) result.geminiStatus = reply.status;
-    } catch {
-      result.geminiStatus = "unreachable";
-    }
+    const checks = await Promise.all(MODELS.map((m) => checkModel(m.id, key)));
+    result.models = Object.fromEntries(MODELS.map((m, i) => [m.id, checks[i]]));
+    result.keyWorks = checks.includes("ok");
   }
 
   // Cache singkat di CDN supaya endpoint publik ini tidak bisa dipakai membanjiri Gemini.
