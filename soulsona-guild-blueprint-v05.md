@@ -67,7 +67,7 @@ Main/major goal adalah kumpulan beberapa pecahan goal yang dapat diatur secara p
 
 Main/major goal yang belum mempunyai pecahan tidak boleh menampilkan aksi atau status “Selesai”. Pengguna harus mengisi pecahannya terlebih dahulu, minimal satu pecahan goal dan First Step bertanggal, sebelum goal dapat ditandai tercapai. Selama belum dipecah, aksi utamanya adalah “Pecah goal dulu”.
 
-AI Buddy untuk pemecahan goal tetap direncanakan untuk tahap berikutnya. Nantinya pengguna dapat meminta saran pecahan berdasarkan main goal, cakupan, hasil akhir, steps yang sudah dilakukan, kelemahan fokus, target waktu opsional, dan batas routine. Saran akan mengisi milestone, middle/minor goal bila sesuai, dan First Step bertanggal secara otomatis, tetapi tetap dapat diedit, dihapus sebagian, diminta ulang, atau diganti manual dan hanya disimpan setelah konfirmasi pengguna. Isi Diary tidak dipakai untuk fitur ini.
+AI Buddy untuk pemecahan goal dibuat dengan jalur Gemini gratis + Vercel. Pengguna dapat meminta saran pecahan berdasarkan main goal, cakupan, hasil akhir, steps yang sudah dilakukan, kelemahan fokus, target waktu opsional, dan batas routine. Saran akan mengisi milestone, middle/minor goal bila sesuai, dan First Step bertanggal secara otomatis, tetapi tetap dapat diedit, dihapus sebagian, diminta ulang, atau diganti manual dan hanya disimpan setelah konfirmasi pengguna. Isi Diary tidak dipakai untuk fitur ini.
 
 ## 1. Home Menu
 
@@ -248,23 +248,51 @@ MVP difokuskan pada core loop berikut:
 11. XP, level, streak, dan Freeze Streak
 12. Profile dan settings dasar
 
+## Status implementasi APK — 2026-12-17
+
+APK **SoulSona Guild 0.7.0 / versionCode 5**, minimum Android 8.0/API 26, dibangun dari blueprint ini. Database SQLite lokal saja, foto lokal, tanpa Supabase/cloud storage. Migrasi schema v3 bersifat aditif dan mempertahankan data APK existing saat update.
+
+### Sudah ada di APK
+
+- Menu 1 Home, 2 Diary, 3 Progress, 4 Profile; Home ringkas button per fitur.
+- Essential Setup lengkap (persona, class tanpa efek gameplay, cakupan aktif, jadwal utama, main goal, First Step, target inti) dan popup Deep Setup sekali per profil; Deep Setup routine statis/dinamis, kelemahan/fokus, fokus improvement, dan steps yang sudah dilakukan.
+- Habit unlimited dengan tambah/edit/arsip/hapus, scope, ikon/warna restrained, check-in/numerik, jadwal fleksibel, heatmap grid 28 hari/list 7 hari, detail kalender bulanan, streak/best/total/completion/strength, backfill/skip, reminder native dasar. Habit dan Tracker tetap terpisah; Tracker drink/sleep/rest berada di bawah diagram Habits dengan desain yang sama.
+- Goals minor/middle/major vs tasks bertanggal; main goal kumpulan pecahan personal middle/minor dengan target tanggal/jam opsional, reorder/edit/delete; milestone manager; tidak ada selesai sebelum dipecah + First Step; milestone appreciation + XP sekali; task edit/reschedule, eksplorasi, template mahasiswa, tunda/berhenti.
+- Tracker HP=Sleep, MP=Drink, Stamina=Rest; target/sisa, koreksi drink gelas/ml, sleep jam tidur/bangun/kualitas, rest koreksi/timer, Bad Day Mode, XP progresif 200/300/400, Freeze mulai 0 earn tiap 7 hari cap 2.
+- Mistake scope/dampak/kelemahan menjadi Repair Quest bertanggal; Little Achievement foto/share/edit/hapus dan caption Soula.
+- Diary 3 section, mood, backsound ambient lokal, prompt, foto tulisan tangan, PIN, search/edit/backdate/hapus/ekspor teks, Diary Book bulan/Chapter/tahun/rentang + PDF print, popup jam diary in-app, reminder native diary/habit/tracker dengan quiet hours.
+- Progress goals/improvement/weakness/tracker/streak/Freeze, statistik cakupan, Weekly Review menghasilkan keputusan + task bertanggal, Chapter Review perpanjang/ganti pendekatan/hentikan/tutup + fokus berikutnya.
+- Profile persona/class, scope, routine, target, jam diary 24 jam, notifikasi, backsound, privasi/share, PIN, backup lokal export/import tanpa token, hapus data lokal, pengaturan Soula endpoint HTTPS `*.vercel.app` + app token lokal + generator token.
+- Soula hanya saat dipanggil, GMT+7 24 jam, default sleep 7/drink 8/rest 60 mengikuti input, santai/akrab/kolaboratif istilah gim, context preview, session dibuang, diary hanya entry terpilih dengan consent eksplisit, hasil editable, breakdown boleh lebih dari 10, routine feedback, caption foto hanya bila dipilih, diary summary consent.
+- Desain guild notebook `no_ai_slop`, Bitter judul + JetBrains Mono detail dibundel lokal dengan lisensi SIL OFL 1.1, curved rectangle horizontal, XP pixel 20 segmen, istilah Chapter.
+- Verifikasi: JS syntax, logic tests 8/8, render smoke 13 halaman, simulasi migrasi SQLite, mock API Soula 15/15 termasuk fallback, build signed, manifest/permissions, SHA-256. Belum diuji di ponsel fisik/emulator; request Gemini asli dari APK belum diklaim berhasil. ZapJ melaporkan `/api/health` Vercel `true` semua.
+
+### Tetap backlog / belum diklaim selesai
+
+- Banyak main/major goal aktif bersamaan, widget, sync, group habits, health sync, OCR, sticker diary, KPI petualangan, reminder lokasi, beberapa reminder per habit, heatmap tahunan/statistik lanjutan, share card achievement lebih lengkap, backsound trek musik berlisensi, biometrik diary.
+- Reminder native memakai inexact alarm sehingga Android dapat menggeser beberapa menit; PDF Diary Book memakai dialog cetak Android.
+
 ## Backlog setelah MVP — Further Development
 
 - **[Further Development] Banyak main/major goal:** pengguna dapat menyimpan lebih dari satu main goal, dengan satu goal aktif sebagai fokus Chapter saat ini dan goal lain menunggu atau disiapkan untuk Chapter berikutnya; main goal aktif dapat diganti saat Chapter Review
 - Little achievement share card yang lebih lengkap
-- Caption achievement dibantu AI Buddy
-- Backsound diary yang lebih lengkap
-- Template mahasiswa
+- Caption achievement dibantu Soula — sudah ada di APK; pengembangan lanjutan hanya bila ada kebutuhan baru
+- Backsound diary yang lebih lengkap — APK sudah punya ambient lokal; trek musik berlisensi tetap backlog
+- Template mahasiswa — template dasar sudah ada di APK; katalog template lebih lengkap tetap backlog
 - Widget pencatatan cepat
-- Statistik berdasarkan kelompok cakupan
+- Statistik berdasarkan kelompok cakupan — ringkasan dasar sudah ada di Progress APK; statistik lanjutan tetap backlog
 - Sticker diary
 - KPI petualangan
-- Personal AI Buddy
-  - Kandidat model murah: Gemini 2.5 Flash-Lite sebagai pilihan utama awal karena biaya rendah, free tier, dan dukungan multimodal untuk diary foto; GPT-5 nano sebagai alternatif termurah untuk teks. AI Buddy memakai API model + function calling + memori aplikasi, tanpa framework agent berat pada tahap awal.
-  - Free tier Gemini mempunyai kuota per project dan konten unpaid dapat dipakai untuk meningkatkan produk Google, sehingga diary sensitif tidak dikirim ke free tier. Versi web di Muse dapat memanggil API melalui backend artifact dengan key server-side untuk pemakaian pribadi. APK memerlukan backend proxy publik terpisah, misalnya Cloudflare Workers free tier, karena API key tidak boleh ditanam di APK dan interactive artifact Muse tidak menjadi API publik.
-  - Untuk pemakaian pribadi tahap ini, database APK lokal memakai SQLite di ponsel dan foto disimpan di penyimpanan lokal aplikasi. Tidak memakai Supabase atau cloud storage. Cloudflare Workers hanya proxy API AI Buddy, bukan database. Backup dilakukan melalui ekspor/impor file lokal; sinkronisasi cloud menjadi opsi tahap berikutnya.
+- Personal AI Buddy bernama **Soula** — dibuat sekarang (2026-12-16 malam) dengan jalur Gemini gratis + Vercel
+  - Model: Gemini 4 Hydrogen (`gemini-4-hydrogen`) sebagai model free-tier tertinggi/default Soula melalui Vercel Function (`~/workspace/soulsona-ai-vercel/`, endpoint `POST /api/ai-buddy` + `GET /api/health`, subdomain `*.vercel.app` gratis), dengan fallback otomatis sekali ke Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) hanya bila model utama terkena quota/rate limit atau tidak tersedia. Fallback tidak dipakai untuk kegagalan auth, validasi, atau diary tanpa consent. Gemini API key hanya di Environment Variables Vercel; APK hanya menyimpan endpoint + app token lokal. ZapJ melaporkan project sudah di-deploy dan `/api/health` true semua pada 2026-12-17; panggilan Gemini asli dari aplikasi masih perlu diuji ZapJ dengan endpoint/token miliknya.
+  - Tugas v1: `breakdown_goal` (pecahan middle/minor + First Step bertanggal), `routine_feedback`, `achievement_caption` (foto hanya bila pengguna memilih), `diary_summary` (hanya entry terpilih + consent eksplisit). Hasil AI selalu ditinjau/diedit sebelum disimpan.
+  - Soula hanya aktif saat dipanggil dari aplikasi dan menunggu panggilan berikutnya; tidak berjalan, memantau, atau mengirim data otomatis. Selama satu sesi dibuka, Soula boleh memakai seluruh konteks aplikasi yang relevan yang ditampilkan pada pratinjau konteks (persona, class, level, Chapter, cakupan aktif, goal/pecahan, milestone, task, habit, tracker, routine, kelemahan, mistake, achievement, review, progress, dan ringkasan memori lokal). Konteks sesi hanya di memori aplikasi, dibuang saat sesi ditutup, dan tidak disimpan di Vercel/cloud. Diary dikecualikan dari konteks sesi: hanya entry terpilih dengan consent eksplisit.
+  - Zona waktu Soula GMT+7 (Asia/Jakarta), jam 24 jam. Target mengikuti input pengguna; default normal sleep 7 jam, drink 8 gelas, rest 60 menit. Gaya Soula santai, akrab, kolaboratif, dan penuh istilah gim/RPG yang natural tanpa berlebihan.
+  - Pemecahan main goal harus memahami input pengguna secara spesifik, bukan template generik. Jumlah pecahan menyesuaikan kompleksitas; contoh skripsi dapat sekitar 10 step berurutan mulai pengelompokan jurnal, proposal, kerangka berpikir, Bab 1 dan bab berikutnya, review/revisi, sampai skripsi di-ACC. Setiap pecahan tetap goal middle/minor yang dapat diedit dan diberi target tanggal/jam opsional; First Step konkret bertanggal. Setiap milestone/pecahan yang tercapai diapresiasi di aplikasi dengan pesan Soula bergaya gim, XP/achievement kecil sesuai aturan anti-farming (XP hanya sekali per milestone/goal), dan opsi mencatat little achievement/foto.
+  - Free tier Gemini mempunyai kuota per project dan konten unpaid dapat dipakai untuk meningkatkan produk Google, sehingga diary sensitif tidak dikirim ke free tier dan diary tidak pernah dikirim otomatis.
+  - Untuk pemakaian pribadi tahap ini, database APK lokal memakai SQLite di ponsel dan foto disimpan di penyimpanan lokal aplikasi. Tidak memakai Supabase atau cloud storage. Vercel hanya proxy API Soula, bukan database. Backup dilakukan melalui ekspor/impor file lokal tanpa app token; sinkronisasi cloud menjadi opsi tahap berikutnya.
 - Feedback AI untuk major goal, kelemahan, dan routine dinamis
-- Review refleksi diary bersama AI Buddy
+- Review refleksi diary bersama Soula
 - OCR foto diary tertulis, jika diputuskan diperlukan
 - Perkembangan visual persona yang lebih lengkap
 - Widget Home Screen dan Lock Screen untuk melihat serta menyelesaikan habit tanpa membuka aplikasi
