@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoulSona Guild: daily tracker RPG untuk mahasiswa</title>
+<meta name="description" content="Aplikasi Android untuk memecah goal besar jadi satu langkah bertanggal, sambil menjaga tidur, minum, dan istirahat. Data tersimpan di ponselmu.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#141128">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="canonical" href="https://soulsona-guild.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://soulsona-guild.vercel.app/">
+<meta property="og:title" content="SoulSona Guild">
+<meta property="og:description" content="Goal besar, satu langkah hari ini. Daily tracker bertema RPG untuk mahasiswa.">
+<meta property="og:image" content="https://soulsona-guild.vercel.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Warna sama dengan aplikasi */
+:root{--bg:#dfe3dc;--surface:#f1f2ec;--text:#1e2622;--dim:#4f5a53;--border:#aeb8ad;--rule:#1e2622;--accent:#235a4a;--accent-hover:#1a4639;--on:#f4f6f0;--gold:#7d5a10;--notice:#f6f3e7;--hp:#a83226;--mp:#2c6484;--st:#39704a;
+--serif:Bitter,Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--notch:18px 10px 18px 10px}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--surface:#1d2420;--text:#e7eae2;--dim:#aab4ab;--border:#3a443d;--rule:#c9d0c6;--accent:#8fc0ab;--accent-hover:#a9d3c1;--on:#12201a;--gold:#d9ad55;--notice:#2a2619;--hp:#e08874;--mp:#7db3cf;--st:#83bd93}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 var(--mono);letter-spacing:-.01em}
+h1,h2,h3,p,ol,dl,dd,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5vw,3.6rem)}
+h2{font-size:clamp(1.65rem,3.4vw,2.4rem)}
+h3{font-size:1.2rem;line-height:1.3}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+img{display:block;max-width:100%}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.dim{color:var(--dim)}
+.small{font-size:.875rem}
+
+.art img{width:100%;height:min(54vh,620px);min-height:280px;object-fit:cover;object-position:50% 42%}
+.intro{display:grid;grid-template-columns:1.15fr 1fr;gap:24px 64px;align-items:start;padding:36px 0 88px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin-bottom:12px;color:var(--gold)}
+.intro .side{display:grid;gap:20px;justify-items:start;padding-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 28px;border-radius:12px;background:var(--accent);color:var(--on);font-weight:700;text-decoration:none}
+.btn:hover{background:var(--accent-hover)}
+
+.feature{display:grid;grid-template-columns:1fr 340px;gap:40px 88px;align-items:center;border-top:2px solid var(--rule);padding:72px 0}
+.feature.flip{grid-template-columns:340px 1fr}
+.feature.flip .shot{order:-1}
+.copy{display:grid;gap:20px;max-width:34rem}
+.shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:26px;box-shadow:0 24px 40px -28px rgba(0,0,0,.6)}
+
+.stats{border-block:2px solid var(--rule);margin-top:8px}
+.stats div{display:grid;grid-template-columns:9.5rem 1fr;gap:4px 16px;padding:14px 0}
+.stats div+div{border-top:1px solid var(--border)}
+.stats dt{font-weight:700}
+
+.rules{border-top:2px solid var(--rule);padding:72px 0}
+.xp{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;padding:4px;border:2px solid var(--rule);border-radius:10px;margin:28px 0 40px}
+.xp i{height:20px;background:var(--surface);border:1px solid var(--border)}
+.xp i.on{background:var(--gold);border-color:var(--gold)}
+.rules dl{display:grid;grid-template-columns:repeat(3,1fr);gap:32px 48px}
+.rules dt{font:700 1.2rem/1.3 var(--serif);margin-bottom:8px}
+
+.diary{position:relative;background:#141128;color:#f3efe2}
+.diary img{width:100%;height:clamp(520px,47.5vw,760px);object-fit:cover}
+.diary::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,11,34,.86),rgba(14,11,34,.5) 38%,transparent 62%)}
+.diary .wrap{position:absolute;z-index:1;top:56px;left:0;right:0}
+.diary .copy{gap:14px}
+
+.install{display:grid;grid-template-columns:1.2fr 1fr;gap:48px 72px;padding:80px 0;align-items:start}
+.steps{padding:0;list-style:none;counter-reset:s;margin-top:24px;border-top:2px solid var(--rule)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;padding:18px 0;border-bottom:1px solid var(--border)}
+.steps li::before{content:counter(s)".";color:var(--dim)}
+.notice{background:var(--notice);border:1px solid var(--border);border-radius:var(--notch);padding:28px 26px;display:grid;gap:14px}
+.notice .btn{width:100%;margin-top:6px}
+
+footer{border-top:1px solid var(--border);padding:24px 0 40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+
+@media(max-width:860px){
+ .intro,.install,.feature,.feature.flip{grid-template-columns:minmax(0,1fr)}
+ .intro{padding:28px 0 60px}
+ .art img{height:44vh;object-position:50% 30%}
+ .feature,.rules,.install{padding:56px 0}
+ .feature.flip .shot{order:0}
+ .shot{width:min(320px,100%);margin-inline:auto}
+ .rules dl{grid-template-columns:1fr;gap:24px}
+ .diary img{height:680px;object-position:40% 100%}
+ .diary .wrap{top:44px}
+}
+@media(max-width:480px){.intro .btn{width:100%}.stats div{grid-template-columns:1fr}.xp i{height:16px}.xp{gap:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <picture class="art">
+    <source media="(max-width:860px)" srcset="assets/guild-hall-small.webp">
+    <img src="assets/guild-hall.webp" width="1920" height="913" fetchpriority="high" alt="Petualang berransel berdiri di depan papan quest guild pada malam hari">
+  </picture>
+  <div class="wrap intro">
+    <div>
+      <p class="brand">SoulSona Guild</p>
+      <h1>Goal besar, satu langkah hari ini.</h1>
+    </div>
+    <div class="side">
+      <p>Daily tracker bertema RPG untuk mahasiswa yang punya target besar tapi bingung mulai dari mana.</p>
+      <a class="btn" href="soulsona-guild.apk" download>Unduh APK Android</a>
+      <p class="small dim">Versi 0.5.0, 1,9 MB, Android 8.0 ke atas. <a href="#instal">Cara instal</a></p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap feature">
+    <div class="copy">
+      <h2>Pecah goal sampai jelas langkah pertamanya</h2>
+      <p>Tulis hasil yang kamu mau, misalnya sidang semester ini. Lalu bagi jadi beberapa pecahan yang bisa diurutkan dan diberi target tanggal.</p>
+      <p>Satu task bertanggal menjadi First Step dan tampil di Home. Main goal baru bisa ditandai tercapai setelah dipecah, jadi rencananya tidak berhenti di judul.</p>
+    </div>
+    <figure class="shot"><picture>
+      <source media="(prefers-color-scheme:dark)" srcset="assets/app-goals-dark.webp">
+      <img src="assets/app-goals-light.webp" width="780" height="1600" loading="lazy" alt="Halaman Goals: main goal Sidang skripsi semester ini dengan progress 33% dan daftar pecahannya">
+    </picture></figure>
+  </section>
+
+  <section class="wrap feature flip">
+    <div class="copy">
+      <h2>Kondisi badanmu adalah status karaktermu</h2>
+      <p>Catat tiga hal dasar setiap hari. Bar di Home menunjukkan berapa yang sudah terpenuhi dan berapa sisanya.</p>
+      <dl class="stats">
+        <div><dt style="color:var(--hp)">HP: tidur</dt><dd>Durasi tidur semalam dibanding targetmu</dd></div>
+        <div><dt style="color:var(--mp)">MP: minum</dt><dd>Jumlah gelas, tambah dengan satu tap</dd></div>
+        <div><dt style="color:var(--st)">Stamina: rest</dt><dd>Menit istirahat di sela kegiatan</dd></div>
+      </dl>
+      <p>Lagi berat? Nyalakan Bad Day Mode, target minum dan istirahat hari itu diturunkan.</p>
+    </div>
+    <figure class="shot"><picture>
+      <source media="(prefers-color-scheme:dark)" srcset="assets/app-home-dark.webp">
+      <img src="assets/app-home-light.webp" width="780" height="1600" loading="lazy" alt="Halaman Home: level, XP, bar HP, MP, dan Stamina, serta kartu First Step">
+    </picture></figure>
+  </section>
+
+  <section class="wrap rules">
+    <h2>Naik level tanpa dihukum</h2>
+    <div class="xp" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <dl>
+      <div><dt>XP dari hal nyata</dt><dd>Task, goal, dan tracker yang kamu kerjakan menambah XP. Kebutuhan naik level mulai dari 200 XP dan bertambah pelan-pelan.</dd></div>
+      <div><dt>Salah jadi Repair Quest</dt><dd>Mistake tidak mengurangi XP. Catat kejadiannya, lalu ubah jadi satu task perbaikan.</dd></div>
+      <div><dt>Freeze untuk hari libur</dt><dd>Setiap streak 7 hari memberi satu Freeze, maksimal dua. Pakai saat butuh jeda supaya streak tetap aman.</dd></div>
+    </dl>
+  </section>
+
+  <section class="diary">
+    <picture>
+      <source media="(max-width:860px)" srcset="assets/diary-campfire-small.webp">
+      <img src="assets/diary-campfire.webp" width="1920" height="913" loading="lazy" alt="Petualang duduk di dekat api unggun memandang kastil, dengan buku diary terbuka di sampingnya">
+    </picture>
+    <div class="wrap"><div class="copy">
+      <h2>Tutup hari dengan diary</h2>
+      <p>Tulis apa yang terjadi dan apa yang kamu pelajari. Kunci dengan PIN, lalu susun jadi Diary Book per bulan atau per Chapter dan simpan sebagai PDF.</p>
+    </div></div>
+  </section>
+
+  <section class="wrap install" id="instal">
+    <div>
+      <h2>Cara instal</h2>
+      <ol class="steps">
+        <li><div><h3>Unduh file APK</h3><p class="dim">Buka halaman ini dari ponsel Android, lalu tap tombol unduh.</p></div></li>
+        <li><div><h3>Buka file yang terunduh</h3><p class="dim">Kalau Android meminta izin menginstal aplikasi tidak dikenal, izinkan untuk browser yang kamu pakai. Izin ini muncul karena aplikasinya belum ada di Play Store.</p></div></li>
+        <li><div><h3>Buat persona</h3><p class="dim">Isi nama, main goal, dan First Step. Setelah itu Chapter 1 dimulai.</p></div></li>
+      </ol>
+    </div>
+    <aside class="notice">
+      <h3>Datamu tinggal di ponselmu</h3>
+      <p>Aplikasi ini tidak meminta izin internet dan tidak butuh akun. Goal, diary, dan foto hanya tersimpan di ponsel.</p>
+      <p>Artinya, data ikut hilang kalau aplikasi dihapus. Ekspor backup dari menu Profile secara berkala, apalagi karena ini masih versi awal.</p>
+      <a class="btn" href="soulsona-guild.apk" download>Unduh APK Android</a>
+    </aside>
+  </section>
+</main>
+
+<footer><div class="wrap small dim">
+  <span>SoulSona Guild 0.5.0</span>
+  <a href="https://github.com/ZapJ225/SoulSona-Guild">Lihat di GitHub</a>
+</div></footer>
+</body>
+</html>
