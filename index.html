@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SoulSona Guild: daily tracker RPG untuk mahasiswa</title>
+<title>Soulsona: daily tracker RPG untuk mahasiswa</title>
 <meta name="description" content="Aplikasi Android untuk memecah goal besar jadi satu langkah bertanggal, sambil menjaga tidur, minum, dan istirahat. Data tersimpan di ponselmu.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#141128">
+<meta name="theme-color" content="#1c1945">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="canonical" href="https://soulsona-guild.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://soulsona-guild.vercel.app/">
-<meta property="og:title" content="SoulSona Guild">
+<meta property="og:title" content="Soulsona">
 <meta property="og:description" content="Goal besar, satu langkah hari ini. Daily tracker bertema RPG untuk mahasiswa.">
 <meta property="og:image" content="https://soulsona-guild.vercel.app/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,9 +20,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
 /* Warna sama dengan aplikasi */
-:root{--bg:#dfe3dc;--surface:#f1f2ec;--text:#1e2622;--dim:#4f5a53;--border:#aeb8ad;--rule:#1e2622;--accent:#235a4a;--accent-hover:#1a4639;--on:#f4f6f0;--gold:#7d5a10;--notice:#f6f3e7;--hp:#a83226;--mp:#2c6484;--st:#39704a;
+:root{--bg:#eceffc;--surface:#fff;--text:#211d4a;--dim:#56527d;--border:#c3c8ea;--rule:#4a42a0;--accent:#4a3cc0;--accent-hover:#392d9c;--on:#fff;--gold:#935500;--notice:#fff1cc;--hp:#c4273f;--mp:#1565ac;--st:#127040;
 --serif:Bitter,Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--notch:18px 10px 18px 10px}
-@media(prefers-color-scheme:dark){:root{--bg:#141917;--surface:#1d2420;--text:#e7eae2;--dim:#aab4ab;--border:#3a443d;--rule:#c9d0c6;--accent:#8fc0ab;--accent-hover:#a9d3c1;--on:#12201a;--gold:#d9ad55;--notice:#2a2619;--hp:#e08874;--mp:#7db3cf;--st:#83bd93}}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1945;--surface:#2a2660;--text:#f5f2ff;--dim:#c6c0ec;--border:#514a9c;--rule:#8f86e0;--accent:#ffc24d;--accent-hover:#ffd27a;--on:#2a1a00;--gold:#ffc24d;--notice:#46357a;--hp:#ff8a97;--mp:#7accff;--st:#7be3a8}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 var(--mono);letter-spacing:-.01em}
@@ -40,7 +40,7 @@ img{display:block;max-width:100%}
 
 .art img{width:100%;height:min(54vh,620px);min-height:280px;object-fit:cover;object-position:50% 42%}
 .intro{display:grid;grid-template-columns:1.15fr 1fr;gap:24px 64px;align-items:start;padding:36px 0 88px}
-.brand{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin-bottom:12px;color:var(--gold)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:1.5rem;margin-bottom:14px}.foot-brand{display:inline-flex;align-items:center;gap:8px}
 .intro .side{display:grid;gap:20px;justify-items:start;padding-top:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 28px;border-radius:12px;background:var(--accent);color:var(--on);font-weight:700;text-decoration:none}
 .btn:hover{background:var(--accent-hover)}
@@ -102,13 +102,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
   </picture>
   <div class="wrap intro">
     <div>
-      <p class="brand">SoulSona Guild</p>
+      <p class="brand"><img src="assets/logo.svg" width="44" height="44" alt="">Soulsona</p>
       <h1>Goal besar, satu langkah hari ini.</h1>
     </div>
     <div class="side">
       <p>Daily tracker bertema RPG untuk mahasiswa yang punya target besar tapi bingung mulai dari mana.</p>
       <a class="btn" href="soulsona-guild.apk" download>Unduh APK Android</a>
       <p class="small dim">Versi 0.7.0, 2,0 MB, Android 8.0 ke atas. <a href="#instal">Cara instal</a></p>
+      <p class="small dim">Tampilan baru bersama Soula sudah ada di <a href="/app">versi web</a>. APK-nya menyusul.</p>
     </div>
   </div>
 </header>
@@ -123,14 +124,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
     </div>
     <figure class="shot"><picture>
       <source media="(prefers-color-scheme:dark)" srcset="assets/app-goals-dark.webp">
-      <img src="assets/app-goals-light.webp" width="780" height="1600" loading="lazy" alt="Halaman Goals: main goal Sidang skripsi semester ini dengan progress 33% dan daftar pecahannya">
+      <img src="assets/app-goals-light.webp" width="780" height="1600" loading="lazy" alt="Halaman Goals: main goal Lulus sidang skripsi dengan progress 40% dan daftar pecahannya">
     </picture></figure>
   </section>
 
   <section class="wrap feature flip">
     <div class="copy">
       <h2>Kondisi badanmu adalah status karaktermu</h2>
-      <p>Catat tiga hal dasar setiap hari. Bar di Home menunjukkan berapa yang sudah terpenuhi dan berapa sisanya.</p>
+      <p>Catat tiga hal dasar setiap hari. Bola ramuan di Home menunjukkan berapa yang sudah terpenuhi dan berapa sisanya.</p>
       <dl class="stats">
         <div><dt style="color:var(--hp)">HP: tidur</dt><dd>Durasi tidur semalam dibanding targetmu</dd></div>
         <div><dt style="color:var(--mp)">MP: minum</dt><dd>Jumlah gelas, tambah dengan satu tap</dd></div>
@@ -140,7 +141,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
     </div>
     <figure class="shot"><picture>
       <source media="(prefers-color-scheme:dark)" srcset="assets/app-home-dark.webp">
-      <img src="assets/app-home-light.webp" width="780" height="1600" loading="lazy" alt="Halaman Home: level, XP, bar HP, MP, dan Stamina, serta kartu First Step">
+      <img src="assets/app-home-light.webp" width="780" height="1600" loading="lazy" alt="Halaman Home: Soula si hantu menyapa, lalu level, streak 7 hari, bola HP, MP, dan Stamina, serta kartu First Step">
     </picture></figure>
   </section>
 
@@ -177,7 +178,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
     <aside class="notice">
       <h3>Datamu tinggal di ponselmu</h3>
       <p>Tidak perlu akun. Goal, diary, dan foto disimpan di ponsel, bukan di cloud.</p>
-      <p>Internet hanya dipakai saat kamu memanggil Soula. Isi yang akan dikirim ke Gemini ditampilkan dulu, dan diary hanya ikut kalau kamu menyetujuinya. Google dapat memakai isi itu untuk mengembangkan produknya.</p>
+      <p>Internet hanya dipakai saat kamu memanggil Soula. Saat pertama kali, isi yang akan dikirim ke Gemini ditampilkan dulu. Diary dan foto selalu ditanya setiap kali. Google dapat memakai isi itu untuk mengembangkan produknya.</p>
       <p>Artinya, data ikut hilang kalau aplikasi dihapus. Ekspor backup dari menu Profile secara berkala, apalagi karena ini masih versi awal.</p>
       <a class="btn" href="soulsona-guild.apk" download>Unduh APK Android</a>
     </aside>
@@ -185,7 +186,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 </main>
 
 <footer><div class="wrap small dim">
-  <span>SoulSona Guild 0.7.0</span>
+  <span class="foot-brand"><img src="assets/logo.svg" width="28" height="28" alt="">Soulsona</span>
   <a href="https://github.com/ZapJ225/SoulSona-Guild">Lihat di GitHub</a>
 </div></footer>
 </body>

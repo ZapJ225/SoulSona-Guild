@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>SoulSona Guild</title>
+<title>Soulsona</title>
 <link rel="icon" href="../assets/icon.png"><link rel="apple-touch-icon" href="../assets/icon.png">
 <script>/* Di website, alamat harus berakhiran "/" supaya font dan gambar di folder ini ketemu. */
 if(/^http/.test(location.protocol)&&/\/app$/.test(location.pathname))location.replace(location.pathname+"/"+location.search)</script>
@@ -56,8 +56,127 @@ img.hero{width:144px;height:96px;object-fit:cover;border:1px solid var(--border)
 details{border-top:1px solid var(--border);margin-top:12px}summary{cursor:pointer;font-weight:700;padding:11px 0}.checkline{display:flex;gap:8px;align-items:flex-start;margin:10px 0}.checkline input{width:20px;height:20px;flex:0 0 auto}
 .scopegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scopegrid label{border:1px solid var(--border);border-radius:12px 7px 12px 7px;padding:10px;background:var(--surface)}
 @media(max-width:520px){.grid2{grid-template-columns:1fr}.scopegrid{grid-template-columns:1fr 1fr}img.hero{width:104px;height:76px}}
+/* ---------- Antarmuka dinamis ---------- */
+/* Warna grafik lebih pekat dari warna teks, lolos uji buta warna di kedua mode. */
+:root{--c-hp:#c4273f;--c-mp:#1565ac;--c-st:#127040;--spring:cubic-bezier(.3,1.5,.5,1);--ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root{--c-hp:#e5566b;--c-mp:#2f8fdb;--c-st:#1f9d63}}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,.glass:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tap{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;transition:transform .18s var(--ease)}
+.tap:active,.box:active,.orb:active,.day:active,.glass:active,.dial:active{transform:scale(.95)}
+html,body{overflow-x:clip}::placeholder{color:var(--dim);opacity:1}
+main .dim,main strong.q,main h1,main h2,main h3,main .q,.sheet p,.sheet h2,.hero-id>span,#splash p{overflow-wrap:anywhere}main .grow,.hero-id>span{min-width:0}
+.btn{min-height:44px;min-width:44px}.tick{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -8px -10px -12px;cursor:pointer}.tick input{width:22px;height:22px;margin:0}.children .checkline{min-height:44px;align-items:center;margin:0}
+.scopegrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.scopegrid label{overflow-wrap:anywhere}@media(max-width:340px){.scopegrid label{padding:10px 7px;font-size:14px}}
+/* Halaman baru masuk berurutan. Elemen fixed (nav) tidak ikut supaya posisinya tetap. */
+.enter>*:not(nav){animation:rise .42s var(--ease) backwards}
+.enter.deeper>*:not(nav){animation-name:fromright}.enter.back>*:not(nav){animation-name:fromleft}
+.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}.enter>*:nth-child(5){animation-delay:.16s}.enter>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}@keyframes fromright{from{opacity:0;transform:translateX(34px)}}@keyframes fromleft{from{opacity:0;transform:translateX(-34px)}}
+/* Kotak menu */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.box{position:relative;display:flex;flex-direction:column;gap:10px;min-height:116px;min-width:0;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:20px 12px 20px 12px;padding:14px;color:var(--text);font:inherit;cursor:pointer;transition:transform .18s var(--ease),border-color .2s;overflow:hidden}
+.box.wide2{grid-column:1/-1;min-height:0}.box strong.q{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.box .big{font-family:Bitter,Georgia,serif;font-weight:800;font-size:22px;line-height:1}
+.box .top{display:flex;align-items:center;justify-content:space-between;gap:10px}.box .foot{margin-top:auto;width:100%}
+.enter .box{animation:pop .4s var(--spring) backwards;animation-delay:calc(.12s + var(--i,0)*.04s)}@keyframes pop{from{opacity:0;transform:scale(.88)}}
+.segs{display:flex;gap:2px;width:100%;height:8px;margin-top:6px}.segs i{flex:1;border-radius:3px;background:var(--surface2);transition:background .3s}.segs i.on{background:var(--xp)}
+.meter{display:block;height:8px;border-radius:5px;background:var(--surface2);overflow:hidden}.meter>i{display:block;height:100%;width:100%;border-radius:5px;background:var(--c,var(--accent));transform-origin:0 50%;transform:scaleX(calc(var(--v)/100));transition:transform .8s var(--ease)}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:11px 0;min-height:48px;align-items:center}.mrow .meter{grid-column:1/-1}.mrow+.mrow{border-top:1px solid var(--border)}
+/* Bola ramuan HP, MP, Stamina */
+.orbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.orb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;padding:4px 0;cursor:pointer;transition:transform .2s var(--spring);text-align:center}
+.flask{position:relative;display:block;width:88px;height:88px;border-radius:50%;background:var(--surface2);border:3px solid var(--rule);overflow:hidden;box-shadow:inset 0 0 0 3px var(--surface);margin-bottom:5px}
+.flask .liq{position:absolute;left:0;right:0;top:0;height:120%;transform:translateY(calc((100 - var(--v))*.84%));transition:transform 1s var(--ease);color:var(--c)}
+.flask .liq svg{position:absolute;left:0;top:-9px;width:200%;height:10px;animation:wave 3.2s linear infinite}.flask .liq b{position:absolute;inset:0;background:currentColor}
+.flask .liq svg+svg{opacity:.45;top:-12px;animation-duration:5s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-50%)}}
+.flask .mk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}.flask .mk span{display:flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:var(--surface);color:var(--text)}.flask .mk svg{width:22px;height:22px}
+.flask.full{border-color:var(--xp)}
+.orb strong{font-size:14px}.orb .dim{font-size:12px}
+/* Tujuh hari */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px 0;min-height:62px;border-radius:14px;cursor:pointer;transition:transform .2s var(--spring)}
+.day b{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--border);color:var(--text);font-size:13px}
+.day.ok b{background:var(--accent);border-color:var(--accent);color:var(--on)}.day.ice b{background:var(--c-mp);border-color:var(--c-mp);color:#fff}.day.now{background:var(--surface);color:var(--text);font-weight:700}
+/* Kepala Home */
+.scene{position:relative;border-radius:22px 12px 22px 12px;overflow:hidden;min-height:214px;display:flex;flex-direction:column;justify-content:space-between;background:#1c1945;color:#fff}
+.scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 35%;animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.12) translateX(-2%)}}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,15,50,.88),rgba(18,15,50,.55) 18%,rgba(18,15,50,.12) 40%,rgba(18,15,50,.82))}
+.scene>div{position:relative;z-index:1}.scene .cap{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;font-size:12.5px;font-weight:600}
+.talk{display:flex;align-items:flex-end;gap:4px;padding:0 12px 8px 4px}.talk .who{flex:0 0 auto;background:none;border:0;padding:0;cursor:pointer;line-height:0}
+.bubble{flex:1;text-align:left;background:#fff;color:#211d4a;border:0;border-radius:16px 16px 16px 4px;padding:11px 13px;margin-bottom:16px;font:inherit;font-size:14px;font-weight:600;line-height:1.4;min-height:48px;cursor:pointer;transform-origin:0 100%}
+.enter .bubble{animation:pop .45s .35s var(--spring) backwards}
+.hero-id{display:flex;align-items:center;gap:14px;margin-top:16px}.crest{flex:0 0 auto;position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-family:Bitter,Georgia,serif;font-weight:800;font-size:20px}
+.crest svg{position:absolute;inset:0;transform:rotate(-90deg)}.crest circle{fill:none;stroke:var(--surface2);stroke-width:7}.crest circle+circle{stroke:var(--xp);stroke-linecap:round;stroke-dasharray:100px;stroke-dashoffset:calc((100 - var(--v))*1px);transition:stroke-dashoffset .9s var(--ease)}
+.crest.empty circle+circle{opacity:0}
+/* Quest utama */
+.quest{display:flex;gap:14px;align-items:center}.seal{flex:0 0 auto;width:62px;height:62px;border-radius:50%;border:3px dashed var(--seal);background:var(--surface);color:var(--seal);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s var(--spring),background .2s}
+.seal svg{width:30px;height:30px}.seal:active{transform:scale(.86) rotate(-12deg);background:var(--seal);color:var(--surface)}.seal path{stroke-dasharray:30;animation:ink 5s ease-in-out infinite}@keyframes ink{0%,70%,100%{stroke-dashoffset:0}80%{stroke-dashoffset:30}92%{stroke-dashoffset:0}}
+.trail{display:flex;align-items:center;margin-top:4px;width:100%}.trail i{width:16px;height:16px;flex:0 0 auto;border-radius:50%;border:3px solid var(--border);background:var(--surface2)}.trail s{flex:1;height:3px;background:var(--border);min-width:3px}.trail .on{background:var(--xp);border-color:var(--xp)}.trail .now{border-color:var(--accent);animation:pulse 1.8s ease-in-out infinite}.trail svg{width:22px;height:22px;flex:0 0 auto;color:var(--seal)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 26%,transparent)}}
+/* Grafik batang tujuh hari */
+.scale{display:block;font-size:12px;color:var(--dim);margin-top:12px}.scale+.plot{margin-top:2px;border-top:1px dashed var(--border)}
+.plot{display:grid;grid-template-columns:repeat(7,1fr);height:158px;margin-top:12px;border-bottom:1px solid var(--border)}
+.plot button{display:flex;align-items:flex-end;justify-content:center;gap:2px;background:none;border:0;padding:0 2px;cursor:pointer;border-radius:0;min-width:0}.plot button:active,.plot button:hover{background:var(--surface2)}
+.plot i{flex:1;max-width:10px;min-height:2px;height:100%;border-radius:4px 4px 0 0;background:var(--c);clip-path:inset(calc((100 - var(--v))*1%) 0 0 0 round 4px 4px 0 0);transition:clip-path .8s var(--ease)}
+.plot.one i{max-width:26px}.axis{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--dim);padding-top:6px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px}.keys span{display:inline-flex;align-items:center;gap:6px}.keys i{width:11px;height:11px;border-radius:3px;background:var(--c)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px 12px 20px 12px;padding:16px;margin-top:14px}.panel h2{margin:0;font-size:19px}.panel .head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}.panel .head svg,.box .go{width:20px;height:20px;color:var(--dim);flex:0 0 auto}
+/* Lembar bawah */
+.sheetwrap{padding:0;align-items:flex-end;overflow:hidden}.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--bg);color:var(--text);border-radius:26px 26px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheetwrap.in{animation:fade .2s}.sheetwrap.in .sheet{animation:up .36s var(--ease)}@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{background:transparent}}
+.grab:focus-visible{outline:none}.grab:focus-visible:before{background:var(--gold);width:72px}
+.grab{display:block;width:100%;height:44px;margin:-6px 0 0;background:none;border:0;cursor:pointer}.grab:before{content:"";display:block;width:46px;height:5px;border-radius:3px;background:var(--border);margin:0 auto}
+.sheet h2{margin:4px 0 2px}.glasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:16px 0}
+.glass{height:64px;background:none;border:0;padding:0;color:var(--c-mp);cursor:pointer;transition:transform .2s var(--spring)}.glass svg{width:44px;height:58px}.glass .w{transform:scaleY(0);transform-origin:50% 100%;transform-box:fill-box;transition:transform .45s var(--spring)}.glass.on .w{transform:scaleY(1)}
+.readout{font-family:Bitter,Georgia,serif;font-weight:800;font-size:34px;line-height:1.1;margin:12px 0 2px}
+.slide{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;--c:var(--accent)}
+.slide::-webkit-slider-runnable-track{height:12px;border-radius:8px;background:linear-gradient(var(--c),var(--c)) 0/var(--f,0%) 100% no-repeat var(--surface2);border:1px solid var(--border)}
+.slide::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--surface);border:5px solid var(--c);box-shadow:0 2px 6px rgba(20,16,60,.35)}
+.slide::-moz-range-track{height:12px;border-radius:8px;background:var(--surface2)}.slide::-moz-range-progress{height:12px;border-radius:8px;background:var(--c)}.slide:focus-visible{outline:3px solid var(--accent);border-radius:10px}
+.stars{display:flex;gap:4px}.stars button{background:none;border:0;padding:6px;width:48px;height:48px;color:var(--border);cursor:pointer}.stars button.on{color:var(--xp)}.stars svg{width:100%;height:100%;fill:currentColor}
+.dials{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.dial{aspect-ratio:1;max-height:84px;border-radius:50%;justify-self:center;width:100%;max-width:84px;border:3px solid var(--c-st);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer;transition:transform .2s var(--spring)}
+.timer{width:132px;height:132px;margin:10px auto;font-size:26px}.timer circle+circle{stroke:var(--c-st);animation:drain var(--dur) linear var(--ago) both;stroke-dashoffset:0}@keyframes drain{from{stroke-dashoffset:0}to{stroke-dashoffset:100px}}
+/* Saklar */
+.switch{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;min-height:50px;cursor:pointer}.switch+.switch{border-top:1px solid var(--border)}
+.switch input{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:52px;height:30px;border-radius:16px;background:var(--surface2);border:1px solid var(--border);position:relative;transition:background .25s;margin:0;cursor:pointer}.switch input:before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:transform .28s var(--spring),background .25s}.switch input:checked{background:var(--accent);border-color:var(--accent)}.switch input:checked:before{transform:translateX(22px);background:var(--on)}
+.set{padding:14px 0}.set+.set{border-top:1px solid var(--border)}.set .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}.set output{font-family:Bitter,Georgia,serif;font-weight:800;font-size:20px}
+/* Navigasi bawah */
+nav .pill{position:absolute;left:0;top:-2px;width:25%;height:4px;padding:0 18px;transform:translateX(calc(var(--v)*100%));transition:transform .42s var(--spring)}nav .pill:before{content:"";display:block;height:100%;border-radius:0 0 4px 4px;background:var(--accent)}nav button.on{box-shadow:none}nav button:active svg{transform:scale(.8)}nav svg{transition:transform .25s var(--spring)}.enter nav button.on svg{animation:hop .5s var(--spring)}
+@keyframes hop{40%{transform:translateY(-7px) scale(1.1)}}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;pointer-events:none;background:#211d4a;color:#fff;border:1px solid #8f86e0;border-radius:16px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;z-index:70;transition:transform .35s var(--spring),opacity .2s;max-width:calc(100vw - 32px)}#toast.show{opacity:1;transform:translate(-50%,0)}#toast svg{flex:0 0 auto;margin:-12px 0 0}
+/* Ikon kotak bergerak bergiliran, sebentar saja, supaya layar tidak ramai. */
+.tile svg{animation:9s ease-in-out infinite;animation-delay:calc(var(--i,0)*1s);transform-origin:50% 60%}
+.k-tasks svg,.k-pf-steps svg,.k-mistake svg{animation-name:m-tilt}.k-goals svg,.k-habits svg,.k-pf-routine svg{animation-name:m-sway}.k-tracker svg,.k-pf-weakness svg,.k-pf-soula svg{animation-name:m-beat}.k-achievement svg,.k-pf-notif svg{animation-name:m-ring}.k-new-task svg,.k-pf-target svg{animation-name:m-spin}.k-schedule svg,.k-pf-rules svg,.k-pf-persona svg,.k-pf-backup svg,.k-pf-privacy svg,.k-pg-weekly svg,.k-pg-chapter svg,.k-pg-focus svg{animation-name:m-hop}
+@keyframes m-tilt{0%,10%,100%{transform:none}3%{transform:rotate(-14deg)}7%{transform:rotate(10deg)}}@keyframes m-sway{0%,12%,100%{transform:none}3%{transform:skewX(-10deg)}6%{transform:skewX(8deg)}9%{transform:skewX(-4deg)}}@keyframes m-beat{0%,9%,100%{transform:none}3%{transform:scale(1.22)}5%{transform:scale(.95)}7%{transform:scale(1.14)}}@keyframes m-ring{0%,12%,100%{transform:none}2%,6%,10%{transform:rotate(12deg)}4%,8%{transform:rotate(-12deg)}}@keyframes m-spin{0%,9%,100%{transform:none}8.9%{transform:rotate(180deg)}}@keyframes m-hop{0%,9%,100%{transform:none}4%{transform:translateY(-5px)}7%{transform:translateY(1px)}}
+/* Soula: melayang, ekornya mengayun */
+.soula{overflow:visible}.soula .bod{transform-origin:368px 600px;animation:sl-float 3.4s ease-in-out infinite}.soula .tail{transform-origin:340px 800px;animation:sl-sway 3.4s ease-in-out infinite}.soula .eye{animation:sl-blink 4.8s infinite}.soula .wisp{animation:sl-wisp 2.4s ease-in-out infinite}
+.soula.cheer .bod,.soula.hype .bod{animation:sl-hop .95s ease-in-out infinite}.soula.think .bod{animation:sl-tilt 2.6s ease-in-out infinite}.soula.wave .bod{animation:sl-nod 3s ease-in-out infinite}.soula.ko .bod{animation:sl-shake 2.4s ease-in-out infinite}.soula.sleepy .bod{animation-duration:5s}
+.soula .zz{animation:sl-zz 3s ease-in-out infinite}.soula .snot{transform-origin:396px 566px;animation:sl-snot 3s ease-in-out infinite}.soula .spin{transform-box:fill-box;transform-origin:50% 50%;animation:sl-star 1.2s ease-in-out infinite}.soula .dots circle{animation:sl-dot 1.5s ease-in-out infinite}.soula .dots circle+circle{animation-delay:.2s}.soula .dots circle+circle+circle{animation-delay:.4s}.soula .sweat{animation:sl-sweat 2.4s ease-in infinite}
+@keyframes sl-float{50%{transform:translateY(-22px)}}@keyframes sl-sway{50%{transform:skewX(9deg)}}@keyframes sl-blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}@keyframes sl-wisp{50%{transform:translateY(-26px) scale(.9,1.12)}}@keyframes sl-hop{50%{transform:translateY(-52px) rotate(2deg)}}@keyframes sl-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}@keyframes sl-nod{0%,60%,100%{transform:none}15%,45%{transform:translateY(-18px) rotate(6deg)}30%{transform:translateY(-18px) rotate(-5deg)}}@keyframes sl-shake{0%,30%,100%{transform:none}5%,15%,25%{transform:translateX(-12px)}10%,20%{transform:translateX(12px)}}
+@keyframes sl-zz{from{opacity:0;transform:translate(-10px,50px)}40%{opacity:1}to{opacity:0;transform:translate(40px,-60px)}}@keyframes sl-snot{0%,100%{transform:scale(.5)}60%{transform:scale(1.15)}}@keyframes sl-star{50%{transform:scale(.8) rotate(16deg)}}@keyframes sl-dot{50%{opacity:.25}}@keyframes sl-sweat{from{opacity:0;transform:translateY(-30px)}30%{opacity:1}to{opacity:0;transform:translateY(70px)}}
+/* Logo */
+:root{--logo-a:#5b4ad6;--logo-b:#1f78c8;--logo-rod:#c27a00;--logo-star:#e79a00}@media(prefers-color-scheme:dark){:root{--logo-a:#cdbfff;--logo-b:#6fc0ff;--logo-rod:#ffc24d;--logo-star:#ffc24d}}
+.scene,#splash{--logo-a:#cdbfff;--logo-b:#6fc0ff;--logo-rod:#ffc24d;--logo-star:#ffc24d}
+.logo{flex:0 0 auto}.logo .lstar{transform-origin:222px 209px;animation:lstar 7s ease-in-out infinite}@keyframes lstar{0%,86%,100%{transform:none}93%{transform:rotate(90deg) scale(1.2)}}
+.lockup{display:inline-flex;align-items:center;gap:7px;font-family:Bitter,Georgia,serif;font-size:17px;line-height:1}.lockup b{font-weight:800}.scene .cap{align-items:center}
+main{position:relative}.corner{position:absolute;right:16px;top:18px}.corner.row1{position:static;display:flex;justify-content:flex-end}main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}#splash h1{display:flex;align-items:center;justify-content:center;gap:10px}
+/* Soula mengintip di balik menu bawah */
+#buddy{position:fixed;right:max(10px,calc(50% - 370px));bottom:calc(60px + env(safe-area-inset-bottom));z-index:29;width:68px;height:57px}#buddy[hidden],body.typing #buddy{display:none}
+#buddy button{display:block;background:none;border:0;padding:0;width:68px;height:57px;cursor:pointer;animation:peek .6s .25s var(--spring) backwards}#buddy button:active{transform:translateY(-8px)}@keyframes peek{from{transform:translateY(70px)}}
+#buddy .say{position:absolute;right:66px;bottom:22px;width:max-content;max-width:min(230px,calc(100vw - 110px));background:#211d4a;color:#fff;border:1px solid #8f86e0;border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.4;pointer-events:none;transform-origin:100% 100%;animation:say 5s .7s var(--ease) both}@keyframes say{0%{opacity:0;transform:scale(.7)}8%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(6px);visibility:hidden}}
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:linear-gradient(#131036,#2d2672 58%,#5a3f9c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .45s,transform .45s var(--ease)}#splash.bye{opacity:0;transform:scale(1.08);pointer-events:none}
+#splash .sky,#splash .hill{position:absolute;left:0;width:100%}#splash .sky{top:0;height:62%}#splash .hill{bottom:0;height:40%}#splash .sky circle{animation:tw 2.4s ease-in-out infinite;animation-delay:calc(var(--d)*1s)}@keyframes tw{50%{opacity:.25}}
+#splash .moon{animation:moon 1.1s var(--ease) backwards}@keyframes moon{from{transform:translateY(40px);opacity:0}}
+#splash .inner{position:relative;margin-top:4vh;padding:0 24px}#splash .soula{animation:land .9s var(--spring) backwards}@keyframes land{0%{opacity:0;transform:translateY(46vh) scale(.7)}65%{opacity:1;transform:translateY(-18px) scale(1.04)}}
+#splash h1{font-size:38px;line-height:1.1;margin:22px 0 6px;animation:rise .5s .45s var(--ease) backwards}#splash p{margin:0;color:#ddd8ff;animation:rise .5s .6s var(--ease) backwards}#splash .btn{margin-top:26px;background:#ffc24d;border-color:#ffc24d;color:#2a1a00;font-size:16px;padding:13px 26px;min-height:52px;animation:rise .5s .75s var(--ease) backwards}
+@media(max-width:359px){.flask{width:74px;height:74px}.day b{width:30px;height:30px}.box{padding:12px}}
+@media(prefers-reduced-motion:reduce){#buddy .say{animation:none!important}*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.timer circle+circle{animation:none!important;stroke-dashoffset:var(--gone)!important}}
+@media(max-height:560px){#splash .inner{margin-top:0}#splash .soula{height:34vh;width:auto}#splash h1{margin:8px 0 2px}#splash .btn{margin-top:12px}}
+@media print{#splash,#toast,#buddy{display:none!important}}
 @media print{body{background:#fff;color:#111}nav,.noprint{display:none!important}main{padding:0;max-width:none}.page{page-break-before:always}.notice{box-shadow:none;background:#fff}}
-</style></head><body><main id="app"></main><div id="modal"></div>
+</style></head><body><main id="app"></main><div id="modal"></div><div id="buddy" class="noprint" hidden></div><div id="toast" role="status"></div>
 <script>
 "use strict";
 /* SoulSona Guild — APK lokal. Semua data di SQLite ponsel lewat bridge
@@ -69,10 +188,13 @@ const TABLES=["profile","goals","milestones","tasks","habits","habit_entries","t
 /* Kalau data gagal dibaca, jangan pernah menulis: data lama masih bisa diselamatkan. */
 let loadFailed=false;
 let S={};TABLES.forEach(t=>S[t]=[]);
-try{const raw=window.Android?Android.loadAll():localStorage.getItem("soulsona");if(raw){const d=JSON.parse(raw);TABLES.forEach(t=>S[t]=d[t]||[])}}catch(e){loadFailed=true}
+try{const raw=window.Android?Android.loadAll():localStorage.getItem("soulsona");if(raw){const d=JSON.parse(raw);if(window.Android&&!d.profile)throw Error("load");TABLES.forEach(t=>S[t]=d[t]||[])}}catch(e){loadFailed=true}
 function save(){if(loadFailed)return;const j=JSON.stringify(S);
   try{if(window.Android)Android.saveAll(j);else localStorage.setItem("soulsona",j)}catch(e){err="Perubahan terakhir belum tersimpan. Memori ponsel mungkin penuh; kosongkan sedikit lalu coba lagi."}
-  scheduleNativeReminders()}
+  scheduleNativeReminders();if(window.Android){clearTimeout(checkTimer);checkTimer=setTimeout(checkSaved,2500)}}
+let checkTimer=0;
+function checkSaved(){let ok=false;try{const d=JSON.parse(Android.loadAll());ok=TABLES.every(t=>(d[t]||[]).length===S[t].length)&&(!S.profile[0]||+d.profile[0].xp===+S.profile[0].xp)}catch(e){}
+  if(!ok){err="Perubahan terakhir belum tersimpan. Memori ponsel mungkin penuh; kosongkan sedikit lalu coba lagi.";render()}}
 const $=id=>document.getElementById(id);
 /* Ikon menu: garis 24x24, warna kotaknya tetap sama di tiap halaman supaya mudah dikenali. */
 const ICONS={
@@ -90,10 +212,25 @@ const ICONS={
   "new-task":'<path d="M6 2.500h9l4 4V21.500H6zM12.500 10v7M9 13.500h7"/>',
   sleep:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
   drink:'<path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/>',
+  "pf-persona":'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.500-7 8-7s8 2.500 8 7"/>',
+  "pf-target":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12l6-6"/>',
+  "pf-notif":'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 1.500H4zM10 21.500h4"/>',
+  "pf-routine":'<circle cx="12" cy="12" r="9"/><path d="M12 6.500V12l4 2.500"/>',
+  "pf-weakness":'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v5M12 16v.500"/>',
+  "pf-steps":'<path d="M4 20h5v-5h5v-5h5V5M4 20V17"/>',
+  "pf-soula":'<path d="M5 20V11a7 7 0 0 1 14 0v9l-2.500-2-2.200 2-2.300-2-2.300 2-2.200-2zM9.500 11v1M14.500 11v1"/>',
+  "pf-privacy":'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+  "pf-backup":'<path d="M12 3v11M7.500 10l4.500 4.500L16.500 10M4 16v4h16v-4"/>',
+  "pf-rules":'<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/>',
+  "pg-weekly":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.500V7M16 2.500V7M8.500 15.500l2.500 2.500 4.500-5"/>',
+  "pg-chapter":'<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>',
+  "pg-focus":'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',
+  "pg-week":'<path d="M4 20V12h4v8zM10 20V4h4v16zM16 20V9h4v11z"/>',
+  "pg-goals":'<path d="M5 22V3M5 4h13l-3 4.500 3 4.500H5"/>',
   rest:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h2a2 2 0 0 1 0 5h-2M8 3v3M12.500 3v3"/>'};
-const TILES={home:"#5b4ee0",diary:"#7a3fc4",progress:"#1a73c0",profile:"#b0407f",habits:"#16804a",tasks:"#5b4ee0",goals:"#cc3368",schedule:"#1a73c0",tracker:"#cf2c45",mistake:"#b8500f",achievement:"#a86200","new-task":"#0b7d7d"};
+const TILES={home:"#5b4ee0",diary:"#7a3fc4",progress:"#1a73c0",profile:"#b0407f",habits:"#16804a",tasks:"#5b4ee0",goals:"#cc3368",schedule:"#1a73c0",tracker:"#cf2c45",mistake:"#b8500f",achievement:"#a86200","new-task":"#0b7d7d","pf-persona":"#b0407f","pf-target":"#cc3368","pf-notif":"#a86200","pf-routine":"#1a73c0","pf-weakness":"#b8500f","pf-steps":"#16804a","pf-soula":"#5b4ee0","pf-privacy":"#7a3fc4","pf-backup":"#0b7d7d","pf-rules":"#5b4ee0","pg-weekly":"#1a73c0","pg-chapter":"#7a3fc4","pg-focus":"#b8500f","pg-week":"#cf2c45","pg-goals":"#cc3368"};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||""}</svg>`;
-const tile=k=>`<span class="tile" style="--tile:${TILES[k]}">${icon(k)}</span>`;
+const tile=k=>`<span class="tile k-${k}" style="--tile:${TILES[k]}">${icon(k)}</span>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Selalu naik, supaya dua data yang dibuat di milidetik yang sama tidak bertabrakan. */
 let lastId=0;const uid=()=>lastId=Math.max(lastId+1,Date.now()*1000+Math.floor(Math.random()*1000));
@@ -101,11 +238,12 @@ const num=(v,def,min,max)=>{const n=parseFloat(v);return Number.isFinite(n)?Math
 const isDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"")&&shift(v,0)===v;
 const nextOrder=rows=>Math.max(0,...rows.map(x=>+x.sortOrder||0))+1;
 const sure=m=>confirm(m);
-const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const nowJakarta=()=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+const todayF=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}),today=()=>todayF.format(new Date());
+const nowJakartaF=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}),nowJakarta=()=>nowJakartaF.format(new Date());
 const shift=(date,n)=>{const d=new Date(date+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const fmt=d=>d?new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(d+"T00:00:00")):"";
-const fmtS=d=>d?new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"numeric",month:"short",...(d.slice(0,4)===today().slice(0,4)?{}:{year:"numeric"})}).format(new Date(d+"T00:00:00")):"";
+const dayF=o=>new Intl.DateTimeFormat("id-ID",o),fmtF=dayF({weekday:"long",day:"numeric",month:"long",year:"numeric"}),fmtShort=dayF({weekday:"short",day:"numeric",month:"short"}),fmtShortY=dayF({weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const fmt=d=>d?fmtF.format(new Date(d+"T00:00:00")):"";
+const fmtS=d=>d?(d.slice(0,4)===today().slice(0,4)?fmtShort:fmtShortY).format(new Date(d+"T00:00:00")):"";
 const DOMAINS=[["self","Pribadi"],["spiritual","Rohani"],["family","Keluarga"],["school","Kuliah/Kerja"],["friendship","Pertemanan"]];
 const dom=id=>(DOMAINS.find(d=>d[0]===id)||[])[1]||id;
 const domSelect=(id,val)=>`<select id="${id}" class="input">${DOMAINS.map(d=>`<option value="${d[0]}" ${d[0]===val?"selected":""}>${d[1]}</option>`).join("")}</select>`;
@@ -126,9 +264,9 @@ const scopeChecks=(prefix,selected)=>`<div class="scopegrid">${DOMAINS.map(d=>`<
 const readScopes=prefix=>[...document.querySelectorAll("."+prefix+"-scope:checked")].map(x=>x.value).join(",");
 function normalizeState(){
   const p=S.profile[0];
-  if(p)Object.assign({domains:"",drinkTarget:8,drinkMl:250,sleepTarget:420,sleepTime:"23:30",wakeTime:"06:30",restTarget:60,diaryTime:"21:00",xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""},p,p);
-  // Object.assign di atas mempertahankan nilai lama; default hanya mengisi yang belum ada.
-  if(p){for(const [k,v] of Object.entries({drinkMl:250,wakeTime:"06:30",trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask"}))if(p[k]===undefined||p[k]===""||p[k]===null)p[k]=v;
+  if(p){const base={domains:"",drinkTarget:8,drinkMl:250,sleepTarget:420,sleepTime:"23:30",wakeTime:"06:30",restTarget:60,diaryTime:"21:00",xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""};for(const k in base)if(p[k]===undefined||p[k]===null)p[k]=base[k];
+    for(const k of["drinkTarget","sleepTarget","restTarget","chapter"])if(!(p[k]>0))p[k]=base[k]}
+  if(p){for(const [k,v] of Object.entries({drinkMl:250,sleepTime:"23:30",diaryTime:"21:00",wakeTime:"06:30",trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask"}))if(p[k]===undefined||p[k]===""||p[k]===null)p[k]=v;
     for(const k of["notifications","diaryReminder","habitReminder","trackerReminder"])if(p[k]===undefined||p[k]===null)p[k]=1;}
   S.goals.forEach(g=>{g.parentId=+g.parentId||0;g.criteria=g.criteria||"";g.targetDate=g.targetDate||"";g.targetTime=g.targetTime||"";g.sortOrder=+g.sortOrder||g.id;g.status=g.status||"active";g.chapter=+g.chapter||1;g.completedDate=g.completedDate||"";g.note=g.note||""});
   S.milestones.forEach((m,i)=>{m.done=m.done?1:0;m.targetDate=m.targetDate||"";m.targetTime=m.targetTime||"";m.criteria=m.criteria||"";m.sortOrder=+m.sortOrder||i+1});
@@ -150,7 +288,7 @@ function reminderPayload(){
   const p=P();if(!p||!p.notifications)return[];
   const out=[];
   const add=(time,title,body,days,date)=>{if(isClock(time)&&!inQuiet(time))out.push({time,title,body,days:days||[],date:date||""})};
-  if(p.diaryReminder)add(p.diaryTime,"Diary SoulSona terbuka","Tulis tiga section hari ini, atau unggah foto diary tulisan tangan.");
+  if(p.diaryReminder)add(p.diaryTime,"Diary Soulsona terbuka","Tulis tiga section hari ini, atau unggah foto diary tulisan tangan.");
   if(p.trackerReminder)add(p.trackerTime||"20:00","Tracker inti","Cek drink, sleep, dan rest sebelum hari ditutup.");
   if(p.habitReminder)S.habits.filter(h=>!h.archived&&h.reminderTime).forEach(h=>{
     let days=[];if(h.scheduleType==="weekdays")days=String(h.scheduleDays).split(",").filter(Boolean).map(Number);
@@ -176,8 +314,11 @@ const bar=(v,c)=>`<div class="bar"><div style="width:${v}%;background:${c}"></di
 /* XP progresif per blok: naik dari Level L = 200 + 100*floor(L/5). */
 const xpReq=l=>200+100*Math.floor(l/5);
 function xpInfo(total){let l=1,c=Math.max(0,total);while(c>=xpReq(l)){c-=xpReq(l);l++}return{level:l,current:c,target:xpReq(l),remaining:xpReq(l)-c}}
-function award(key,amount,label){if(S.xp_ledger.some(x=>x.key===key))return 0;S.xp_ledger.push({id:uid(),key,amount,label,date:today()});P().xp+=amount;return amount}
-function logOf(date){return S.tracker.find(l=>l.date===date)||{date,drink:0,sleepMin:0,rest:0,badDay:0,frozen:0}}
+function award(key,amount,label){if(S.xp_ledger.some(x=>x.key===key))return 0;S.xp_ledger.push({id:uid(),key,amount,label,date:today()});const was=xpInfo(P().xp).level;P().xp+=amount;const now=xpInfo(P().xp).level;toast(now>was?"Level up! Sekarang Level "+now:"+"+amount+" XP",now>was?"hype":"cheer");return amount}
+/* Indeks tanggal: riwayat bertahun-tahun tetap cepat. Isinya dicek ulang, jadi indeks lama tidak memberi data salah. */
+function indexed(rows,key,memo){if(memo.rows!==rows||memo.n!==rows.length){memo.rows=rows;memo.n=rows.length;memo.map=new Map();rows.forEach((x,i)=>{const k=key(x);if(!memo.map.has(k))memo.map.set(k,i)})}return memo.map}
+const logMemo={},entryMemo={};
+function logOf(date){return S.tracker[indexed(S.tracker,l=>l.date,logMemo).get(date)]||{date,drink:0,sleepMin:0,rest:0,badDay:0,frozen:0}}
 function saveLog(l){const i=S.tracker.findIndex(x=>x.date===l.date);if(i>=0)S.tracker[i]=l;else S.tracker.push({id:uid(),...l})}
 function validDay(date){const l=S.tracker.find(x=>x.date===date);if(l&&l.frozen)return true;if(S.diary.some(d=>d.date===date))return true;if(!l)return false;const n=[l.drink>0,l.sleepMin>0,l.rest>0].filter(Boolean).length;return n>=(l.badDay?1:2)}
 function streak(){let d=today();if(!validDay(d))d=shift(d,-1);let n=0;while(validDay(d)){n++;d=shift(d,-1)}return n}
@@ -188,25 +329,32 @@ const trackerTargets=(l=logOf(today()))=>{const p=P();return l.badDay?{drink:Mat
 let tab="home",page="overview",err="",editingPiece=null,diaryDate=today(),diaryUnlocked=false,bookMode="month",bookPreview=false;
 let selectedHabitDate=today(),habitView=localStorage.getItem("soulsona-habit-view")||"grid",habitDetail=null,habitMonth=today().slice(0,7),editingHabit=null,editingTask=null,editingGoal=null,editingRoutine=null,editingWeakness=null,editingAchievement=null,diaryQuery="",restTimer=null,backsoundState=null;
 let aiTokenDraft="",aiBusy=false,aiPending=null,aiDraft=null,aiFeedback="",aiDiarySummary="",aiSession=null,milestoneCelebration=null,achievementDraft=null;
-/* Pindah halaman. Tombol kembali Android mengikuti riwayat WebView, jadi halaman selain Home menambah satu riwayat. */
-let backArmed=false,backLeaving=false;
+/* Pindah halaman. Tombol kembali Android mengikuti riwayat WebView, jadi riwayat dibuat sedalam layarnya:
+   Home 0, halaman 1, halaman rincian di Progress/Profile 2, ditambah 1 kalau lembar bawah terbuka. */
+let depth=0,leaving=false;
 const atHome=()=>tab==="home"&&page==="overview";
+const wanted=()=>(atHome()?0:tab!=="home"&&page!=="overview"?2:1)+(sheet?1:0);
 function syncHistory(){
-  if(atHome()){if(backArmed&&!backLeaving){backLeaving=true;history.back()}}
-  else if(!backArmed){history.pushState({sub:1},"");backArmed=true}
+  if(leaving)return;const w=wanted();
+  if(w<depth){leaving=true;history.go(w-depth)}
+  else while(depth<w)history.pushState({d:++depth},"");
 }
 addEventListener("popstate",e=>{
-  if(!e.state?.root){if(backLeaving)history.back();return}
-  const ui=backLeaving;backArmed=backLeaving=false;
+  const d=e.state?.d||0,ui=leaving;leaving=false;depth=d;
   if(ui||!P())return syncHistory();
+  if(sheet){sheet=null;render();return syncHistory()}
+  document.activeElement?.blur();
   if(aiBusy||!leaveDiaryOk())return syncHistory();
-  aiPending=null;milestoneCelebration=null;tab="home";page="overview";render();scrollTo(0,0);
+  aiPending=null;milestoneCelebration=null;
+  if(tab==="home"||page==="overview")tab="home";
+  page="overview";render();syncHistory();scrollTo(0,0);
 });
-function show(t,p){if((t!==tab||p!==page)&&!leaveDiaryOk())return;
+function show(t,p){if((t!==tab||p!==page)&&!leaveDiaryOk()){render();syncHistory();return false}
+  document.activeElement?.blur(); // simpan dulu isian yang sedang diketik
   if(t==="diary"&&tab!=="diary")diaryDate=today();
-  tab=t;page=p;render();syncHistory();scrollTo(0,0)}
-function go(t){show(t,"overview")}
-function goPage(p){show(tab,p)}
+  sheet=null;tab=t;page=p;render();syncHistory();scrollTo(0,0);return true}
+function go(t){return show(t,"overview")}
+function goPage(p){return show(tab,p)}
 /* Setiap render menggambar ulang halaman. Isian yang sudah diubah pengguna tapi belum disimpan
    dipasang lagi, begitu juga bagian lipat yang sedang terbuka. Form yang baru saja disimpan
    disebut lewat awalan id-nya: render("np-") mengosongkan form itu saja. */
@@ -219,26 +367,201 @@ const foldKey=d=>d.dataset.k||d.querySelector("summary")?.textContent;
 const diaryDirty=()=>["d-did","d-ref","d-extra","d-photo"].some(id=>$(id)&&isDirty($(id)));
 const leaveDiaryOk=()=>tab!=="diary"||!diaryDirty()||sure("Tulisan diary belum disimpan. Pindah tanpa menyimpan?");
 function openDiaryDate(d){if(!leaveDiaryOk())return render();diaryDate=d||today();render()}
-let drawnView="";
+let drawnView="",drawnDeep=0,drawnTab="";
 function render(...saved){
   const view=P()?tab+"/"+page+"/"+(tab==="diary"?diaryDate:""):"setup",same=view===drawnView;
   const keep=new Map(same?fields().filter(e=>isDirty(e)&&!saved.some(x=>fieldKey(e).startsWith(x))).map(e=>[fieldKey(e),e.type==="file"?e.files:[e.value,e.checked]]):view==="setup"?readSetupDraft():[]);
   const folds=new Map(same?[...document.querySelectorAll("#app details")].map(d=>[foldKey(d),d.open]):[]);
   const a=document.activeElement,typing=same&&a&&a.id&&/^(text|textarea|password)$/.test(a.type)?[a.id,a.selectionStart,a.selectionEnd]:null;
-  draw();drawnView=view;
+  /* Lembar yang sama: posisi gulir dan geseran yang belum disimpan tetap. */
+  const open=drawnSheet,scrolled=document.querySelector(".sheet")?.scrollTop||0,slid=[...document.querySelectorAll("#modal input[type=range]")].filter(isDirty).map(e=>[e.id,e.value]);
+  const at=focusBefore();draw();
+  if(sheet&&drawnSheet===open){slid.forEach(([id,v])=>{const e=$(id);if(e){e.value=v;e.oninput()}});document.querySelector(".sheet")?.scrollTo(0,scrolled)}
+  const deep=atHome()?0:page==="overview"||tab==="home"?1:2;
+  $("app").className=same?"":"enter"+(drawnView&&(drawnTab===tab)?deep>drawnDeep?" deeper":deep<drawnDeep?" back":"":"");
+  animate(!same);placeBuddy(!same);drawnView=view;drawnDeep=deep;drawnTab=tab;
   document.querySelectorAll("#app details").forEach(d=>{if(folds.has(foldKey(d)))d.open=folds.get(foldKey(d))});
   fields().forEach(e=>{const k=keep.get(fieldKey(e));if(k)putField(e,k)});
   if(typing&&!$("modal").innerHTML&&$(typing[0])){$(typing[0]).focus({preventScroll:true});$(typing[0]).setSelectionRange(typing[1],typing[2])}
+  focusAfter(at,same);
   err="";
 }
 /* Isian Essential Setup disimpan sementara supaya tidak hilang kalau aplikasi tertutup sebelum selesai. */
 function readSetupDraft(){try{return JSON.parse(localStorage.getItem("soulsona-setup-draft"))||[]}catch(e){return[]}}
+const typingIn=e=>/^(text|number|password|date|textarea)$/.test(e.target.type||"");
+addEventListener("focusin",e=>document.body.classList.toggle("typing",typingIn(e)));addEventListener("focusout",()=>document.body.classList.remove("typing"));
 addEventListener("input",e=>{
   /* Angka 0 bawaan tidak menempel di depan ketikan: 060 menjadi 60. */
   if(e.target.type==="number"&&/^0\d/.test(e.target.value))e.target.value=e.target.value.replace(/^0+(?=\d)/,"");
   if(!P()&&!loadFailed)try{localStorage.setItem("soulsona-setup-draft",JSON.stringify(fields().filter(isDirty).map(x=>[fieldKey(x),[x.value,x.checked]])))}catch(x){}
 });
 function fail(m){err=m;render();document.querySelector("#app .err")?.scrollIntoView({block:"center"})}
+/* ---------------- Soula & antarmuka dinamis ---------------- */
+/* Soula: hantu kecil yang menemani perjalanan. Gambar dasarnya soula.webp tanpa wajah; wajahnya digambar di sini
+   dengan koordinat gambar itu (736x882), jadi ekspresi bisa berganti dan bergerak.
+   mood: happy (santai), wave, smug, cheer, hype, think, sleepy, ko. */
+const SOULA_FACE=(()=>{
+  const K="#4f4b5a",ln=(d,w=12)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const barL=`<path d="M202 505l117-15 4 6-3 4 4 5-5 6-117 15-5-6 5-4-5-5z" fill="${K}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`,barR=`<path d="M409 487l108 9 5 7-4 4 3 6-5 6-109-12-5-6 5-4-4-5z" fill="${K}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`;
+  const open=(x,y,dx=0,dy=0)=>`<g class="eye" style="transform-origin:${x}px ${y+18}px"><ellipse cx="${x}" cy="${y}" rx="27" ry="36" fill="${K}"/><ellipse cx="${x+dx}" cy="${y+13+dy}" rx="18" ry="17" fill="#7fa6e8"/><circle cx="${x-8+dx}" cy="${y-13+dy}" r="10" fill="#fff"/><circle cx="${x+11+dx}" cy="${y+12+dy}" r="5" fill="#fff"/></g>`;
+  const lash=(x,y,s)=>ln(`M${x-36*s} ${y-24}q${36*s}-28 ${72*s} 2`,13);
+  const cat='M348 556q4 16 16 13t13-13q3 13 14 13t14-16',blush='<g fill="#f3a9bd" opacity=".75"><ellipse cx="226" cy="556" rx="24" ry="13"/><ellipse cx="482" cy="552" rx="24" ry="13"/></g>';
+  const star=(x,y,r,c="#ffc24d")=>`<path transform="translate(${x} ${y}) scale(${r})" d="M0-10l2.900 6.100 6.700.9-4.900 4.700 1.200 6.700L0 5.200l-5.900 3.200 1.200-6.700L-9.600-3l6.700-.9z" fill="${c}" stroke="${K}" stroke-width="1.600" stroke-linejoin="round"/>`;
+  const grin=(h=38)=>`<path d="M338 546q38 10 78-2-4 ${h}-39 ${h+2}t-39-${h}z" fill="#8d3f58" stroke="${K}" stroke-width="10" stroke-linejoin="round"/><path d="M358 ${546+h*.72}q18-12 37-1-6 13-19 13t-18-12z" fill="#f08aa4"/>`;
+  return{
+    happy:barL+barR+ln(cat,10),
+    wave:lash(262,500,1)+lash(458,496,1)+open(262,506)+open(458,502)+blush+ln(cat,10),
+    smug:barL+lash(458,498,1)+open(458,504,-4,2)+ln("M350 562q26 14 58-14",11)+blush,
+    cheer:ln("M206 522q52-54 106 0",17)+ln("M406 518q52-54 106 0",17)+blush+grin(),
+    hype:lash(262,492,1.050)+lash(458,488,1.050)+`<ellipse cx="262" cy="510" rx="34" ry="40" fill="${K}"/><ellipse cx="458" cy="506" rx="34" ry="40" fill="${K}"/><g class="spin">${star(262,511,2.700)}</g><g class="spin">${star(458,507,2.700)}</g>`+blush+grin(46),
+    think:barL+lash(458,494,1)+open(458,500,5,-8)+ln("M358 566q14-9 26 0t22-4",10)+'<g class="dots" fill="#ffc24d"><circle cx="560" cy="150" r="15"/><circle cx="612" cy="118" r="19"/><circle cx="674" cy="76" r="25"/></g>',
+    sleepy:ln("M206 502q52 34 108 0",14)+ln("M408 498q52 34 106 0",14)+`<ellipse cx="376" cy="564" rx="13" ry="11" fill="#8d3f58" stroke="${K}" stroke-width="8"/><circle class="snot" cx="420" cy="566" r="27" fill="#bfe2ff" stroke="#7fa6e8" stroke-width="6" opacity=".9"/><g class="zz" fill="#ffc24d" font-family="Bitter,serif" font-weight="800"><text x="590" y="180" font-size="90">Z</text><text x="668" y="100" font-size="64">z</text></g>`,
+    ko:ln("M218 480l82 26-82 24",17)+ln("M502 476l-82 26 82 24",17)+ln("M340 568l14-12 14 12 14-12 14 12 14-12",10)+'<path class="sweat" d="M560 372c22 30 32 46 32 62a31 31 0 0 1-62 0c0-16 9-32 30-62z" fill="#9ed0ff" stroke="#5d86c9" stroke-width="7"/>'
+  }})();
+let soulaN=0;
+/* Logo panji guild. Ujungnya ekor hantu Soula. */
+const logo=(size=28)=>{const id="lg"+(++soulaN);return `<svg class="logo" width="${size}" height="${size}" viewBox="46 40 352 352" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="49" x2="0" y2="388" gradientUnits="userSpaceOnUse"><stop stop-color="var(--logo-a,#cdbfff)"/><stop offset="1" stop-color="var(--logo-b,#6fc0ff)"/></linearGradient></defs><g fill="url(#${id})"><path d="M122 74a25 25 0 0 1 50 0v88q0 11-9 16a38 38 0 0 0 0 62q9 5 9 16v72c0 34-18 52-56 58-9 1-13-8-6-14 9-8 12-18 12-30z"/><path d="M322 74a25 25 0 0 0-50 0v88q0 11 9 16a38 38 0 0 1 0 62q-9 5-9 16v72c0 34 18 52 56 58 9 1 13-8 6-14-9-8-12-18-12-30z"/><path d="M197 74a25 25 0 0 1 50 0v51q0 14-13 11-12-4-24 0-13 3-13-11z"/><path d="M197 293q0-14 13-11 12 4 24 0 13-3 13 11v30c0 22-9 36-25 50-16-14-25-28-25-50z"/></g><g fill="var(--logo-rod,#ffc24d)"><rect x="62" y="49" width="38" height="88" rx="19"/><rect x="344" y="49" width="38" height="88" rx="19"/><path d="M96 74h26v37H96zM322 74h26v37h-26z"/></g><path class="lstar" d="M212 169a10 10 0 0 1 20 0c0 18 12 30 30 30a10 10 0 0 1 0 20c-18 0-30 12-30 30a10 10 0 0 1-20 0c0-18-12-30-30-30a10 10 0 0 1 0-20c18 0 30-12 30-30z" fill="var(--logo-star,#ffc24d)"/></svg>`};
+const brand=size=>`<span class="lockup">${logo(size)}<b>Soulsona</b></span>`;
+/* Soula ikut di semua halaman: mengintip di atas menu bawah dan menyapa sekali per halaman setiap aplikasi dibuka. */
+const SOULA_LINES={tasks:"Papan quest. Ambil satu, jangan borong semua.",habits:"Daily quest! Dikit-dikit yang penting konsisten.",goals:"Peta campaign kita. Boss yang besar kita pecah dulu.",schedule:"Rute hari ini. Kita jalan pelan-pelan.",tracker:"Ruang status. Cek HP, MP, dan Stamina-mu.",mistake:"Kena hit itu biasa. Kita cari Repair Quest-nya.",achievement:"Galeri loot! Pajang momen kecilmu di sini.","new-task":"Quest baru? Bikin yang bisa selesai sekali duduk.",
+  diary:"Save point. Aku nggak ngintip isinya tanpa izinmu.",progress:"Papan skor party kita. Tekan grafiknya, ya.",profile:"Lembar karaktermu. Atur build sesukamu.","pg-week":"Log tujuh hari terakhir.","pg-goals":"Semua quest line ada di sini.","pg-focus":"Ini musuh yang lagi kita latih.","pg-weekly":"Rapat party mingguan. Santai, singkat aja.","pg-chapter":"Mau lanjut chapter atau ganti strategi?",
+  "pf-persona":"Siapa namamu di dunia ini?","pf-target":"Geser aja. Target yang realistis lebih awet.","pf-notif":"Aku bisa colek kamu lewat sini.","pf-routine":"Jadwal tetapmu, biar rutenya pas.","pf-weakness":"Kenali debuff-mu, nanti kita lawan bareng.","pf-steps":"Quest yang sudah kelar sebelum kita ketemu.","pf-soula":"Ini kamarku. Titip catatan di sini, ya.","pf-privacy":"Kunci peti diary-mu.","pf-backup":"Simpan save file cadangan!","pf-rules":"Buku aturan guild."};
+const soulaLine=()=>SOULA_LINES[tab==="home"||page!=="overview"?page:tab]||"";
+const greeted=new Set();
+function placeBuddy(changed){
+  const b=$("buddy"),hide=!P()||loadFailed||atHome();b.hidden=hide;if(hide||!changed)return;
+  const key=tab+page,line=soulaLine(),mood=tab==="diary"?"wave":aiBusy?"think":["mistake","pf-weakness","pg-focus"].includes(page)?"smug":["achievement"].includes(page)?"cheer":"happy";
+  b.innerHTML=`<button onclick="openSheet('soula')" aria-label="Minta bantuan Soula">${soula(mood,68,true)}</button>${line&&!greeted.has(key)?`<span class="say">${line}</span>`:""}`;greeted.add(key);
+  const s=b.querySelector(".say");if(s)setTimeout(()=>s.remove(),5800);
+}
+function soula(mood="happy",size=96,headOnly=false){
+  const id="sl"+(++soulaN),flame=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="wisp" style="animation-delay:${d}s"><path d="M0-60c8 26 40 38 40 72a40 40 0 0 1-80 0c0-20 12-28 16-44 8 6 12 12 12 20C-6-26-6-42 0-60z" fill="#7cc4ff" opacity=".9"/><path d="M2-14c4 14 18 20 18 36a20 20 0 0 1-40 0c0-14 18-20 22-36z" fill="#e6f6ff"/></g></g>`;
+  return `<svg class="soula ${mood}" width="${size}" height="${Math.round(size*(headOnly?.84:1.28))}" viewBox="${headOnly?"-10 90 756 630":"-30 70 796 1019"}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="790" x2="0" y2="1065" gradientUnits="userSpaceOnUse"><stop stop-color="#cdced4" stop-opacity="0"/><stop offset=".2" stop-color="#c3c8dc"/><stop offset=".5" stop-color="#aebfec" stop-opacity=".92"/><stop offset="1" stop-color="#8fb8ff" stop-opacity=".1"/></linearGradient></defs>
+  <g class="bod">${headOnly?"":`<path class="tail" d="M184 790C140 880 178 930 250 962c62 28 70 70 34 104 90 4 138-34 128-82 70-14 138-70 96-194z" fill="url(#${id})"/>`}<image href="soula.webp" width="736" height="882"/><g class="face">${SOULA_FACE[mood]||SOULA_FACE.happy}</g></g>${size>=100&&!headOnly?flame(60,880,.9,0)+flame(664,820,.7,-1.2):""}</svg>`;
+}
+const jam=min=>(min/60).toLocaleString("id-ID",{maximumFractionDigits:2});
+/* Satu kalimat dari data yang ada di ponsel, tanpa memanggil AI. act = yang terjadi saat balonnya ditekan. */
+function soulaSays(){
+  const p=P(),l=logOf(today()),t=trackerTargets(l),h=+nowJakarta().slice(0,2),major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter);
+  const due=S.tasks.filter(x=>x.status==="active"&&x.dueDate<=today()),pace=Math.floor(t.drink*Math.max(0,Math.min(1,(h-7)/14)));
+  if(restTimer)return{mood:"sleepy",text:"Lagi AFK buat isi Stamina. Waktunya kucatat, santai aja.",act:"openSheet('rest')"};
+  if(h<4)return{mood:"sleepy",text:"Udah larut, party member. Save dulu, quest-nya kita lanjut besok.",act:"openSheet('sleep')"};
+  if(!l.sleepMin&&h<13)return{mood:"wave",text:`Pagi, ${p.name}! Semalam HP-mu keisi berapa jam?`,act:"openSheet('sleep')"};
+  if(major&&!breakdown(major).complete)return{mood:"think",text:"Boss quest-nya masih utuh nih. Kita pecah bareng, yuk?",act:`goPage('goals');aiBreakdown(${major.id})`};
+  if(l.drink<pace-1)return{mood:"smug",text:`MP baru ${l.drink} dari ${t.drink} gelas. Minum potion dulu, baru gas lagi.`,act:"openSheet('drink')"};
+  if(due.length)return{mood:"happy",text:due.length===1?"Sisa satu quest hari ini. Last hit, yuk!":`Ada ${due.length} quest di papan. Ambil yang paling ringan dulu, aku temani.`,act:"goPage('tasks')"};
+  if(nowJakarta()>=p.diaryTime&&!S.diary.some(d=>d.date===today()))return{mood:"wave",text:"Waktunya save point. Cerita di Diary, gimana harimu?",act:"go('diary')"};
+  if(l.drink>=t.drink&&l.sleepMin>=t.sleep&&l.rest>=t.rest)return{mood:"hype",text:"HP, MP, Stamina full bar! Build-mu hari ini rapi banget.",act:"openSheet('day','"+today()+"')"};
+  return{mood:"happy",text:"Map aman. Aku melayang di sini kalau kamu butuh bantuan.",act:"openSheet('soula')"};
+}
+/* data-a menamai elemen bernilai. animate() menggerakkannya dari nilai terakhir ke nilai baru. */
+const meter=(key,v,c)=>`<span class="meter" style="--c:${c}"><i data-a="${key}" style="--v:${v}"></i></span>`;
+const crest=(key,v,inner)=>`<span class="crest${v>0?"":" empty"}"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" pathLength="100"/><circle data-a="${key}" style="--v:${v}" cx="29" cy="29" r="25" pathLength="100"/></svg>${inner}</span>`;
+const WAVE='<svg viewBox="0 0 80 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10V5q10-9 20 0t20 0 20 0 20 0v5z" fill="currentColor"/></svg>';
+const orb=(key,name,ico,v,c,value,sub,act)=>`<button class="orb" onclick="${act}" aria-label="${name} ${value}, ${sub}. Ubah"><span class="flask${v>=100?" full":""}" style="--c:${c}"><span class="liq" data-a="${key}" style="--v:${v}">${v>0?WAVE+WAVE:""}<b></b></span><span class="mk"><span>${icon(ico)}</span></span></span><strong>${value}</strong><span class="dim">${sub}</span></button>`;
+function orbs(){
+  const l=logOf(today()),t=trackerTargets(l);
+  return `<div class="orbs">${orb("hp","HP, tidur","sleep",pct(l.sleepMin,t.sleep),"var(--c-hp)",l.sleepMin?jam(l.sleepMin)+" jam":"Tidur","HP · target "+jam(t.sleep),"openSheet('sleep')")}
+  ${orb("mp","MP, minum","drink",pct(l.drink,t.drink),"var(--c-mp)",`${l.drink}/${t.drink} gelas`,"MP · minum","openSheet('drink')")}
+  ${orb("st","Stamina, istirahat","rest",pct(l.rest,t.rest),"var(--c-st)",`${l.rest}/${t.rest} mnt`,"Stamina · rest","openSheet('rest')")}</div>`;
+}
+const last7=()=>Array.from({length:7},(_,i)=>shift(today(),i-6));
+const dayName=d=>["Min","Sen","Sel","Rab","Kam","Jum","Sab"][dateObj(d).getDay()];
+function weekStrip(){return `<div class="days">${last7().map(d=>{const ice=logOf(d).frozen,ok=validDay(d);
+  return `<button class="day ${ice?"ice":ok?"ok":""} ${d===today()?"now":""}" onclick="openSheet('day','${d}')" aria-label="${fmt(d)}, ${ice?"Freeze":ok?"tercatat":"belum cukup catatan"}"><span>${dayName(d)}</span><b>${+d.slice(8)}</b></button>`}).join("")}</div>`}
+const box=(k,i,act,title,sub,foot="",extra="",wide=false)=>`<button class="box${wide?" wide2":""}" style="--i:${i}" onclick="${act}"><span class="top">${tile(k)}${extra}</span><span><strong class="q">${title}</strong><br><span class="dim small">${sub}</span></span>${foot?`<span class="foot">${foot}</span>`:""}</button>`;
+const segs=(n,on)=>`<span class="segs">${Array.from({length:n},(_,i)=>`<i class="${i<on?"on":""}"></i>`).join("")}</span>`;
+/* Jalur quest: satu titik per pecahan, bendera di ujung. */
+function trail(g){const a=[...piecesOf(g).map(x=>x.status==="done"),...S.milestones.filter(m=>m.goalId===g.id).map(m=>!!m.done)].sort((x,y)=>y-x);
+  if(!a.length)return "";if(a.length>12)return meter("trail",progress(g)??0,"var(--xp)");const now=a.indexOf(false);
+  return `<span class="trail">${a.map((d,i)=>`<i class="${d?"on":i===now?"now":""}"></i><s class="${d?"on":""}"></s>`).join("")}${icon("goals")}</span>`}
+const GO='<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+/* Lembar bawah untuk mencatat dan melihat rincian tanpa pindah halaman. */
+let sheet=null,drawnSheet="";
+/* Ketukan kedua yang terlalu cepat bisa mengenai tombol yang baru muncul di bawah jari. */
+let touchedAt=-1e9;const calm=()=>performance.now()-touchedAt>500,touched=()=>{touchedAt=performance.now()};
+function openSheet(kind,arg){sheet={kind,arg};touched();render();syncHistory()}
+function closeSheet(){sheet=null;render();syncHistory()}
+/* Saat jendela terbuka, halaman di belakangnya tidak ikut terpilih; saat ditutup, fokus kembali ke tombol asalnya. */
+let modalOpen=false,openerAt=-1;
+const stops=root=>[...root.querySelectorAll("button,input,select,textarea,summary,a[href]")].filter(e=>!e.disabled);
+function focusBefore(){const a=document.activeElement,m=$("modal");if(!modalOpen)openerAt=stops($("app")).indexOf(a);return m.contains(a)?stops(m).indexOf(a):-1}
+function focusAfter(at,same){
+  const m=$("modal"),open=!!m.innerHTML,was=modalOpen;modalOpen=open;$("app").inert=$("buddy").inert=open;
+  if(open){if(!was||at>=0){const l=stops(m);(was?l[Math.min(at,l.length-1)]:m.querySelector("[autofocus]")||l[0])?.focus({preventScroll:true})}}
+  else if(was&&same&&openerAt>=0)stops($("app"))[openerAt]?.focus({preventScroll:true});
+}
+function leaveSheet(f){sheet=null;f()}
+function setLevel(k,v){bump(k,v-(logOf(today())[k]||0))}
+function tapGlass(n){const d=logOf(today()).drink;setLevel("drink",n===d?n-1:n)}
+function setSleepMin(m){const l={...logOf(today()),sleepMin:Math.round(num(m,0,0,1440))};saveLog(l);if(l.sleepMin)award("tracker:sleep:"+today(),10,"sleep");grantFreeze();save();touched();render("sleep-")}
+function setSleepQuality(n){saveLog({...logOf(today()),sleepQuality:n});save();render("sleep-")}
+const fillOf=e=>(e.value-e.min)/(e.max-e.min)*100+"%";
+const slide=(id,min,max,step,val,c,live,done)=>`<input id="${id}" type="range" class="slide"${{"sl-range":' aria-label="Jam tidur"',"rs-range":' aria-label="Menit istirahat"'}[id]||""} min="${min}" max="${max}" step="${step}" value="${val}" style="--c:${c};--f:${(val-min)/(max-min)*100}%" oninput="this.style.setProperty('--f',fillOf(this));${live}" ${done?`onchange="${done}"`:""}>`;
+function sheetBody(){
+  const {kind,arg}=sheet,p=P(),l=logOf(today()),t=trackerTargets(l);
+  if(kind==="drink"){const n=Math.min(50,Math.max(t.drink,l.drink+1));
+    return `<h2>Minum</h2><p class="dim">Tekan gelas terakhir yang sudah kamu minum. Tekan lagi untuk membatalkan.</p><p class="readout">${l.drink} dari ${t.drink} gelas</p><p class="dim small" style="margin:0">${l.drink*(p.drinkMl||250)} ml hari ini</p>
+    <div class="glasses">${Array.from({length:n},(_,i)=>`<button class="glass ${i<l.drink?"on":""}" onclick="tapGlass(${i+1})" aria-label="${i+1} gelas" aria-pressed="${i<l.drink}"><svg viewBox="0 0 44 58" aria-hidden="true"><path class="w" d="M7 16h30l-3 36a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M4 4h36l-4 48a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>`).join("")}</div>${more("Koreksi dengan ml")}`}
+  if(kind==="sleep"){const v=l.sleepMin||t.sleep;
+    return `<h2>Tidur semalam</h2><p class="readout"><span id="sl-out">${jam(v)}</span> jam</p><p class="dim small" style="margin:0">${l.sleepMin?"":"Belum dicatat. "}Target ${jam(t.sleep)} jam · ${p.sleepTime}–${p.wakeTime}</p>
+    ${slide("sl-range",0,Math.max(14,v/60),v%15?"any":.25,v/60,"var(--c-hp)","$('sl-out').textContent=jam(this.value*60);const b=$('sl-save');if(b)b.textContent='Catat '+jam(this.value*60)+' jam'",l.sleepMin?"setSleepMin(this.value*60)":"")}
+    ${l.sleepMin?`<p class="lbl">Seberapa nyenyak?</p><div class="stars">${[1,2,3,4,5].map(n=>`<button class="${n<=l.sleepQuality?"on":""}" onclick="calm()&&setSleepQuality(${n})" aria-label="Kualitas ${n} dari 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7L2 9.300l7-.8z"/></svg></button>`).join("")}</div>`
+    :`<button class="btn gold wide" id="sl-save" onclick="setSleepMin($('sl-range').value*60)">Catat ${jam(v)} jam</button>`}${more("Isi dengan jam tidur dan bangun")}`}
+  if(kind==="rest"){const max=Math.max(120,t.rest*2,Math.ceil(l.rest/30)*30);
+    return `<h2>Istirahat</h2><p class="readout"><span id="rs-out">${l.rest}</span> dari ${t.rest} menit</p>${slide("rs-range",0,max,5,l.rest,"var(--c-st)","$('rs-out').textContent=this.value","setLevel('rest',+this.value)")}
+    ${restTimer?`<span class="crest timer" style="--gone:${Math.min(100,Math.max(0,100-(restTimer.endAt-Date.now())/600/restTimer.minutes))}px;--dur:${restTimer.minutes*60}s;--ago:-${Math.max(0,Math.round(restTimer.minutes*60-(restTimer.endAt-Date.now())/1000))}s;display:flex"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" pathLength="100"/><circle cx="29" cy="29" r="25" pathLength="100"/></svg>${restTimer.minutes} mnt</span><p class="dim" style="text-align:center">Mulai ${esc(restTimer.label)}. Waktunya dicatat otomatis saat selesai.</p><button class="btn wide" onclick="calm()&&cancelRestTimer()">Batalkan timer</button>`
+    :`<p class="lbl">Atau istirahat sekarang, pakai timer</p><div class="dials">${[5,10,20,30].map(n=>`<button class="dial" onclick="touched();startRestTimer(${n})" aria-label="Timer ${n} menit">${n}<br><span class="small dim">mnt</span></button>`).join("")}</div>`}${more("Buka Tracker lengkap")}`}
+  if(kind==="freeze"){const f=freezeProgress(),can=p.freeze>0&&!l.frozen&&!validDay(today());
+    return `<h2>Streak ${f.streak} hari</h2><p class="dim">Freeze menjaga streak di hari yang benar-benar kosong. Kamu punya ${p.freeze} dari 2.</p>${segs(7,f.current)}<p class="dim small">${f.remaining} hari lagi menuju Freeze berikutnya.</p>
+    <label class="switch"><span><strong>Bad Day Mode</strong><br><span class="dim small">Target hari ini diturunkan</span></span><input type="checkbox" ${l.badDay?"checked":""} onchange="toggleBad()"></label>
+    ${can?'<button class="btn gold wide" onclick="useFreeze()">Pakai Freeze hari ini</button>':`<p class="dim small">${l.frozen?"Hari ini sudah di-Freeze.":p.freeze<1?"Belum ada Freeze yang bisa dipakai.":"Hari ini sudah tercatat, jadi Freeze tidak diperlukan."}</p>`}`}
+  if(kind==="xp"){const x=xpInfo(p.xp),d=last7(),sum=d.map(k=>S.xp_ledger.filter(e=>e.date===k).reduce((a,e)=>a+e.amount,0)),top=Math.max(1,...sum);
+    return `<h2>Level ${x.level}</h2><p class="dim">${x.remaining} XP lagi ke Level ${x.level+1}.</p>${meter("s-xp",pct(x.current,x.target),"var(--xp)")}<h3>XP 7 hari terakhir</h3>
+    <div class="plot one" style="height:110px">${d.map((k,i)=>`<button onclick="openSheet('day','${k}')" aria-label="${fmt(k)}: ${sum[i]} XP" title="${sum[i]} XP"><i data-a="s-x${i}" style="--c:var(--accent);--v:${sum[i]/top*100}"></i></button>`).join("")}</div><div class="axis">${d.map((k,i)=>`<span>${dayName(k)}<br><b style="color:var(--text)">${sum[i]}</b></span>`).join("")}</div>
+    <h3>Terakhir didapat</h3><div class="ledger">${S.xp_ledger.slice(-8).reverse().map(e=>`<p style="display:flex;justify-content:space-between;gap:12px;margin:0;padding:9px 0"><span>${esc({drink:"Minum",sleep:"Tidur",rest:"Istirahat"}[e.label]||e.label)}<br><span class="dim small">${fmtS(e.date)}</span></span><strong>+${e.amount}</strong></p>`).join("")}</div>`}
+  if(kind==="day"){const a=logOf(arg),g=trackerTargets(a),done=S.tasks.filter(x=>x.completedDate===arg&&x.status==="done"),hs=S.habits.filter(h=>habitDoneOn(h,arg)),now=arg===today();
+    const row=(k,n,v,c,s)=>`<${now?`button onclick="openSheet('${k}')"`:"div"} class="${now?"tap ":""}mrow"><strong>${n}</strong><span>${s}</span>${meter("s-d"+k,v,c)}</${now?"button":"div"}>`;
+    return `<h2>${fmt(arg)}</h2><p class="dim">${a.frozen?"Hari ini di-Freeze.":validDay(arg)?"Streak terjaga di hari ini.":now?"Catat minimal dua dari tiga, atau tulis diary, supaya streak terjaga.":"Catatannya belum cukup untuk streak."}${a.badDay?" Bad Day Mode aktif.":""}</p>
+    ${row("sleep","Tidur",pct(a.sleepMin,g.sleep),"var(--c-hp)",a.sleepMin?`${jam(a.sleepMin)}/${jam(g.sleep)} jam`:"belum dicatat")}${row("drink","Minum",pct(a.drink,g.drink),"var(--c-mp)",`${a.drink}/${g.drink} gelas`)}${row("rest","Istirahat",pct(a.rest,g.rest),"var(--c-st)",`${a.rest}/${g.rest} menit`)}
+    <h3>Task selesai</h3>${done.length?done.map(x=>`<p>✓ ${esc(x.title)}</p>`).join(""):'<p class="dim">Tidak ada.</p>'}${hs.length?`<h3>Habit tercapai</h3>${hs.map(h=>`<p>✓ ${esc(h.title)}</p>`).join("")}`:""}
+    <div class="bento">${box("diary",0,`leaveSheet(()=>{go('diary');openDiaryDate('${arg}')})`,"Diary",S.diary.some(d=>d.date===arg)?"Sudah ditulis":"Belum ditulis","",GO,true)}</div>`}
+  if(kind==="domain"){const gs=S.goals.filter(g=>g.domain===arg),ts=S.tasks.filter(x=>x.domain===arg&&x.status==="active"),hs=S.habits.filter(h=>h.domain===arg&&!h.archived),list=(n,a,f)=>`<h3>${n}</h3>${a.length?a.map(x=>`<p>${f(x)}</p>`).join(""):'<p class="dim">Belum ada.</p>'}`;
+    return `<h2>${dom(arg)}</h2>${list("Goal",gs,g=>`${g.status==="done"?"✓ ":""}${esc(g.title)} <span class="chip">${statusLabel(g.status)}</span>`)}${list("Task aktif",ts,x=>`${esc(x.title)} <span class="dim small">${fmtS(x.dueDate)}</span>`)}${list("Habit",hs,h=>esc(h.title))}<p class="dim small">Mistake tercatat: ${S.mistakes.filter(m=>m.domain===arg).length}</p>`}
+  const major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter);
+  return `<div style="text-align:center">${soula("wave",150)}</div>${soulaLine()?`<p class="dim" style="text-align:center;margin:8px 0 0">${soulaLine()}</p>`:""}<h2 style="text-align:center">Butuh skill yang mana?</h2><div class="bento">
+  ${major?box("goals",0,`leaveSheet(()=>show('home','goals')&&aiBreakdown(${major.id}))`,"Pecah goal","Jadi langkah kecil"):box("goals",0,"leaveSheet(()=>show('home','goals'))","Buat main goal","Belum ada yang aktif")}
+  ${box("tracker",1,"leaveSheet(()=>show('profile','pf-soula')&&aiRoutineFeedback())","Nilai rutinitasku","Dari catatan 14 hari")}
+  ${box("achievement",2,"leaveSheet(()=>show('home','achievement'))","Buat caption","Untuk achievement")}${box("diary",3,"leaveSheet(()=>go('diary'))","Ringkas diary","Selalu minta izin dulu")}</div>`;
+}
+const more=label=>`<p style="text-align:center;margin:14px 0 0"><button class="btn ghost" onclick="leaveSheet(()=>show('home','tracker'))">${label}</button></p>`;
+function sheetModal(){
+  if(!sheet){drawnSheet="";return ""}
+  const k=sheet.kind+(sheet.arg||""),fresh=k!==drawnSheet;drawnSheet=k;
+  return `<div class="modal sheetwrap${fresh?" in":""}" role="dialog" aria-modal="true" aria-label="${{drink:"Minum",sleep:"Tidur",rest:"Istirahat",freeze:"Streak dan Freeze",xp:"Level dan XP",day:"Catatan hari",soula:"Bantuan Soula",domain:"Cakupan hidup"}[sheet.kind]}" onclick="if(event.target===this&&calm())closeSheet()"><div class="sheet"><button class="grab" onclick="closeSheet()" aria-label="Tutup"></button>${err?`<p class="err" role="alert">${esc(err)}</p>`:""}${sheetBody()}</div></div>`;
+}
+/* Nilai lama dipasang dulu, lalu nilai baru, supaya CSS menggerakkannya. Halaman baru mulai dari 0. */
+const lastV=new Map();
+function animate(changed){
+  const els=[...document.querySelectorAll("[data-a]")],to=els.map(e=>e.style.getPropertyValue("--v"));
+  els.forEach((e,i)=>{const k=e.dataset.a,old=lastV.get(k);e.style.setProperty("--v",k==="nav"?old??to[i]:changed&&!k.startsWith("s-")?0:old??0)});
+  void document.body.offsetWidth;
+  lastV.clear();els.forEach((e,i)=>{lastV.set(e.dataset.a,to[i]);e.style.setProperty("--v",to[i])});
+}
+let toastTimer=0;
+function toast(text,mood="cheer"){const t=$("toast");if(!t)return;t.innerHTML=soula(mood,44,true)+"<span></span>";t.lastChild.textContent=text;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
+/* Splash sekali setiap aplikasi dibuka. Pengguna baru menekan tombol, yang lain lewat sendiri. */
+function hideSplash(){const s=$("splash");if(!s)return;s.classList.add("bye");setTimeout(()=>s.remove(),460)}
+function splash(){
+  try{if(sessionStorage.getItem("soulsona-splash"))return;sessionStorage.setItem("soulsona-splash","1")}catch(e){}
+  const p=P(),stars=Array.from({length:46},(_,i)=>`<circle cx="${(i*83)%400}" cy="${(i*i*37+i*19)%330}" r="${i%5?1.3:2.3}" fill="${i%7?"#fff":"#ffc24d"}" style="--d:${(i%12)/5}"/>`).join("");
+  document.body.insertAdjacentHTML("beforeend",`<div id="splash" ${p?'onclick="hideSplash()"':""}><svg class="sky" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars}<path class="moon" d="M312 46a38 38 0 1 0 34 58 32 32 0 0 1-34-58z" fill="#ffe3a3"/></svg>
+  <svg class="hill" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90q70-60 150-24t130-14 120-10v180H0z" fill="#3d3488"/><path d="M0 130q110-58 210-16t190-18v130H0z" fill="#262063"/></svg>
+  <div class="inner">${soula(p?"cheer":"wave",230)}<h1>${logo(64)}Soulsona</h1><p>${p?"Lanjut dari save terakhir, "+esc(p.name)+"?":"Aku Soula, hantu yang menemani perjalananmu."}</p>${p?"":'<button class="btn" onclick="hideSplash()">Mulai petualangan</button>'}</div></div>`);
+  if(p)setTimeout(hideSplash,1900);
+}
+
 /* ---------------- Soula, AI Buddy (Gemini via Vercel) ----------------
    Soula hanya aktif saat dipanggil dari aplikasi. Snapshot konteks sesi
    hanya hidup di memori selama sesi dibuka dan dibuang saat sesi ditutup.
@@ -308,6 +631,7 @@ const isPrivateAsk=r=>r.task==="diary_summary"||!!r.payload.photoBase64;
 function aiAsk(task,payload,label,onResult,direct){
   if(!aiEndpoint())return fail("Alamat server Soula belum benar. Periksa di Profile > Soula > Pengaturan lanjutan.");
   if(aiBusy)return;
+  if(sheet){sheet=null;syncHistory()}
   aiPending={task,payload,label,onResult};
   if(direct||(soulaAllowed()&&!isPrivateAsk(aiPending))){aiPending.direct=true;return aiSend()}
   render();
@@ -338,7 +662,7 @@ function aiPreviewModal(){
   const shown=JSON.parse(JSON.stringify(aiPending.payload)),direct=aiPending.direct;
   if(shown.photoBase64)shown.photoBase64="[foto terpilih, "+Math.round(shown.photoBase64.length/1024)+" KB base64]";
   return `<div class="modal" role="dialog" aria-modal="true"><div class="notice">
-    <span class="stamp">SOULA</span><h2>${esc(aiPending.label)}</h2>
+    <div style="text-align:center">${soula(aiBusy?"think":aiPending.error?"ko":"happy",120)}</div><h2 style="text-align:center">${esc(aiPending.label)}</h2>
     ${direct?`${aiBusy?'<p>Soula sedang membaca datamu dan menyusun jawaban. Biasanya 5 sampai 20 detik.</p>':""}<details data-k="ai-data"><summary>Lihat data yang dikirim</summary>`
     :`<p class="dim small">Ini data yang dikirim ke server Soula, lalu ke Gemini (Google). Google dapat memakai isinya untuk meningkatkan produknya. Server Soula tidak menyimpannya, dan diary tidak pernah ikut tanpa persetujuanmu.${isPrivateAsk(aiPending)?"":" Setelah kamu kirim sekali, tombol Soula langsung bekerja tanpa layar ini; bisa diubah di Profile."}</p>`}
     <pre style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;background:var(--surface2);padding:10px;border-radius:12px 6px 12px 6px;font-size:12px">${esc(JSON.stringify(shown,null,2))}</pre>${direct?"</details>":""}
@@ -361,7 +685,7 @@ const tierLabel=t=>t==="major"?"Major goal":t==="middle"?"Middle goal / Project"
 /* ---------------- Essential Setup ---------------- */
 function onboarding(){
   return `<div class="notice"><span class="stamp">ESSENTIAL SETUP</span>
-  <h1>Selamat datang di SoulSona Guild</h1>
+  <div style="display:flex;justify-content:space-between;align-items:center">${brand(34)}${soula("wave",96)}</div><h1>Selamat datang di Soulsona</h1>
   <p class="dim">Persona, cakupan hidup, jadwal utama, main goal, First Step, dan target inti. Routine lengkap dan daftar kelemahan diisi nanti di Deep Setup. Semua data tersimpan lokal di ponsel ini.</p>
   <label class="lbl">Nama persona</label><input id="o-name" class="input" autocomplete="off">
   <label class="lbl">Class</label>${classSelect("o-cls","Scholar")}
@@ -416,49 +740,40 @@ function finishOnboarding(withSoula){
   if(withSoula){goPage("goals");aiBreakdown(g.id,true)}
 }
 /* ---------------- Home ---------------- */
-function statusRows(){
-  const p=P(),l=logOf(today()),t=trackerTargets(l),fp=freezeProgress();
-  const rows=[
-    ["HP · Sleep",l.sleepMin?`${(l.sleepMin/60).toLocaleString("id-ID",{maximumFractionDigits:2})}/${(t.sleep/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam`:`belum dicatat · target ${(t.sleep/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam`,l.sleepMin?(l.sleepMin>=t.sleep?"target tercapai":`kurang ${((t.sleep-l.sleepMin)/60).toLocaleString("id-ID",{maximumFractionDigits:2})} jam`):`${p.sleepTime}–${p.wakeTime||""}`,pct(l.sleepMin,t.sleep),"var(--hp)"],
-    ["MP · Drink",`${l.drink}/${t.drink} gelas`,`${l.drink*(p.drinkMl||250)} ml${l.drink>=t.drink?" · target tercapai":` · kurang ${t.drink-l.drink} gelas`}`,pct(l.drink,t.drink),"var(--mp)"],
-    ["Stamina · Rest",`${l.rest}/${t.rest} menit`,l.rest>=t.rest?"target tercapai":`kurang ${t.rest-l.rest} menit`,pct(l.rest,t.rest),"var(--st)"]];
-  return `<div style="border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);margin-top:18px">
-  ${rows.map(r=>`<div class="status"><span class="stat" style="color:${r[4]}">${icon({HP:"sleep",MP:"drink",St:"rest"}[r[0].slice(0,2)])}${r[0]}</span>
-  <span style="text-align:right"><strong>${r[1]}</strong> <span class="dim small">${r[2]}</span></span>${bar(r[3],r[4])}</div>`).join("")}
-  <p class="dim small" style="margin:10px 0">Freeze ${p.freeze}/2 · progres Freeze berikutnya ${fp.current}/7 hari streak${l.badDay?" · Bad Day Mode aktif, target hari ini diturunkan":""}${l.frozen?" · hari ini di-Freeze":""}</p></div>`;
-}
 function home(){
   const p=P(),x=xpInfo(p.xp),active=S.tasks.filter(t=>t.status==="active").sort((a,b)=>(a.dueDate+a.dueTime).localeCompare(b.dueDate+b.dueTime));
-  const fs=active.find(t=>t.isFirst)||active[0];
-  const major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter);
-  const b=major?breakdown(major):null;
-  const pages=[["habits","Habits",S.habits.length?S.habits.filter(h=>!h.archived).length+" habit":"Belum ada habit"],["tasks","Tasks",active.length+" aktif"],["goals","Goals",major&&!b.complete?"Main goal belum dipecah":S.goals.filter(g=>g.status==="active").length+" goal aktif"],["schedule","Jadwal","Routine dan task hari ini"],["tracker","Tracker","Drink, sleep, rest"],["mistake","Mistake","Catat, lalu Repair Quest"],["achievement","Achievement",S.achievements.length+" tersimpan"],["new-task","New Task","Tindakan konkret, wajib bertanggal"]];
-  return `<header><div class="row small dim" style="justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px">
-  <span>${fmt(today())} · Chapter ${p.chapter}</span><span>streak ${streak()} hari · Freeze ${p.freeze}/2 · berikutnya ${freezeProgress().current}/7</span></div>
-  <img class="banner" src="guild-hall.webp" alt="">
-  <div style="margin-top:16px"><h1 style="margin:0">${esc(p.name)}</h1><p class="dim" style="margin-top:4px">${esc(p.cls)} · Level ${x.level}</p></div>
-  <div class="row small" style="justify-content:space-between"><strong>XP ${x.current}/${x.target}</strong><span class="dim">${x.remaining} XP lagi ke Level ${x.level+1}</span></div>
-  <div class="pixel">${Array.from({length:20},(_,i)=>`<span><i style="width:${Math.max(0,Math.min(100,(x.current-i*x.target/20)/(x.target/20)*100))}%"></i></span>`).join("")}</div>
-  ${statusRows()}</header>
+  const fs=active.find(t=>t.isFirst)||active[0],say=soulaSays(),f=freezeProgress();
+  const major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter),b=major?breakdown(major):null;
+  const doneToday=S.tasks.filter(t=>t.status==="done"&&t.completedDate===today()).length,dueNow=active.filter(t=>t.dueDate<=today()).length,n=doneToday+dueNow;
+  const hs=S.habits.filter(h=>!h.archived&&habitDue(h,today())),hd=hs.filter(h=>habitDoneOn(h,today())).length;
+  const wd=String(dateObj(today()).getDay()),next=[...S.routines.filter(r=>r.active&&r.kind==="static"&&String(r.days).split(",").includes(wd)).map(r=>[r.startTime,r.title]),...active.filter(t=>t.dueDate===today()&&t.dueTime).map(t=>[t.dueTime,t.title])].filter(r=>r[0]>=nowJakarta()).sort((a,c)=>a[0].localeCompare(c[0]))[0];
+  return `<div class="scene"><img src="guild-hall.webp" alt=""><div class="cap">${brand(26)}<span>${fmtS(today())} · Chapter ${p.chapter}</span></div>
+  <div class="talk"><button class="who" onclick="openSheet('soula')" aria-label="Minta bantuan Soula">${soula(say.mood,118)}</button><button class="bubble" onclick="${say.act}">${esc(say.text)}</button></div></div>
+  <button class="tap" onclick="openSheet('xp')" aria-label="Level ${x.level}, XP ${x.current} dari ${x.target}. Lihat riwayat"><span class="hero-id">${crest("lv",pct(x.current,x.target),x.level)}<span style="min-width:0"><strong class="q" style="font-size:25px;line-height:1.2">${esc(p.name)}</strong><br><span class="dim small">${esc(p.cls)} · ${x.remaining} XP lagi ke Level ${x.level+1}</span></span></span></button>
+  ${weekStrip()}${orbs()}
   <section class="notice" style="margin-top:20px"><span class="stamp">FIRST STEP</span>
-  ${fs?`<h2>${esc(fs.title)}</h2><p class="dim small">Task · ${fmtS(fs.dueDate)}${fs.dueTime?" · "+fs.dueTime:""} · ${dom(fs.domain)}${fs.isRepair?" · Repair Quest":""}</p>
-  <button class="btn gold wide" onclick="doneTask(${fs.id})">Selesaikan task</button>`
+  ${fs?`<div class="quest" style="margin-top:8px"><button class="tap" onclick="goPage('tasks')"><strong class="q" style="font-size:20px;line-height:1.3">${esc(fs.title)}</strong><br><span class="dim small">${fs.dueDate<today()?"Terlambat · ":""}${fmtS(fs.dueDate)}${fs.dueTime?" · "+fs.dueTime:""} · ${dom(fs.domain)}${fs.isRepair?" · Repair Quest":""}</span></button>
+  <button class="seal" onclick="if(calm()){touched();doneTask(${fs.id})}" aria-label="Selesaikan ${esc(fs.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg></button></div>`
   :major&&!b.complete?`<h2>Belum tahu mulai dari mana?</h2><p class="dim">Minta Soula memecah goalmu, atau ambil satu langkah kecil untuk hari ini.</p>
   <button class="btn gold wide" onclick="goPage('goals');aiBreakdown(${major.id})">Minta bantuan Soula</button>
   <div class="row" style="margin-top:8px"><button class="btn grow" onclick="addExploreStep(${major.id},'example')">Cari contoh dulu</button><button class="btn grow" onclick="addExploreStep(${major.id},'ask')">Tanya orang</button><button class="btn grow" onclick="goPage('new-task')">Tulis sendiri</button></div>`
-  :`<h2>Belum ada task aktif</h2><p class="dim">Langkah berikutnya perlu menjadi task konkret bertanggal.</p><button class="btn gold" onclick="goPage('new-task')">Task baru</button>`}
-  ${major?`<p style="margin-top:16px">Main goal Chapter ${p.chapter}: <strong class="q">${esc(major.title)}</strong><br><span class="dim small">${targetText(major)}${b.complete?" · progress "+(progress(major)??0)+"%":""}</span></p>
-  ${b.complete?"":`<p><span class="chip" style="color:var(--seal)">Belum dipecah</span></p><button class="btn gold wide" onclick="goPage('goals')">Pecah goal dulu</button>`}`:""}
-  </section>
-  <h2>Buka halaman</h2><p class="dim small">diary ${S.diary.some(d=>d.date===today())?"sudah ditulis":"belum · "+p.diaryTime}</p>
-  <div class="menu">${pages.map(x=>`<button class="access" onclick="goPage('${x[0]}')">${tile(x[0])}<span><strong class="q">${x[1]}</strong><br><span class="dim small">${x[2]}</span></span></button>`).join("")}</div>`;
+  :`<h2>Belum ada task aktif</h2><p class="dim">Langkah berikutnya perlu menjadi task konkret bertanggal.</p><button class="btn gold wide" onclick="goPage('new-task')">Task baru</button>`}</section>
+  <div class="bento">
+  ${major?box("goals",0,"goPage('goals')",esc(major.title),b.complete?targetText(major):"Main goal belum dipecah",trail(major),b.complete?`<span class="big">${progress(major)??0}%</span>`:GO,true):box("goals",0,"goPage('goals')","Goals","Belum ada main goal aktif","",GO,true)}
+  ${box("tasks",1,"goPage('tasks')","Tasks",n?"selesai hari ini":active.length?active.length+" untuk nanti":"Belum ada",n?segs(Math.min(n,12),Math.round(doneToday/n*Math.min(n,12))):"",n?`<span class="big">${doneToday}/${n}</span>`:"")}
+  ${box("habits",2,"goPage('habits')","Habits",hs.length?"tercapai hari ini":S.habits.length?"Tidak ada hari ini":"Belum ada habit",hs.length?segs(Math.min(hs.length,12),Math.round(hd/hs.length*Math.min(hs.length,12))):"",hs.length?`<span class="big">${hd}/${hs.length}</span>`:"")}
+  ${box("schedule",3,"goPage('schedule')","Jadwal",next?esc(next[1]):"Tidak ada lagi hari ini","",next?`<span class="big">${next[0]}</span>`:"")}
+  ${box("new-task",4,"goPage('new-task')","Task baru","Tulis langkah konkret")}
+  ${box("achievement",5,"goPage('achievement')","Achievement","momen tersimpan","",`<span class="big">${S.achievements.length}</span>`)}
+  ${box("mistake",6,"goPage('mistake')","Mistake","Catat, lalu perbaiki","",`<span class="big">${S.mistakes.length}</span>`)}
+  ${box("tracker",7,"openSheet('freeze')",`Streak ${f.streak} hari`,`${f.remaining} hari lagi ke Freeze berikutnya`,segs(7,f.current),`<span class="big">Freeze ${p.freeze}/2</span>`,true)}</div>`;
 }
 function doneTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.status="done";t.completedDate=today();award("task:"+id,t.isRepair?25:20,t.title);grantFreeze();save();render()}
 function reopenTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.status="active";t.completedDate="";save();render()}
 /* ---------------- Tracker ---------------- */
 function trackerPage(){
   const p=P(),l=logOf(today()),t=trackerTargets(l),fp=freezeProgress();
-  return `<h1>Tracker inti</h1><p class="dim">HP = Sleep · MP = Drink · Stamina = Rest. Koreksi angka langsung bila catatanmu meleset.</p>${err?`<p class="err">${esc(err)}</p>`:""}${statusRows()}
+  return `<h1>Tracker inti</h1><p class="dim">HP = Sleep · MP = Drink · Stamina = Rest. Koreksi angka langsung bila catatanmu meleset.</p>${err?`<p class="err">${esc(err)}</p>`:""}${orbs()}
   <div class="card"><h2><span style="color:var(--mp)">MP</span> · Drink Water</h2>
   <p class="dim small">1 gelas = ${p.drinkMl||250} ml · tercatat ${l.drink*(p.drinkMl||250)} ml dari target ${t.drink*(p.drinkMl||250)} ml.</p>
   <div class="row"><button class="btn" onclick="bump('drink',-1)">−1</button><button class="btn grow" onclick="bump('drink',1)">+1 gelas</button></div>
@@ -499,7 +814,7 @@ function saveSleep(){const l={...logOf(today())};const start=$("sleep-start").va
   else if(!l.sleepMin||isDirty(hours)||isDirty($("sleep-start"))||isDirty($("sleep-wake")))l.sleepMin=sleepMinutesFromClock(start,wake);
   l.sleepStart=start;l.wakeTime=wake;l.sleepQuality=+$("sleep-quality").value||0;
   saveLog(l);if(l.sleepMin)award("tracker:sleep:"+today(),10,"sleep");grantFreeze();err="";save();render("sleep-")}
-function saveRestExact(){const l={...logOf(today())};l.rest=Math.max(0,Math.min(1440,+$("rest-exact").value||0));saveLog(l);if(l.rest)award("tracker:rest:"+today(),10,"rest");grantFreeze();err="";save();render("rest-")}
+function saveRestExact(){const l={...logOf(today())};l.rest=Math.round(num($("rest-exact").value,0,0,1440));saveLog(l);if(l.rest)award("tracker:rest:"+today(),10,"rest");grantFreeze();err="";save();render("rest-")}
 /* Waktu selesainya disimpan, jadi timer tetap benar saat layar mati atau aplikasi ditutup. */
 function setRestTimer(t){restTimer=t;try{t?localStorage.setItem("soulsona-rest-timer",JSON.stringify(t)):localStorage.removeItem("soulsona-rest-timer")}catch(e){}}
 function startRestTimer(minutes){if(restTimer)return;setRestTimer({minutes,label:nowJakarta(),endAt:Date.now()+minutes*60000});setTimeout(finishRestTimer,minutes*60000+50);render()}
@@ -540,7 +855,7 @@ function piecesEditor(g){
   ${pieces.map((x,i)=>`<li style="padding:12px 0">${editingPiece===x.id?`${pieceFields("ep",x)}
     <div class="row"><button class="btn ghost" onclick="editingPiece=null;render()">Batal</button><button class="btn gold grow" onclick="savePiece(${x.id})">Simpan pecahan</button></div>`
   :`<div class="row" style="align-items:flex-start"><span class="dim">${i+1}.</span>
-    <input type="checkbox" ${x.status==="done"?"checked":""} onchange="toggleGoal(${x.id},this.checked)" style="width:20px;height:20px">
+    <label class="tick"><input type="checkbox" ${x.status==="done"?"checked":""} onchange="toggleGoal(${x.id},this.checked)" aria-label="${esc(x.title)}"></label>
     <div class="grow"><strong class="q" ${x.status==="done"?'style="text-decoration:line-through;color:var(--dim)"':""}>${esc(x.title)}</strong><br>
     <span class="chip">${tierLabel(x.tier)}</span><span class="chip">${dom(x.domain)}</span><span class="chip">${targetText(x)}</span>${x.status==="done"?'<span class="chip">tercapai</span>':""}
     ${x.criteria?`<div class="dim small">Tercapai jika: ${esc(x.criteria)}</div>`:""}
@@ -573,7 +888,7 @@ function milestoneManager(g){
   const ms=S.milestones.filter(m=>m.goalId===g.id).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
   return `<h3>Milestone</h3><p class="dim small">Checkpoint yang bisa diapresiasi satu per satu; XP +50 hanya sekali per milestone.</p>
   ${ms.length?`<div class="ledger">${ms.map((m,i)=>`<div style="padding:10px 0">
-    <div class="row" style="align-items:flex-start"><input type="checkbox" ${m.done?"checked":""} onchange="toggleMilestone(${m.id},this.checked)" style="width:20px;height:20px">
+    <div class="row" style="align-items:flex-start"><label class="tick"><input type="checkbox" ${m.done?"checked":""} onchange="toggleMilestone(${m.id},this.checked)" aria-label="${esc(m.title)}"></label>
     <span class="grow"><strong class="q">${esc(m.title)}</strong><br><span class="chip">${targetText(m)}</span>${m.done?'<span class="chip">tercapai</span>':""}
     ${m.criteria?`<br><span class="dim small">Tercapai jika: ${esc(m.criteria)}</span>`:""}</span></div>
     <details data-k="ms${m.id}"><summary>Edit milestone</summary>
@@ -690,7 +1005,7 @@ function goalsPage(){
   /* Pecahan selalu tampil di bawah induknya, bukan tercecer di daftar ini. */
   const others=S.goals.filter(g=>g.id!==major?.id&&!S.goals.some(x=>x.id===g.parentId));
   h+=`<section class="card"><h2>Goal lain</h2>${others.length?`<div class="ledger">${others.map(g=>`<div style="padding:11px 0">
-    <div class="row" style="align-items:flex-start">${g.status==="active"&&(g.tier!=="major"||breakdown(g).complete)?`<input type="checkbox" onchange="toggleGoal(${g.id},true)" style="width:20px;height:20px">`:""}
+    <div class="row" style="align-items:flex-start">${g.status==="active"&&(g.tier!=="major"||breakdown(g).complete)?`<label class="tick"><input type="checkbox" onchange="toggleGoal(${g.id},true)" aria-label="${esc(g.title)}"></label>`:""}
     <span class="grow"><strong class="q">${esc(g.title)}</strong><br><span class="chip">${tierLabel(g.tier)}</span><span class="chip">${dom(g.domain)}</span><span class="chip">${targetText(g)}</span><span class="chip">${statusLabel(g.status)}</span>
     ${g.criteria?`<br><span class="dim small">Tercapai jika: ${esc(g.criteria)}</span>`:""}</span></div>
     ${editingGoal===g.id?goalEditor(g):`<div class="row" style="margin-top:7px"><button class="btn" onclick="editingGoal=${g.id};render('eg-')">Edit</button>
@@ -724,7 +1039,7 @@ function toggleMilestone(id,done){
 function milestoneCelebrationModal(){
   const c=milestoneCelebration;if(!c)return "";
   return `<div class="modal" role="dialog" aria-modal="true"><div class="notice">
-    <span class="stamp">SOULA · CHECKPOINT CLEAR</span>
+    <div style="text-align:center">${soula("hype",140)}</div><span class="stamp">CHECKPOINT CLEAR</span>
     <h2>Checkpoint tercapai, party member!</h2>
     <p><strong class="q">${esc(c.title)}</strong>${c.goalTitle?`<br><span class="dim small">Quest: ${esc(c.goalTitle)}</span>`:""}</p>
     <p>Soula: “Nice, satu checkpoint lagi berhasil kamu taklukkan. Loot XP-nya ${c.xp?`+${c.xp} XP`:"sudah pernah diklaim, jadi tidak digandakan"} — progresmu resmi naik level secara mental. Simpan momen ini sebagai little achievement biar jejak quest-nya makin kerasa?”</p>
@@ -765,7 +1080,7 @@ function taskRow(t){const g=S.goals.find(x=>x.id===t.goalId);const w=S.weaknesse
   <label class="lbl">Catatan</label><textarea id="et-note" class="input" rows="2">${esc(t.note||"")}</textarea>
   <label class="checkline"><input type="checkbox" id="et-first" ${t.isFirst?"checked":""}> Jadikan First Step di Home</label>
   <div class="row"><button class="btn grow" onclick="editingTask=null;render()">Batal</button><button class="btn gold grow" onclick="saveTaskEdit(${t.id})">Simpan / reschedule</button></div></div>`;
-  return `<div class="row" style="padding:10px 0;align-items:flex-start"><input type="checkbox" ${t.status==="done"?"checked":""} onchange="this.checked?doneTask(${t.id}):reopenTask(${t.id})" style="width:20px;height:20px">
+  return `<div class="row" style="padding:10px 0;align-items:flex-start"><label class="tick"><input type="checkbox" ${t.status==="done"?"checked":""} onchange="this.checked?doneTask(${t.id}):reopenTask(${t.id})" aria-label="${esc(t.title)}"></label>
   <span class="grow"><strong class="q">${esc(t.title)}</strong><br><span class="dim small">${fmtS(t.dueDate)}${t.dueTime?" · "+t.dueTime:""} · ${dom(t.domain)}${g?" · "+esc(g.title):" · berdiri sendiri"}${t.isRepair?" · Repair Quest":""}${t.isFirst&&t.status==="active"?" · First Step":""}${t.estimateMin?" · ±"+t.estimateMin+" mnt":""}${w?" · lawan: "+esc(w.title):""}</span>
   ${t.note?`<br><span class="dim small">${esc(t.note)}</span>`:""}</span>
   <button class="btn" onclick="editingTask=${t.id};render('et-')">Edit</button>
@@ -809,7 +1124,7 @@ const habitColor=h=>(HABIT_COLORS.find(x=>x[0]===h.color)||HABIT_COLORS[0])[1];
 const dateObj=d=>new Date(d+"T00:00:00");
 const daysBetween=(a,b)=>Math.round((dateObj(b)-dateObj(a))/86400000);
 const weekStart=d=>shift(d,-((dateObj(d).getDay()+6)%7));
-function habitEntryOn(id,date){return S.habit_entries.find(x=>x.habitId===id&&x.date===date)}
+function habitEntryOn(id,date){return S.habit_entries[indexed(S.habit_entries,x=>x.habitId+"|"+x.date,entryMemo).get(id+"|"+date)]}
 function habitDue(h,date){
   if(date<(h.startDate||h.createdDate||date))return false;
   const type=h.scheduleType||"daily";
@@ -964,9 +1279,9 @@ function habitsPage(){
   h+=`<section class="card"><h2>Tracker</h2><p class="dim small">Sistem terpisah dari Habit; ditampilkan di bawah diagram Habits dengan heatmap/list yang sama.</p>
   ${[["sleep","HP · Sleep","var(--hp)"],["drink","MP · Drink","var(--mp)"],["rest","Stamina · Rest","var(--st)"]].map(x=>`
     <div style="padding:9px 0;border-top:1px solid var(--border)"><div class="row"><strong class="grow" style="color:${x[2]}">${x[1]}</strong>
-    <span class="dim small">${x[0]==="sleep"?`${logOf(today()).sleepMin?Math.round(logOf(today()).sleepMin/60*100)/100:0}/${P().sleepTarget/60} jam`:x[0]==="drink"?`${logOf(today()).drink}/${P().drinkTarget} gelas`:`${logOf(today()).rest}/${P().restTarget} menit`}</span></div>
+    <span class="dim small">${(()=>{const l=logOf(today()),t=trackerTargets(l);return x[0]==="sleep"?`${l.sleepMin?jam(l.sleepMin):0}/${jam(t.sleep)} jam`:x[0]==="drink"?`${l.drink}/${t.drink} gelas`:`${l.rest}/${t.rest} menit`})()}</span></div>
     <div class="heat">${days.map(d=>trackerCell(x[0],d)).join("")}</div></div>`).join("")}
-  ${statusRows()}<p><button class="btn gold wide" onclick="goPage('tracker')">Catat / koreksi Tracker</button></p></section>
+  ${orbs()}<p><button class="btn gold wide" onclick="goPage('tracker')">Catat / koreksi Tracker</button></p></section>
   <section class="card"><h2>Habit baru</h2>${habitForm("nh",null)}
   <p><button class="btn gold wide" onclick="addHabit()">Simpan habit</button></p></section>`;
   if(archived.length)h+=`<section class="card"><h2>Arsip habit</h2>${archived.map(x=>`<div class="row"><span class="mark" style="color:${habitColor(x)}">${habitIcon(x)}</span><span class="grow q">${esc(x.title)}</span>
@@ -1066,7 +1381,7 @@ function deleteMistake(id){if(!sure("Hapus mistake ini? Repair Quest-nya tetap a
 const photoCache=new Map();
 function photoData(name){if(!name)return"";if(photoCache.has(name))return photoCache.get(name);
   let v="";try{v=window.Android?Android.getPhoto(name):(localStorage.getItem("photo:"+name)||"")}catch(e){}if(v)photoCache.set(name,v);return v||""}
-function writePhoto(name,data){if(window.Android)Android.savePhoto(name,data);else localStorage.setItem("photo:"+name,data);photoCache.delete(name)}
+function writePhoto(name,data){if(window.Android){Android.savePhoto(name,data);if(!Android.getPhoto(name))throw Error("photo")}else localStorage.setItem("photo:"+name,data);photoCache.delete(name)}
 /* Foto kamera dikecilkan dulu: tetap terbaca, tapi aplikasi dan backup tidak jadi berat. */
 function storePhoto(file,cb){if(!file)return cb("");
   const bad=()=>fail("Foto tidak bisa dibaca atau disimpan. Coba foto lain."),r=new FileReader();
@@ -1103,7 +1418,7 @@ function achievementPage(){return `<h1>Little Achievement</h1><p class="dim">Mom
   </div>`).join(""):'<p class="dim">Belum ada yang tersimpan.</p>'}</section>`}
 function shareAchievement(id){const a=S.achievements.find(x=>x.id===id);if(!a)return;
   if(P().sharePrivacy==="private"&&!confirm("Achievement ini akan dibagikan lewat share sheet. Lanjut?"))return;
-  const text=(a.caption||a.title)+"\n\n— SoulSona Guild, "+fmtS(a.date);
+  const text=(a.caption||a.title)+"\n\n— Soulsona, "+fmtS(a.date);
   a.shared=1;save();
   if(window.Android&&Android.shareAchievement){Android.shareAchievement(a.title,text,P().sharePrivacy==="text"?"":a.photo||"");render()}
   else if(navigator.share)navigator.share({title:a.title,text}).catch(()=>{});
@@ -1302,17 +1617,9 @@ function diaryBook(){
 function printBook(){bookPreview=true;render();setTimeout(()=>{if(window.Android)Android.printPage();else print()},250)}
 
 /* ---------------- Progress & Profile ---------------- */
-function progressPage(){
-  const p=P(),x=xpInfo(p.xp),fp=freezeProgress();
-  const week=Array.from({length:7},(_,i)=>shift(today(),i-6));
-  const byTier=t=>S.goals.filter(g=>g.tier===t);
-  const linked=S.tasks.filter(t=>t.goalId),standalone=S.tasks.filter(t=>!t.goalId);
-  const focus=S.weaknesses.find(w=>w.focus);
-  const focusMistakes=focus?S.mistakes.filter(m=>m.weaknessId===focus.id):[];
-  const focusRepairs=focus?S.tasks.filter(t=>t.weaknessId===focus.id&&t.isRepair):[];
-  return `<h1>Progress</h1><p class="dim">Level ${x.level} · XP ${x.current}/${x.target} · ${x.remaining} XP lagi · streak ${fp.streak} hari · Freeze ${p.freeze}/2 · Freeze berikutnya ${fp.current}/7 · Chapter ${p.chapter}</p>
-  <div class="pixel">${Array.from({length:20},(_,i)=>`<span><i style="width:${Math.max(0,Math.min(100,(x.current-i*x.target/20)/(x.target/20)*100))}%"></i></span>`).join("")}</div>
-  <section class="card"><h2>Goal per tingkat</h2>
+/* Halaman rincian Progress. */
+const PROGRESS_PAGES={
+"pg-goals":()=>{const byTier=t=>S.goals.filter(g=>g.tier===t),linked=S.tasks.filter(t=>t.goalId),standalone=S.tasks.filter(t=>!t.goalId);return `<h1>Goal & task</h1><section class="card"><h2>Goal per tingkat</h2>
   <div class="grid2" style="grid-template-columns:repeat(3,1fr);text-align:center">
   ${[["minor","Minor"],["middle","Middle"],["major","Major"]].map(t=>{const a=byTier(t[0]);
     return `<div><strong class="q" style="font-size:22px">${a.filter(g=>g.status==="done").length}/${a.length}</strong><br><span class="dim small">${t[1]} tercapai</span></div>`}).join("")}</div>
@@ -1322,24 +1629,22 @@ function progressPage(){
     <p class="dim small">Major goal · Chapter ${g.chapter} · ${dom(g.domain)} · ${targetText(g)}${b.complete?" · progress "+(progress(g)??0)+"%":""} · ${statusLabel(g.status)}</p>
     ${g.criteria?`<p class="dim small">Tercapai jika: ${esc(g.criteria)}</p>`:""}
     ${b.complete?bar(progress(g)??0,"var(--xp)"):'<p><span class="chip" style="color:var(--seal)">Belum dipecah</span></p><button class="btn gold" onclick="show(\'home\',\'goals\')">Pecah goal dulu</button>'}
-    ${b.pieces.length||b.complete?`<h3>Pecahan</h3>${piecesEditor(g)}${milestoneManager(g)}`:""}</section>`}).join("")}
-  <section class="card"><h2>Improvement & kelemahan fokus</h2>
+    ${b.pieces.length||b.complete?`<h3>Pecahan</h3>${piecesEditor(g)}${milestoneManager(g)}`:""}</section>`}).join("")}`},
+"pg-focus":()=>{const p=P(),focus=S.weaknesses.find(w=>w.focus),focusMistakes=focus?S.mistakes.filter(m=>m.weaknessId===focus.id):[],focusRepairs=focus?S.tasks.filter(t=>t.weaknessId===focus.id&&t.isRepair):[];return `<h1>Fokus perbaikan</h1><section class="card">
   ${focus?`<p><strong class="q">${esc(focus.title)}</strong> <span class="chip">${dom(focus.domain)}</span><span class="chip">dampak ${focus.impact}/3</span></p>
   <p class="dim">Mistake terkait: ${focusMistakes.length} · Repair Quest selesai ${focusRepairs.filter(t=>t.status==="done").length}/${focusRepairs.length}.</p>
   ${focus.progressNote?`<p>${esc(focus.progressNote)}</p>`:""}
   <label class="lbl">Catatan progress perbaikan</label><textarea id="weak-progress" class="input" rows="2">${esc(focus.progressNote||"")}</textarea>
   <p><button class="btn" onclick="saveWeaknessProgress(${focus.id})">Simpan catatan</button></p>`
-  :'<p class="dim">Belum ada kelemahan fokus. Atur di Deep Setup pada Profile.</p>'}
-  ${p.improvementFocus?`<p><strong>Fokus improvement:</strong> ${esc(p.improvementFocus)}</p>`:""}
-  <h3>Per cakupan</h3>${DOMAINS.map(d=>{const gs=S.goals.filter(g=>g.domain===d[0]),ts=S.tasks.filter(t=>t.domain===d[0]),hs=S.habits.filter(h=>h.domain===d[0]&&!h.archived);
-    return `<p><strong>${d[1]}</strong> <span class="dim small">goal ${gs.filter(g=>g.status==="done").length}/${gs.length} · task ${ts.filter(t=>t.status==="done").length}/${ts.length} · habit aktif ${hs.length} · mistake ${S.mistakes.filter(m=>m.domain===d[0]).length}</span></p>`}).join("")}</section>
-  <section class="card"><h2>Konsistensi tracker 7 hari</h2>
+  :'<p class="dim">Belum ada kelemahan fokus.</p><button class="btn gold" onclick="show(\'profile\',\'pf-weakness\')">Pilih di Profile</button>'}
+  ${p.improvementFocus?`<p><strong>Fokus improvement:</strong> ${esc(p.improvementFocus)}</p>`:""}</section>`},
+"pg-week":()=>{const week=last7();return `<h1>7 hari terakhir</h1><section class="card">
   ${week.map(d=>{const l=logOf(d),t=trackerTargets(l);return `<div style="padding:10px 0;border-top:1px solid var(--border)"><strong>${fmtS(d)}</strong>${l.frozen?' <span class="chip">Freeze</span>':""}${l.badDay?' <span class="chip">Bad Day</span>':""}
     <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:7px">
-    <span>${bar(pct(l.sleepMin,t.sleep),"var(--hp)")}<span class="dim small">Sleep ${l.sleepMin?(l.sleepMin/60).toLocaleString("id-ID")+" j":"—"}</span></span>
-    <span>${bar(pct(l.drink,t.drink),"var(--mp)")}<span class="dim small">Drink ${l.drink}/${t.drink}</span></span>
-    <span>${bar(pct(l.rest,t.rest),"var(--st)")}<span class="dim small">Rest ${l.rest}/${t.rest} m</span></span></div></div>`}).join("")}</section>
-  <section class="card"><h2>Weekly Review</h2><p class="dim">Review harus menghasilkan keputusan dan satu task bertanggal untuk minggu depan.</p>${err?`<p class="err">${esc(err)}</p>`:""}
+    <span>${bar(pct(l.sleepMin,t.sleep),"var(--hp)")}<span class="dim small">Tidur <span style="white-space:nowrap">${l.sleepMin?jam(l.sleepMin)+" jam":"—"}</span></span></span>
+    <span>${bar(pct(l.drink,t.drink),"var(--mp)")}<span class="dim small">Minum <span style="white-space:nowrap">${l.drink}/${t.drink}</span></span></span>
+    <span>${bar(pct(l.rest,t.rest),"var(--st)")}<span class="dim small">Istirahat <span style="white-space:nowrap">${l.rest}/${t.rest}</span></span></span></div></div>`}).join("")}</section>`},
+"pg-weekly":()=>`<h1>Weekly Review</h1><section class="card"><p class="dim">Review harus menghasilkan keputusan dan satu task bertanggal untuk minggu depan.</p>${err?`<p class="err">${esc(err)}</p>`:""}
   ${[["wr-win","Satu kemenangan yang mau dipertahankan"],["wr-red","Satu pola mistake yang mau dikurangi"],["wr-focus","Fokus atau hasil utama minggu depan"],["wr-adj","Target routine yang perlu disesuaikan"],["wr-decision","Keputusan minggu depan"]].map(f=>`<label class="lbl">${f[1]}</label><input id="${f[0]}" class="input">`).join("")}
   <label class="lbl">Task minggu depan</label><input id="wr-task" class="input" placeholder="Tindakan konkret">
   <div class="grid2"><div><label class="lbl">Tanggal task (wajib)</label><input id="wr-task-date" type="date" class="input" value="${shift(today(),7)}"></div>
@@ -1347,8 +1652,8 @@ function progressPage(){
   <p><button class="btn gold wide" onclick="saveWeekly()">Simpan Weekly Review + task</button></p>
   ${S.reviews.filter(r=>r.kind==="weekly").slice().reverse().map(r=>{const t=S.tasks.find(x=>x.id===r.taskId);
     return `<div style="border-top:1px solid var(--border);padding:9px 0"><strong>${fmtS(r.date)}</strong>
-    <div class="dim small">Pertahankan: ${esc(r.keepWin||"-")}<br>Kurangi: ${esc(r.reducePattern||"-")}<br>Fokus: ${esc(r.nextFocus||"-")}<br>Penyesuaian: ${esc(r.adjustment||"-")}<br>Keputusan: ${esc(r.decision||"-")}${t?`<br>Task: ${esc(t.title)} · ${fmtS(t.dueDate)} · ${t.status==="done"?"selesai":"aktif"}`:""}</div></div>`}).join("")}</section>
-  <section class="card"><h2>Chapter Review</h2>
+    <div class="dim small">Pertahankan: ${esc(r.keepWin||"-")}<br>Kurangi: ${esc(r.reducePattern||"-")}<br>Fokus: ${esc(r.nextFocus||"-")}<br>Penyesuaian: ${esc(r.adjustment||"-")}<br>Keputusan: ${esc(r.decision||"-")}${t?`<br>Task: ${esc(t.title)} · ${fmtS(t.dueDate)} · ${t.status==="done"?"selesai":"aktif"}`:""}</div></div>`}).join("")}</section>`,
+"pg-chapter":()=>{const p=P();return `<h1>Chapter Review</h1><section class="card">
   ${(()=>{const g=chapterGoal();
     const b=g?breakdown(g):null;
     return g?`<p>Main goal Chapter ${p.chapter}: <strong class="q">${esc(g.title)}</strong><br>
@@ -1363,7 +1668,29 @@ function progressPage(){
   <div class="grid2"><div><label class="lbl">Tanggal First Step</label><input id="ch-next-date" type="date" class="input" value="${today()}"></div>
   <div><label class="lbl">Jam (opsional)</label>${timeInput("ch-next-time","")}</div></div>
   <p><button class="btn gold wide" onclick="closeChapter()">Simpan Chapter Review</button></p>
-  ${S.reviews.filter(r=>r.kind==="chapter"||r.kind==="cycle").slice().reverse().map(r=>`<p><strong>${fmtS(r.date)} · Chapter ${r.chapter||""}</strong><br><span class="dim small">${esc(r.decision||r.nextFocus||"")}</span></p>`).join("")}</section>`;
+  ${S.reviews.filter(r=>r.kind==="chapter"||r.kind==="cycle").slice().reverse().map(r=>`<p><strong>${fmtS(r.date)} · Chapter ${r.chapter||""}</strong><br><span class="dim small">${esc(r.decision||r.nextFocus||"")}</span></p>`).join("")}</section>`}
+};
+function progressPage(){
+  if(PROGRESS_PAGES[page])return PROGRESS_PAGES[page]();
+  const p=P(),x=xpInfo(p.xp),f=freezeProgress(),week=last7(),logs=week.map(d=>{const l=logOf(d),t=trackerTargets(l);return{l,v:[pct(l.sleepMin,t.sleep),pct(l.drink,t.drink),pct(l.rest,t.rest)]}});
+  const avg=k=>{const a=logs.map(r=>r.l[k]).filter(Boolean);return a.length?a.reduce((s,v)=>s+v,0)/a.length:0},nf=v=>v.toLocaleString("id-ID",{maximumFractionDigits:1});
+  const ratio=(name,done,all,key,c,act)=>`<button class="tap mrow" onclick="${act}"><strong>${name}</strong><span class="dim small">${all?`${done} dari ${all} selesai`:"belum ada"}</span>${meter(key,pct(done,all),c)}</button>`;
+  const count=(rows)=>[rows.filter(r=>r.status==="done").length,rows.length];
+  const tip=l=>{const t=trackerTargets(l);return `tidur ${l.sleepMin?jam(l.sleepMin):0}/${jam(t.sleep)} jam, minum ${l.drink}/${t.drink} gelas, istirahat ${l.rest}/${t.rest} menit`};
+  const focus=S.weaknesses.find(w=>w.focus),g=chapterGoal(),lastWeekly=S.reviews.filter(r=>r.kind==="weekly").map(r=>r.date).sort().pop(),thisWeek=lastWeekly&&lastWeekly>=weekStart(today());
+  return `<h1>Progress</h1>
+  <button class="tap panel" onclick="openSheet('xp')"><span class="hero-id" style="margin:0">${crest("lv",pct(x.current,x.target),x.level)}<span style="min-width:0"><strong class="q" style="font-size:20px">Level ${x.level}</strong><br><span class="dim small">XP ${x.current}/${x.target}</span></span><span style="margin-left:auto">${GO}</span></span></button>
+  <section class="panel"><button class="tap head" onclick="goPage('pg-week')"><h2>7 hari terakhir</h2>${GO}</button><p class="dim small" style="margin:2px 0 0">${logs.some(r=>r.l.sleepMin||r.l.drink||r.l.rest)?"Tekan satu hari untuk rinciannya.":"Belum ada catatan minggu ini. Mulai dari bola HP, MP, dan Stamina di Home."}</p>
+  <span class="scale">Garis atas = 100% target</span><div class="plot">${week.map((d,i)=>`<button onclick="openSheet('day','${d}')" aria-label="${fmt(d)}: ${tip(logs[i].l)}" title="${fmtS(d)}: ${tip(logs[i].l)}">${["hp","mp","st"].map((c,j)=>`<i data-a="w${i}${j}" style="--c:var(--c-${c});--v:${logs[i].v[j]}"></i>`).join("")}</button>`).join("")}</div><div class="axis">${week.map(d=>`<span>${dayName(d)}</span>`).join("")}</div>
+  <div class="keys"><span><i style="--c:var(--c-hp)"></i>Tidur, rata-rata ${avg("sleepMin")?nf(avg("sleepMin")/60)+" jam":"–"}</span><span><i style="--c:var(--c-mp)"></i>Minum ${avg("drink")?nf(avg("drink"))+" gelas":"–"}</span><span><i style="--c:var(--c-st)"></i>Istirahat ${avg("rest")?nf(avg("rest"))+" menit":"–"}</span></div></section>
+  <section class="panel"><button class="tap head" onclick="goPage('pg-goals')"><h2>Goal & task</h2>${GO}</button>
+  ${[["major","Major goal"],["middle","Middle goal"],["minor","Minor goal"]].map(t=>ratio(t[1],...count(S.goals.filter(g=>g.tier===t[0])),"g-"+t[0],"var(--xp)","goPage('pg-goals')")).join("")}${ratio("Task",...count(S.tasks),"g-task","var(--xp)","show('home','tasks')")}</section>
+  <section class="panel"><h2>Per cakupan hidup</h2>${DOMAINS.map(d=>ratio(d[1],...count([...S.goals,...S.tasks].filter(r=>r.domain===d[0])),"c-"+d[0],"var(--accent)",`openSheet('domain','${d[0]}')`)).join("")}</section>
+  <div class="bento">
+  ${box("pg-weekly",0,"goPage('pg-weekly')","Weekly Review",thisWeek?"Sudah minggu ini":lastWeekly?"Terakhir "+fmtS(lastWeekly):"Belum pernah")}
+  ${box("pg-chapter",1,"goPage('pg-chapter')","Chapter "+p.chapter,g?esc(g.title):"Belum ada main goal")}
+  ${box("pg-focus",2,"goPage('pg-focus')","Fokus perbaikan",focus?esc(focus.title):"Belum dipilih")}
+  ${box("tracker",3,"openSheet('freeze')","Streak","menuju Freeze "+f.current+"/7",segs(7,f.current),`<span class="big">${f.streak}</span>`)}</div>`;
 }
 function saveWeaknessProgress(id){const w=S.weaknesses.find(x=>x.id===id);w.progressNote=$("weak-progress").value.trim();save();render("weak-")}
 function saveWeekly(){const v=id=>$(id).value.trim();
@@ -1397,33 +1724,26 @@ function closeChapter(){
   }
   err="";save();render("ch-");
 }
-function profilePage(){
-  const p=P();
-  const major=S.goals.find(x=>x.tier==="major"&&x.status==="active"&&x.chapter===p.chapter);
-  return `<h1>Profile</h1><p class="dim small">${esc(p.name)} · ${esc(p.cls)} · Level ${xpInfo(p.xp).level} · Chapter ${p.chapter} · data lokal ${isWeb?"di browser ini":"SQLite"}</p>
-  ${err?`<p class="err">${esc(err)}</p>`:""}
-  <section class="card"><h2>Persona & Settings</h2>
+/* Halaman rincian Profile. */
+const PROFILE_PAGES={
+"pf-persona":()=>{const p=P();return `<h1>Persona</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card" onchange="saveProfile(true)">
   <label class="lbl">Nama persona</label><input id="pr-name" class="input" value="${esc(p.name)}">
   <label class="lbl">Class</label>${classSelect("pr-cls",p.cls)}
   <label class="lbl">Cakupan hidup aktif</label>${scopeChecks("pr",activeDomains())}
-  <div class="grid2"><div><label class="lbl">Drink (gelas/hari)</label><input id="pr-drink" type="number" min="1" max="30" class="input" value="${p.drinkTarget}"></div>
-  <div><label class="lbl">Isi satu gelas (ml)</label><input id="pr-drinkml" type="number" min="50" max="2000" step="50" class="input" value="${p.drinkMl||250}"></div>
-  <div><label class="lbl">Tidur (jam)</label><input id="pr-sleep" type="number" min="3" max="14" step="0.5" class="input" value="${p.sleepTarget/60}"></div>
-  <div><label class="lbl">Jam tidur target</label>${timeInput("pr-sleeptime",p.sleepTime)}</div>
-  <div><label class="lbl">Jam bangun target</label>${timeInput("pr-wake",p.wakeTime)}</div>
-  <div><label class="lbl">Rest (menit/hari)</label><input id="pr-rest" type="number" min="1" max="600" class="input" value="${p.restTarget}"></div>
-  <div><label class="lbl">Diary dibuka jam</label>${timeInput("pr-diary",p.diaryTime)}</div>
-  <div><label class="lbl">Reminder tracker jam</label>${timeInput("pr-trackertime",p.trackerTime||"20:00")}</div></div>
-  <p><button class="btn gold wide" onclick="saveProfile()">Simpan settings</button></p></section>
-  <section class="card"><h2>Notifikasi, backsound & privasi</h2>
-  <label class="checkline"><input type="checkbox" id="pr-notif" ${p.notifications?"checked":""}> Notifikasi aplikasi</label>
-  <label class="checkline"><input type="checkbox" id="pr-diary-rem" ${p.diaryReminder?"checked":""}> Reminder diary jam ${p.diaryTime}</label>
-  <label class="checkline"><input type="checkbox" id="pr-habit-rem" ${p.habitReminder?"checked":""}> Reminder habit yang punya jam</label>
-  <label class="checkline"><input type="checkbox" id="pr-tracker-rem" ${p.trackerReminder?"checked":""}> Reminder tracker</label>
+  <p class="dim small">Setiap perubahan langsung tersimpan.</p></section>`},
+"pf-target":()=>{const p=P();return `<h1>Target harian</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="panel" onchange="saveProfile(true)">
+  ${setRow("pr-sleep","Tidur","jam",3,14,.5,p.sleepTarget/60)}${setRow("pr-drink","Minum","gelas",1,30,1,p.drinkTarget)}${setRow("pr-drinkml","Isi satu gelas","ml",50,2000,50,p.drinkMl||250)}${setRow("pr-rest","Istirahat","menit",5,600,5,p.restTarget)}</section>
+  <section class="card" onchange="saveProfile(true)"><h2>Jam harian</h2><div class="grid2" style="grid-template-columns:1fr 1fr"><div><label class="lbl">Tidur</label>${timeInput("pr-sleeptime",p.sleepTime)}</div>
+  <div><label class="lbl">Bangun</label>${timeInput("pr-wake",p.wakeTime)}</div><div><label class="lbl">Diary dibuka</label>${timeInput("pr-diary",p.diaryTime)}</div>
+  <div><label class="lbl">Reminder tracker</label>${timeInput("pr-trackertime",p.trackerTime||"20:00")}</div></div><p class="dim small">Setiap perubahan langsung tersimpan.</p></section>`},
+"pf-notif":()=>{const p=P();return `<h1>Notifikasi & privasi</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card" onchange="savePreferenceSettings(true)"><h2>Reminder</h2>${onOff("pr-notif",p.notifications,"Notifikasi aplikasi")}${onOff("pr-diary-rem",p.diaryReminder,"Diary","Jam "+p.diaryTime)}${onOff("pr-habit-rem",p.habitReminder,"Habit","Yang punya jam")}${onOff("pr-tracker-rem",p.trackerReminder,"Tracker","Jam "+(p.trackerTime||"20:00"))}
   <div class="grid2"><div><label class="lbl">Quiet hours mulai</label>${timeInput("pr-quiet-start",p.quietStart)}</div>
   <div><label class="lbl">Quiet hours selesai</label>${timeInput("pr-quiet-end",p.quietEnd)}</div></div>
   <p class="dim small">Reminder native memakai alarm tidak eksak agar tidak butuh izin exact alarm; Android dapat menggeser beberapa menit. Jam mengikuti zona perangkat, tampilan aplikasi Asia/Jakarta.</p>
-  ${inQuiet(p.diaryTime)||inQuiet(p.trackerTime)?`<p class="err">Reminder ${[inQuiet(p.diaryTime)?"diary jam "+p.diaryTime:"",inQuiet(p.trackerTime)?"tracker jam "+p.trackerTime:""].filter(Boolean).join(" dan ")} tidak akan berbunyi karena masuk quiet hours.</p>`:""}
+  <p class="err" id="quiet-warn">${esc(quietWarning())}</p>
   ${isWeb?`<p class="dim small">Di versi web, notifikasi tidak berbunyi. Popup diary hanya muncul saat halaman ini terbuka.</p>`:`<p><button class="btn" onclick="requestNotificationPermission()">Izinkan notifikasi Android</button></p>`}
   <label class="lbl">Backsound diary default</label><select id="pr-backsound" class="input">${["chilling","vibrant","lofi","relaxing"].map(m=>`<option ${m===p.backsound?"selected":""}>${m}</option>`).join("")}</select>
   <label class="lbl">Privasi share achievement</label><select id="pr-share" class="input">
@@ -1431,8 +1751,9 @@ function profilePage(){
   <option value="text" ${p.sharePrivacy==="text"?"selected":""}>Utamakan teks/caption</option>
   <option value="private" ${p.sharePrivacy==="private"?"selected":""}>Private — ingatkan sebelum share</option></select>
   <p class="dim small">Achievement tidak pernah dibagikan otomatis. Diary tidak punya tombol share publik.</p>
-  <p><button class="btn gold wide" onclick="savePreferenceSettings()">Simpan notifikasi & privasi</button></p></section>
-  <section class="card" id="deep-setup"><h2>Deep Setup · Routine</h2>
+  <p class="dim small">Setiap perubahan langsung tersimpan.</p></section>`},
+"pf-routine":()=>{const p=P();return `<h1>Routine</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card">
   <p class="dim small">Routine statis adalah jadwal tetap. Routine dinamis adalah pola yang di-tracking dengan range jam atau target konsistensi.</p>
   ${S.routines.length?`<div class="ledger">${S.routines.map(r=>`<div style="padding:10px 0">
     ${editingRoutine===r.id?routineForm("er",r)+`<div class="row"><button class="btn grow" onclick="editingRoutine=null;render()">Batal</button><button class="btn gold grow" onclick="saveRoutineEdit(${r.id})">Simpan routine</button></div>`
@@ -1442,8 +1763,9 @@ function profilePage(){
       <button class="btn" onclick="toggleRoutine(${r.id})">${r.active?"Nonaktifkan":"Aktifkan"}</button>
       <button class="btn ghost danger" onclick="deleteRoutine(${r.id})">×</button></div>`}</div>`).join("")}</div>`:'<p class="dim">Belum ada routine.</p>'}
   <details ${S.routines.length?"":"open"}><summary>Tambah routine</summary>${routineForm("rt",null)}
-  <p><button class="btn wide" onclick="addRoutine()">Tambah routine</button></p></details></section>
-  <section class="card"><h2>Deep Setup · Kekurangan & Kelemahan</h2>
+  <p><button class="btn wide" onclick="addRoutine()">Tambah routine</button></p></details></section>`},
+"pf-weakness":()=>{const p=P();return `<h1>Kelemahan</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card">
   ${S.weaknesses.length?`<div class="ledger">${S.weaknesses.map(w=>`<div style="padding:10px 0">
     ${editingWeakness===w.id?`<label class="lbl">Kelemahan</label><input id="ew-title" class="input" value="${esc(w.title)}">
       <label class="lbl">Cakupan</label>${domSelect("ew-dom",w.domain)}
@@ -1463,16 +1785,18 @@ function profilePage(){
   <label class="checkline"><input type="checkbox" id="wk-focus"> Fokus dilawan Chapter ini</label>
   <label class="lbl">Fokus improvement Chapter ini</label><input id="pr-improvement" class="input" value="${esc(p.improvementFocus||"")}" placeholder="mis. Tidur sebelum 23:30 pada hari kuliah">
   <div class="row"><button class="btn grow" onclick="addWeakness()">Tambah kelemahan</button>
-  <button class="btn gold grow" onclick="saveImprovementFocus()">Simpan fokus</button></div></section>
-  <section class="card"><h2>Deep Setup · Steps Main Goal yang Sudah Dilakukan</h2>
+  <button class="btn gold grow" onclick="saveImprovementFocus()">Simpan fokus</button></div></section>`},
+"pf-steps":()=>{const p=P(),major=S.goals.find(x=>x.tier==="major"&&x.status==="active"&&x.chapter===p.chapter);return `<h1>Langkah yang sudah dilakukan</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card">
   ${major?`<p class="dim">Untuk <strong class="q">${esc(major.title)}</strong>: tercatat sebagai milestone tercapai, tanpa XP.</p>
     ${S.milestones.filter(m=>m.goalId===major.id&&m.done).map(m=>`<p>✓ <span class="q">${esc(m.title)}</span></p>`).join("")}
     <label class="lbl">Step yang sudah dilakukan</label><input id="done-step" class="input">
     <p><button class="btn wide" onclick="addDoneStep(${major.id})">Catat step</button></p>`:'<p class="dim">Belum ada main goal aktif.</p>'}
-  <p><button class="btn ${p.deepDone?"":"gold"} wide" onclick="finishDeepSetup()">${p.deepDone?"Deep Setup sudah ditandai selesai":"Tandai Deep Setup selesai"}</button></p></section>
-  <section class="card"><h2>Soula · AI Buddy</h2>
+  <p><button class="btn ${p.deepDone?"":"gold"} wide" onclick="finishDeepSetup()">${p.deepDone?"Deep Setup sudah ditandai selesai":"Tandai Deep Setup selesai"}</button></p></section>`},
+"pf-soula":()=>{const p=P();return `<h1>Soula</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <div style="text-align:center">${soula("wave",110)}</div><section class="card">
   <p class="dim">Soula siap kapan saja, tanpa perlu diatur. Tekan tombol Soula di Goals, Achievement, Diary, atau di bawah ini. Ia hanya membaca datamu saat kamu menekan tombolnya.</p>
-  <label class="checkline"><input type="checkbox" ${soulaAllowed()?"checked":""} onchange="setSoulaAllowed(this.checked)"> Langsung kirim tanpa layar pratinjau (diary dan foto tetap selalu ditanya)</label>
+  <label class="switch"><span><strong>Langsung kirim tanpa pratinjau</strong><br><span class="dim small">Diary dan foto tetap selalu ditanya</span></span><input type="checkbox" ${soulaAllowed()?"checked":""} onchange="setSoulaAllowed(this.checked)"></label>
   <label class="lbl">Ringkasan memori Soula (lokal, ikut dikirim sebagai konteks)</label>
   <textarea id="ai-memory" class="input" rows="3" placeholder="Preferensi, keputusan Weekly/Chapter Review, pola yang kamu setujui…">${esc(p.aiMemory||"")}</textarea>
   <details><summary>Pengaturan lanjutan: pakai server sendiri</summary>
@@ -1489,12 +1813,14 @@ function profilePage(){
   <textarea id="ai-feedback-result" class="input" rows="6">${esc(aiFeedback)}</textarea>
   <div class="row"><button class="btn grow" onclick="aiFeedback='';render()">Buang</button>
   <button class="btn gold grow" onclick="saveAiFeedback()">Simpan sebagai fokus minggu depan</button></div>`:""}
-  </section>
-  <section class="card"><h2>Privasi Diary</h2><p class="dim">PIN mengunci diary, buku, pencarian, dan ekspor di aplikasi ini. PIN disimpan sebagai hash iteratif, bukan teks asli.</p>
+  </section>`},
+"pf-privacy":()=>{const p=P();return `<h1>Kunci diary</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card"><p class="dim">PIN mengunci diary, buku, pencarian, dan ekspor di aplikasi ini. PIN disimpan sebagai hash iteratif, bukan teks asli.</p>
   ${p.pin?`<label class="lbl">PIN lama</label><input id="pr-pin-old" type="password" inputmode="numeric" class="input"><p class="dim small">PIN yang lupa tidak bisa dipulihkan.</p>`:""}
   <label class="lbl">PIN baru (4–8 angka${p.pin?", kosongkan untuk menghapus":""})</label><input id="pr-pin" type="password" inputmode="numeric" class="input">
-  <p><button class="btn" onclick="savePin()">${p.pin?"Ganti / hapus PIN":"Pasang PIN"}</button></p></section>
-  <section class="card"><h2>Backup lokal</h2>
+  <p><button class="btn" onclick="savePin()">${p.pin?"Ganti / hapus PIN":"Pasang PIN"}</button></p></section>`},
+"pf-backup":()=>{const p=P();return `<h1>Backup</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card">
   ${isWeb?`<p class="err">Ini versi web: data hanya ada di browser ini dan hilang kalau data browser dihapus. Muat sekitar 5 MB, jadi hanya beberapa foto. Ekspor backup secara rutin.</p>`:""}
   <p class="dim">${isWeb?"Data":"Database SQLite"} dan foto hanya ada di ponsel ini — tanpa Supabase atau cloud. Ekspor backup sebelum ganti ponsel, lalu impor di ponsel baru. App token tidak ikut backup.</p>
   <div class="row"><button class="btn gold grow" onclick="exportBackup()">Ekspor backup</button></div>
@@ -1503,8 +1829,9 @@ function profilePage(){
   <details><summary>Hapus semua data lokal</summary>
   <p class="err">Ini menghapus persona, goal, task, habit, tracker, diary, foto, XP, dan pengaturan Soula dari aplikasi ini. Ekspor backup dulu bila masih dibutuhkan.</p>
   <label class="lbl">Ketik HAPUS untuk konfirmasi</label><input id="delete-confirm" class="input">
-  <p><button class="btn danger wide" onclick="deleteAllLocalData()">Hapus semua data lokal</button></p></details></section>
-  <section class="card"><h2>Aturan Main Guild</h2>
+  <p><button class="btn danger wide" onclick="deleteAllLocalData()">Hapus semua data lokal</button></p></details></section>`},
+"pf-rules":()=>{const p=P();return `<h1>Aturan main</h1>${err?`<p class="err">${esc(err)}</p>`:""}
+  <section class="card">
   ${[["Goal","keinginan atau hasil; main goal adalah kumpulan pecahan middle/minor yang diatur sendiri, target tanggal dan jam 24 jam opsional"],
   ["Task","tindakan konkret yang wajib bertanggal; jam opsional"],
   ["Class","identitas persona saja; tidak mengubah gameplay dan bisa diganti tanpa penalti"],
@@ -1516,7 +1843,30 @@ function profilePage(){
   ["Soula","AI Buddy hanya aktif saat dipanggil; konteks sesi dibuang saat sesi ditutup; target default sleep 7 jam, drink 8 gelas, rest 60 menit, lalu mengikuti inputmu"],
   ["Milestone","setiap milestone/pecahan yang tercapai diapresiasi Soula; XP hanya sekali per milestone/goal agar tidak farming, dan momennya bisa dicatat sebagai little achievement/foto"],
   ["Data","SQLite lokal di ponsel; foto lokal; backup lewat ekspor/impor file (tanpa app token)"]].map(r=>`<p><strong>${r[0]}</strong> — ${r[1]}</p>`).join("")}
-  <p class="dim small">Font Bitter dan JetBrains Mono dibundel lokal dengan lisensi SIL OFL 1.1 di folder fonts aplikasi.</p></section>`;
+  <p class="dim small">Font Bitter dan JetBrains Mono dibundel lokal dengan lisensi SIL OFL 1.1 di folder fonts aplikasi.</p></section>`},
+};
+const setRow=(id,label,unit,min,max,step,val)=>`<div class="set"><div class="head"><label for="${id}">${label}</label><span><output id="${id}-out">${val.toLocaleString("id-ID")}</output> ${unit}</span></div>${slide(id,Math.min(min,val),Math.max(max,val),val%step?(Number.isInteger(val)?1:"any"):step,val,"var(--accent)",`$('${id}-out').textContent=(+this.value).toLocaleString('id-ID')`)}</div>`;
+const onOff=(id,on,label,sub="")=>`<label class="switch"><span><strong>${label}</strong>${sub?`<br><span class="dim small">${sub}</span>`:""}</span><input type="checkbox" id="${id}" ${on?"checked":""}></label>`;
+const quietWarning=()=>{const p=P(),a=[p.diaryReminder&&inQuiet(p.diaryTime)?"diary jam "+p.diaryTime:"",p.trackerReminder&&inQuiet(p.trackerTime)?"tracker jam "+p.trackerTime:""].filter(Boolean);return p.notifications&&a.length?`Reminder ${a.join(" dan ")} tidak akan berbunyi karena masuk quiet hours.`:""};
+function profilePage(){
+  if(PROFILE_PAGES[page])return PROFILE_PAGES[page]();
+  const p=P(),x=xpInfo(p.xp),major=S.goals.find(g=>g.tier==="major"&&g.status==="active"&&g.chapter===p.chapter),steps=major?S.milestones.filter(m=>m.goalId===major.id&&m.done).length:0;
+  const notif=[p.diaryReminder,p.habitReminder,p.trackerReminder].filter(Boolean).length,focus=S.weaknesses.find(w=>w.focus),big=v=>`<span class="big">${v}</span>`;
+  const deep=[S.routines.length>0,S.weaknesses.length>0,steps>0].filter(Boolean).length;
+  return `<h1>Profile</h1>
+  <button class="tap panel" onclick="goPage('pf-persona')"><span class="hero-id" style="margin:0">${crest("lv",pct(x.current,x.target),x.level)}<span style="min-width:0"><strong class="q" style="font-size:22px;overflow-wrap:anywhere">${esc(p.name)}</strong><br><span class="dim small">${esc(p.cls)} · Chapter ${p.chapter} · ${activeDomains().length} cakupan hidup</span></span><span style="margin-left:auto">${GO}</span></span></button>
+  <section class="panel"><button class="tap head" onclick="goPage('pf-target')"><h2>Target harian</h2>${GO}</button><div class="orbs" style="margin-top:12px">
+  ${[["sleep","var(--c-hp)",jam(p.sleepTarget)+" jam","tidur",p.sleepTarget/840],["drink","var(--c-mp)",p.drinkTarget+" gelas","minum",p.drinkTarget/16],["rest","var(--c-st)",p.restTarget+" mnt","rest",p.restTarget/120]].map(r=>orb("t-"+r[0],"Target "+r[3],r[0],Math.round(Math.min(.92,r[4])*100),r[1],r[2],r[3],"goPage('pf-target')")).join("")}</div></section>
+  ${p.deepDone?"":`<section class="panel"><h2>Deep Setup</h2><p class="dim small" style="margin:4px 0">${deep} dari 3 terisi: routine, kelemahan, dan langkah yang sudah dilakukan.</p>${segs(3,deep)}</section>`}
+  <div class="bento">
+  ${box("pf-routine",0,"goPage('pf-routine')","Routine",S.routines.length?"jadwal tersimpan":"Belum ada","",big(S.routines.length))}
+  ${box("pf-weakness",1,"goPage('pf-weakness')","Kelemahan",focus?"Fokus: "+esc(focus.title):S.weaknesses.length?"Belum pilih fokus":"Belum ada","",big(S.weaknesses.length))}
+  ${box("pf-steps",2,"goPage('pf-steps')","Langkah lama",major?"sudah dilakukan":"Belum ada main goal","",big(steps))}
+  ${box("pf-notif",3,"goPage('pf-notif')","Notifikasi",p.notifications?"reminder menyala":"Dimatikan",p.notifications?segs(3,notif):"",p.notifications?big(notif+"/3"):"")}
+  ${box("pf-soula",4,"goPage('pf-soula')","Soula",p.aiMemory?"Punya memori tentangmu":"AI Buddy")}
+  ${box("pf-privacy",5,"goPage('pf-privacy')","Kunci diary",p.pin?"PIN terpasang":"Belum dikunci")}
+  ${box("pf-backup",6,"goPage('pf-backup')","Backup",isWeb?"Data di browser ini":"Data di ponsel ini")}
+  ${box("pf-rules",7,"goPage('pf-rules')","Aturan main","XP, streak, Freeze")}</div>`;
 }
 function routineForm(prefix,r){
   r=r||{kind:"static",title:"",domain:"school",days:"1,2,3,4,5",startTime:"",endTime:"",note:"",targetCount:0,active:1};
@@ -1562,7 +1912,7 @@ function deleteAllLocalData(){
 /* Buang semua sisa data lama yang hanya hidup di memori. */
 function resetSession(){
   if(backsoundState)toggleBacksound();setRestTimer(null);photoCache.clear();for(const k of["diary-snooze","setup-draft","soula-ok"])localStorage.removeItem("soulsona-"+k);
-  aiSession=aiPending=aiDraft=achievementDraft=milestoneCelebration=habitDetail=null;aiBusy=diaryUnlocked=bookPreview=false;
+  sheet=aiSession=aiPending=aiDraft=achievementDraft=milestoneCelebration=habitDetail=null;aiBusy=diaryUnlocked=bookPreview=false;
   editingPiece=editingHabit=editingTask=editingGoal=editingRoutine=editingWeakness=editingAchievement=null;
   aiFeedback=aiDiarySummary=aiTokenDraft=diaryQuery=diaryPopupDismissed=bookMonth=bookYear=bookFrom=bookTo="";bookChapter=0;
   diaryDate=selectedHabitDate=today();drawnView="";
@@ -1588,29 +1938,36 @@ function aiRoutineFeedback(){
       (result.observations.length?"\nPola: "+result.observations.join("; "):"")+
       (result.adjustments.length?"\nPenyesuaian: "+result.adjustments.join("; "):"")+
       (result.focusNextWeek?"\nFokus minggu depan: "+result.focusNextWeek:"");
-      render("ai-feedback")});
+      render("ai-feedback");$("ai-feedback-result")?.scrollIntoView({block:"center"})});
 }
 function saveAiFeedback(){
   const v=$("ai-feedback-result").value.trim();if(!v)return fail("Feedback Soula kosong.");
   S.reviews.push({id:uid(),kind:"weekly",date:today(),keepWin:"",reducePattern:"",nextFocus:v,adjustment:"",decision:"",taskId:0,chapter:P().chapter});
   aiFeedback="";err="";save();render();
 }
-function saveProfile(){const p=P();
-  for(const id of["pr-sleeptime","pr-wake","pr-diary","pr-trackertime"])if(!isClock($(id).value))return fail("Semua jam harus format 24 jam HH:MM.");
-  if(!readScopes("pr"))return fail("Pilih minimal satu cakupan hidup aktif.");
-  p.name=$("pr-name").value.trim()||p.name;p.cls=$("pr-cls").value;p.domains=readScopes("pr");
-  p.drinkTarget=Math.round(num($("pr-drink").value,8,1,30));p.drinkMl=Math.round(num($("pr-drinkml").value,250,50,2000));
-  p.sleepTarget=Math.round(num($("pr-sleep").value,7,3,14)*60);p.sleepTime=$("pr-sleeptime").value;p.wakeTime=$("pr-wake").value;
-  p.restTarget=Math.round(num($("pr-rest").value,60,1,600));p.diaryTime=$("pr-diary").value;p.trackerTime=$("pr-trackertime").value;
-  err="";save();render("pr-name","pr-cls","pr-scope","pr-drink","pr-sleep","pr-wake","pr-rest","pr-diary","pr-trackertime")}
-function savePreferenceSettings(){const p=P();
-  if(!isClock($("pr-quiet-start").value)||!isClock($("pr-quiet-end").value))return fail("Quiet hours harus HH:MM.");
+function saveProfile(quiet){const p=P(),has=id=>!!$(id),stop=m=>quiet?void toast(m,"think"):fail(m);
+  const clocks={"pr-sleeptime":"sleepTime","pr-wake":"wakeTime","pr-diary":"diaryTime","pr-trackertime":"trackerTime"};
+  let badClock=false;for(const id in clocks)if(has(id)&&!isClock($(id).value=normClock($(id).value)))badClock=true;
+  if(badClock&&!quiet)return fail("Semua jam harus format 24 jam HH:MM.");
+  if(document.querySelector(".pr-scope")&&!readScopes("pr"))return stop("Pilih minimal satu cakupan hidup aktif.");
+  if(has("pr-name")&&!$("pr-name").value.trim())return stop("Nama persona belum diisi.");
+  for(const id in clocks)if(has(id)&&isClock($(id).value))p[clocks[id]]=$(id).value;
+  if(has("pr-name")){p.name=$("pr-name").value.trim()||p.name;p.cls=$("pr-cls").value;p.domains=readScopes("pr")}
+  if(has("pr-drink"))p.drinkTarget=Math.round(num($("pr-drink").value,8,1,30));
+  if(has("pr-drinkml"))p.drinkMl=Math.round(num($("pr-drinkml").value,250,50,2000));
+  if(has("pr-sleep"))p.sleepTarget=Math.round(num($("pr-sleep").value,7,3,14)*60);
+  if(has("pr-rest"))p.restTarget=Math.round(num($("pr-rest").value,60,1,600));
+  saved(quiet,"pr-");if(badClock)toast("Jam yang kosong belum disimpan.","think")}
+function saved(quiet,...forms){err="";save();if(quiet&&!err)toast("Tersimpan","happy");else render(...forms)}
+function savePreferenceSettings(quiet){const p=P(),q=["pr-quiet-start","pr-quiet-end"];
+  const bad=q.filter(id=>!isClock($(id).value=normClock($(id).value))).length>0;if(bad&&!quiet)return fail("Quiet hours harus HH:MM.");
+  const was=p.notifications;
   p.notifications=$("pr-notif").checked?1:0;p.diaryReminder=$("pr-diary-rem").checked?1:0;
   p.habitReminder=$("pr-habit-rem").checked?1:0;p.trackerReminder=$("pr-tracker-rem").checked?1:0;
-  p.quietStart=$("pr-quiet-start").value;p.quietEnd=$("pr-quiet-end").value;
+  if(!bad){p.quietStart=$(q[0]).value;p.quietEnd=$(q[1]).value}
   p.backsound=$("pr-backsound").value;p.sharePrivacy=$("pr-share").value;
-  if(p.notifications)requestNotificationPermission();
-  err="";save();render("pr-notif","pr-diary-rem","pr-habit-rem","pr-tracker-rem","pr-quiet","pr-backsound","pr-share")}
+  if(p.notifications&&!was)requestNotificationPermission();
+  $("quiet-warn").textContent=quietWarning();saved(quiet,"pr-");if(bad)toast("Quiet hours yang kosong belum disimpan.","think")}
 function addRoutine(){const x=readRoutineForm("rt");if(!x)return;S.routines.push({id:uid(),...x,active:1});err="";save();render("rt-")}
 function saveRoutineEdit(id){const x=readRoutineForm("er");if(!x)return;Object.assign(S.routines.find(r=>r.id===id),x);editingRoutine=null;err="";save();render()}
 function toggleRoutine(id){const r=S.routines.find(x=>x.id===id);r.active=r.active?0:1;save();render()}
@@ -1681,15 +2038,15 @@ function draw(){
     `<button class="btn ghost noprint" onclick="goPage('overview')">‹ Home</button>`+
     ({tracker:trackerPage,goals:goalsPage,tasks:tasksPage,"new-task":newTaskPage,habits:habitsPage,schedule:schedulePage,mistake:mistakePage,achievement:achievementPage}[page]||home)();
   else if(tab==="diary")body=diaryPage();
-  else if(tab==="progress")body=progressPage();
-  else body=profilePage();
-  const menuKey=tab==="home"?page:tab;
+  else body=(page==="overview"?"":`<button class="btn ghost noprint" onclick="goPage('overview')">‹ ${tab==="progress"?"Progress":"Profile"}</button>`)+(tab==="progress"?progressPage():profilePage());
+  const menuKey=tab==="home"||page!=="overview"?page:tab;
   /* Tidak semua halaman punya tempat pesan sendiri. */
   const note=err?`<p class="err">${esc(err)}</p>`:"";if(note&&!body.includes(note))body=note+body;
   if(TILES[menuKey])body=body.replace("<h1>",()=>`<h1 class="titled">${tile(menuKey)}`);
-  app.innerHTML=body+`<nav>${[["home","Home"],["diary","Diary"],["progress","Progress"],["profile","Profile"]].map(n=>`<button class="${tab===n[0]?"on":""}" ${tab===n[0]?'aria-current="page"':""} onclick="go('${n[0]}')">${icon(n[0])}${n[1]}</button>`).join("")}</nav>`;
+  if(!atHome())body=`<span class="corner noprint${tab==="diary"?" row1":""}">${logo(34)}</span>`+body;
+  app.innerHTML=body+`<nav><i class="pill" data-a="nav" style="--v:${["home","diary","progress","profile"].indexOf(tab)}"></i>${[["home","Home"],["diary","Diary"],["progress","Progress"],["profile","Profile"]].map(n=>`<button class="${tab===n[0]?"on":""}" ${tab===n[0]?'aria-current="page"':""} onclick="go('${n[0]}')">${icon(n[0])}${n[1]}</button>`).join("")}</nav>`;
   /* Popup Deep Setup sekali per profil, begitu Home pertama tampil. */
-  $("modal").innerHTML=aiPreviewModal()||milestoneCelebrationModal()||(diaryPopupDue()?`<div class="modal" role="dialog" aria-modal="true">
+  $("modal").innerHTML=aiPreviewModal()||milestoneCelebrationModal()||sheetModal()||(diaryPopupDue()?`<div class="modal" role="dialog" aria-modal="true">
     <div class="notice"><span class="stamp">DIARY ${P().diaryTime}</span><h2>Diary hari ini sudah dibuka</h2>
     <p class="dim">Tiga section singkat, atau foto diary tulisan tangan. Entry hari ini belum tersimpan.</p>
     <div class="row"><button class="btn grow" onclick="snoozeDiaryPopup()">Ingatkan 30 menit lagi</button>
@@ -1707,7 +2064,7 @@ function draw(){
     <div class="row"><button class="btn grow" onclick="closeDeep(false)">Nanti</button>
     <button class="btn gold grow" autofocus onclick="closeDeep(true)">Mulai Deep Setup</button></div></div></div>`:""));
 }
-function closeDeep(start){P().deepSeen=1;save();if(start){go("profile");setTimeout(()=>$("deep-setup")?.scrollIntoView(),60)}else render()}
+function closeDeep(start){P().deepSeen=1;save();if(start)show("profile","pf-routine");else render()}
 function snoozeDiaryPopup(){localStorage.setItem("soulsona-diary-snooze",String(Date.now()+30*60000));render()}
 function openDiaryFromPopup(){diaryPopupDismissed=today();go("diary")}
 /* Jalan tiap 30 detik dan setiap aplikasi dibuka lagi: timer rest, pergantian hari, popup diary. */
@@ -1717,12 +2074,13 @@ function tick(){if(!P())return;finishRestTimer();
   else if(diaryPopupDue()&&!$("modal").innerHTML)render()}
 setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P()&&!P().deepSeen&&!aiDraft&&!aiPending&&tab==="home")closeDeep(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet)return closeSheet();if(e.key==="Escape"&&P()&&!$("splash")&&/DEEP SETUP/.test($("modal").textContent)&&!P().deepSeen&&!aiDraft&&!aiPending&&tab==="home")closeDeep(false)});
 if(isWeb)navigator.storage?.persist?.().catch(()=>{}); // minta browser tidak menghapus data otomatis
 scheduleNativeReminders();
-history.replaceState({root:1},"");
-render();
+depth=history.state?.d||0;if(!depth)history.replaceState({d:0},"");
+render();syncHistory();
 tick();
+if(!loadFailed)splash();
 
 </script>
 </body></html>

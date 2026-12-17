@@ -1,4 +1,24 @@
-# SoulSona Guild — APK Android lokal
+# Soulsona
+
+Daily tracker bertema RPG dengan Soula, hantu kecil yang menemani perjalananmu. Dulu bernama SoulSona Guild.
+
+- Landing page: https://soulsona-guild.vercel.app
+- Versi web (tampilan 0.8.0): https://soulsona-guild.vercel.app/app
+- APK di repo ini masih **0.7.0** dengan tampilan lama. Lihat "Membuat APK 0.8.0".
+
+## Yang baru di 0.8.0
+
+- Splash screen dan Soula dengan 8 ekspresi. Soula muncul di semua halaman.
+- Home, Progress, dan Profile memakai kotak yang bisa ditekan. HP, MP, Stamina, streak, XP, dan grafik 7 hari membuka rinciannya di lembar bawah.
+- Pengaturan Profile langsung tersimpan saat diubah.
+- Animasi di tiap menu, dan mati sendiri bila ponsel diatur untuk mengurangi gerakan.
+- Data yang gagal dibaca tidak lagi dianggap pengguna baru, dan simpan yang gagal diberi tahu.
+
+## Membuat APK 0.8.0
+
+Isi `assets/` APK adalah isi folder `app/`: `index.html`, `soula.webp`, `guild-hall.webp`, `diary-campfire.webp`, dan `fonts/`. Package tetap `id.soulsona.guild`, versionCode 6. **Tandatangani dengan keystore yang dipakai 0.7.0**, kalau tidak Android menolak memasangnya di atas versi lama. Keystore tidak boleh masuk repo.
+
+# APK 0.7.0
 
 ## File dan versi
 
