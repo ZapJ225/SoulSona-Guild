@@ -3,8 +3,8 @@
 Daily tracker bertema RPG dengan Soula, hantu kecil yang menemani perjalananmu. Dulu bernama SoulSona Guild.
 
 - Landing page: https://soulsona-guild.vercel.app
-- Versi web (tampilan 0.8.0): https://soulsona-guild.vercel.app/app
-- APK di repo ini masih **0.7.0** dengan tampilan lama. Lihat "Membuat APK 0.8.0".
+- Versi web (0.8.2): https://soulsona-guild.vercel.app/app
+- APK di repo ini masih **0.7.0** dengan tampilan lama. Lihat "Membuat APK 0.8.2".
 
 ## Yang baru di 0.8.0
 
@@ -14,9 +14,17 @@ Daily tracker bertema RPG dengan Soula, hantu kecil yang menemani perjalananmu. 
 - Animasi di tiap menu, dan mati sendiri bila ponsel diatur untuk mengurangi gerakan.
 - Data yang gagal dibaca tidak lagi dianggap pengguna baru, dan simpan yang gagal diberi tahu.
 
-## Membuat APK 0.8.0
+## Yang baru di 0.8.2
 
-Isi `assets/` APK adalah isi folder `app/`: `index.html`, `soula.webp`, `guild-hall.webp`, `diary-campfire.webp`, dan `fonts/`. Package tetap `id.soulsona.guild`, versionCode 6. **Tandatangani dengan keystore yang dipakai 0.7.0**, kalau tidak Android menolak memasangnya di atas versi lama. Keystore tidak boleh masuk repo.
+- Ekspor, impor, dan hapus data di Profile > Backup meminta PIN bila PIN diary dipasang. Hash PIN tidak ikut file backup.
+- Data yang rusak membuka halaman pemulihan, dan data lama tidak ditimpa.
+- Impor backup memeriksa isinya dulu. Foto lama diubah ke JPEG, dan foto yang tidak terbaca dilewati.
+- Soula selalu menampilkan pratinjau sebelum mengirim, dan hanya mengirim data yang dibutuhkan tugasnya. Tetap tanpa token.
+- Freeze dari streak 7, 14, 21 hari dan seterusnya tidak hilang saat saldo penuh.
+
+## Membuat APK 0.8.2
+
+Isi `assets/` APK adalah isi folder `app/`: `index.html`, `soula.webp`, `guild-hall.webp`, `diary-campfire.webp`, dan `fonts/`. Package tetap `id.soulsona.guild`, versionCode 8. **Tandatangani dengan keystore yang dipakai 0.7.0**, kalau tidak Android menolak memasangnya di atas versi lama. Keystore tidak boleh masuk repo.
 
 # APK 0.7.0
 
@@ -73,7 +81,7 @@ Tidak ada izin lokasi, kontak, kamera, mikrofon, atau akses file umum. Foto dipi
 
 ## Menyambungkan Soula
 
-**Versi web dan APK 0.7.1 ke atas:** tidak perlu diatur. Soula langsung memakai `https://soulsona-guild.vercel.app`, tanpa token. Pertanyaan pertama menampilkan data yang dikirim; setelah disetujui, tombol Soula langsung bekerja. Diary dan foto selalu ditanya lagi.
+**Versi web dan APK 0.8.2:** tidak perlu diatur. Soula langsung memakai `https://soulsona-guild.vercel.app`, tanpa token. Data yang dikirim selalu ditampilkan dulu.
 
 **APK 0.7.0 di repo ini:** masih mewajibkan kolom endpoint dan app token di **Profile > Soula**. Isi endpoint dengan `https://soulsona-guild.vercel.app` dan token dengan teks apa saja.
 

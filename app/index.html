@@ -186,11 +186,18 @@ main{position:relative}.corner{position:absolute;right:16px;top:18px}.corner.row
 const isWeb=!window.Android;
 const TABLES=["profile","goals","milestones","tasks","habits","habit_entries","tracker","diary","achievements","reviews","xp_ledger","freeze_rewards","routines","weaknesses","mistakes"];
 /* Kalau data gagal dibaca, jangan pernah menulis: data lama masih bisa diselamatkan. */
-let loadFailed=false;
+let loadFailed=false,loadedData=null,recoveryData=null;
 let S={};TABLES.forEach(t=>S[t]=[]);
-try{const raw=window.Android?Android.loadAll():localStorage.getItem("soulsona");if(raw){const d=JSON.parse(raw);if(window.Android&&!d.profile)throw Error("load");TABLES.forEach(t=>S[t]=d[t]||[])}}catch(e){loadFailed=true}
+/* Data mentah disimpan terpisah. Normalisasi defensif dijalankan setelah
+   helper tanggal/jam siap; bila bentuknya rusak, aplikasi masuk recovery
+   dan tidak menulis apa pun ke database lama. */
+try{const raw=window.Android?Android.loadAll():localStorage.getItem("soulsona");
+  if(raw){loadedData=JSON.parse(raw);
+    if(!loadedData||typeof loadedData!=="object"||Array.isArray(loadedData))throw Error("load");
+    if(window.Android&&!Array.isArray(loadedData.profile))throw Error("load");
+  }}catch(e){loadFailed=true;recoveryData=loadedData}
 function save(){if(loadFailed)return;const j=JSON.stringify(S);
-  try{if(window.Android)Android.saveAll(j);else localStorage.setItem("soulsona",j)}catch(e){err="Perubahan terakhir belum tersimpan. Memori ponsel mungkin penuh; kosongkan sedikit lalu coba lagi."}
+  try{if(window.Android){if(Android.saveAll(j)===false)throw Error("save")}else localStorage.setItem("soulsona",j)}catch(e){err="Perubahan terakhir belum tersimpan. Memori ponsel mungkin penuh; kosongkan sedikit lalu coba lagi."}
   scheduleNativeReminders();if(window.Android){clearTimeout(checkTimer);checkTimer=setTimeout(checkSaved,2500)}}
 let checkTimer=0;
 function checkSaved(){let ok=false;try{const d=JSON.parse(Android.loadAll());ok=TABLES.every(t=>(d[t]||[]).length===S[t].length)&&(!S.profile[0]||+d.profile[0].xp===+S.profile[0].xp)}catch(e){}
@@ -262,26 +269,92 @@ const classSelect=(id,val)=>`<select id="${id}" class="input">${CLASSES.map(c=>`
 const activeDomains=()=>String(P()?.domains||"").split(",").filter(Boolean);
 const scopeChecks=(prefix,selected)=>`<div class="scopegrid">${DOMAINS.map(d=>`<label><input type="checkbox" class="${prefix}-scope" value="${d[0]}" ${selected.includes(d[0])?"checked":""}> ${d[1]}</label>`).join("")}</div>`;
 const readScopes=prefix=>[...document.querySelectorAll("."+prefix+"-scope:checked")].map(x=>x.value).join(",");
-function normalizeState(){
-  const p=S.profile[0];
-  if(p){const base={domains:"",drinkTarget:8,drinkMl:250,sleepTarget:420,sleepTime:"23:30",wakeTime:"06:30",restTarget:60,diaryTime:"21:00",xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""};for(const k in base)if(p[k]===undefined||p[k]===null)p[k]=base[k];
-    for(const k of["drinkTarget","sleepTarget","restTarget","chapter"])if(!(p[k]>0))p[k]=base[k]}
-  if(p){for(const [k,v] of Object.entries({drinkMl:250,sleepTime:"23:30",diaryTime:"21:00",wakeTime:"06:30",trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask"}))if(p[k]===undefined||p[k]===""||p[k]===null)p[k]=v;
-    for(const k of["notifications","diaryReminder","habitReminder","trackerReminder"])if(p[k]===undefined||p[k]===null)p[k]=1;}
-  S.goals.forEach(g=>{g.parentId=+g.parentId||0;g.criteria=g.criteria||"";g.targetDate=g.targetDate||"";g.targetTime=g.targetTime||"";g.sortOrder=+g.sortOrder||g.id;g.status=g.status||"active";g.chapter=+g.chapter||1;g.completedDate=g.completedDate||"";g.note=g.note||""});
-  S.milestones.forEach((m,i)=>{m.done=m.done?1:0;m.targetDate=m.targetDate||"";m.targetTime=m.targetTime||"";m.criteria=m.criteria||"";m.sortOrder=+m.sortOrder||i+1});
-  S.tasks.forEach(t=>{t.goalId=+t.goalId||0;t.dueTime=t.dueTime||"";t.status=t.status||"active";t.isFirst=t.isFirst?1:0;t.isGoalFirst=t.isGoalFirst?1:0;t.isRepair=t.isRepair?1:0;t.completedDate=t.completedDate||"";t.note=t.note||"";t.estimateMin=+t.estimateMin||0;t.weaknessId=+t.weaknessId||0;t.mistakeId=+t.mistakeId||0});
-  S.habits.forEach((h,i)=>{h.target=+h.target||1;h.unit=h.unit||"kali";h.archived=h.archived?1:0;h.description=h.description||"";h.icon=h.icon||"mark";h.color=h.color||"green";h.type=h.type||(h.target>1||h.unit!=="kali"?"number":"check");h.scheduleType=h.scheduleType||"daily";h.scheduleDays=h.scheduleDays||"";h.quota=+h.quota||1;h.intervalDays=+h.intervalDays||2;h.startDate=h.startDate||h.createdDate||today();h.reminderTime=h.reminderTime||"";h.createdDate=h.createdDate||h.startDate;h.sortOrder=+h.sortOrder||i+1});
-  S.habit_entries.forEach(e=>{e.value=+e.value||0;e.skip=e.skip?1:0;e.note=e.note||""});
-  S.tracker.forEach(l=>{l.drink=+l.drink||0;l.sleepMin=+l.sleepMin||0;l.rest=+l.rest||0;l.badDay=l.badDay?1:0;l.frozen=l.frozen?1:0;l.sleepStart=l.sleepStart||"";l.wakeTime=l.wakeTime||"";l.sleepQuality=+l.sleepQuality||0;l.drinkMl=+l.drinkMl||0});
-  S.diary.forEach(d=>{d.chapter=+d.chapter||1;d.prompt=d.prompt||"";d.did=d.did||"";d.reflection=d.reflection||"";d.extra=d.extra||"";d.photo=d.photo||"";d.mood=d.mood||"chilling";d.backsound=d.backsound||d.mood||"chilling";d.updatedAt=d.updatedAt||""});
-  S.achievements.forEach(a=>{a.shared=a.shared?1:0});
-  S.reviews.forEach(r=>{r.decision=r.decision||"";r.taskId=+r.taskId||0;r.chapter=+r.chapter||1});
-  S.routines.forEach(r=>{r.days=r.days||"";r.startTime=r.startTime||"";r.endTime=r.endTime||"";r.note=r.note||"";r.targetCount=+r.targetCount||0;r.active=r.active===0?0:1});
-  S.weaknesses.forEach(w=>{w.impact=+w.impact||2;w.focus=w.focus?1:0;w.note=w.note||"";w.progressNote=w.progressNote||""});
-  S.mistakes.forEach(m=>{m.lesson=m.lesson||"";m.weaknessId=+m.weaknessId||0;m.repairTaskId=+m.repairTaskId||0;m.severity=+m.severity||2});
+
+/* Skema field yang sama dengan SQLite native. State dari database, web,
+   atau file backup tidak dipercaya begitu saja: tabel harus array, row
+   harus object biasa, field di-whitelist, dan tipe dipaksa aman. */
+const STATE_FIELDS={
+  profile:["id:i","name","cls","domains","drinkTarget:i","drinkMl:i","sleepTarget:i","sleepTime","wakeTime","restTarget:i","diaryTime","xp:i","freeze:i","chapter:i","deepSeen:i","deepDone:i","pin","aiEndpoint","aiToken","aiTokenEndpoint","aiMemory","notifications:i","diaryReminder:i","habitReminder:i","trackerReminder:i","trackerTime","quietStart","quietEnd","backsound","sharePrivacy","improvementFocus"],
+  goals:["id:i","tier","title","domain","parentId:i","criteria","targetDate","targetTime","sortOrder:r","status","chapter:i","completedDate","note"],
+  milestones:["id:i","goalId:i","title","done:i","targetDate","targetTime","criteria","sortOrder:r"],
+  tasks:["id:i","title","domain","goalId:i","dueDate","dueTime","status","isFirst:i","isGoalFirst:i","isRepair:i","completedDate","note","estimateMin:i","weaknessId:i","mistakeId:i"],
+  habits:["id:i","title","domain","target:r","unit","archived:i","description","icon","color","type","scheduleType","scheduleDays","quota:i","intervalDays:i","startDate","reminderTime","createdDate","sortOrder:r"],
+  habit_entries:["id:i","habitId:i","date","value:r","skip:i","note"],
+  tracker:["id:i","date","drink:i","sleepMin:i","rest:i","badDay:i","frozen:i","sleepStart","wakeTime","sleepQuality:i","drinkMl:i"],
+  diary:["id:i","date","mood","did","reflection","extra","photo","chapter:i","prompt","backsound","updatedAt"],
+  achievements:["id:i","date","title","domain","caption","photo","shared:i"],
+  reviews:["id:i","kind","date","keepWin","reducePattern","nextFocus","adjustment","decision","taskId:i","chapter:i"],
+  xp_ledger:["id:i","key","amount:i","label","date"],
+  freeze_rewards:["id:i","key"],
+  routines:["id:i","kind","title","domain","days","startTime","endTime","note","targetCount:i","active:i"],
+  weaknesses:["id:i","title","domain","impact:i","focus:i","note","progressNote"],
+  mistakes:["id:i","date","domain","what","lesson","weaknessId:i","repairTaskId:i","severity:i"]
+};
+const isPlainObject=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const validPhotoName=v=>typeof v==="string"&&/^p\d+\.jpg$/.test(v);
+const DATE_FIELDS=new Set(["date","dueDate","targetDate","completedDate","startDate","createdDate"]);
+const TIME_FIELDS=new Set(["sleepTime","wakeTime","diaryTime","trackerTime","quietStart","quietEnd","targetTime","dueTime","reminderTime","startTime","endTime","sleepStart"]);
+function sanitizeStateData(data){
+  if(!isPlainObject(data))throw Error("state");
+  const next={};
+  for(const table of TABLES){
+    const rows=data[table]===undefined?[]:data[table];
+    if(!Array.isArray(rows))throw Error("state-table");
+    const seen=new Set();
+    next[table]=rows.map(row=>{
+      if(!isPlainObject(row))throw Error("state-row");
+      const out={};
+      for(const spec of STATE_FIELDS[table]){
+        const [name,type]=spec.split(":"),value=row[name];
+        if(type){
+          if(value===undefined||value===null){out[name]=undefined;continue}
+          const n=typeof value==="boolean"?(value?1:0):Number(value);
+          out[name]=Number.isFinite(n)?(type==="i"?Math.trunc(n):n):undefined;
+        }else if(DATE_FIELDS.has(name))out[name]=isDay(value)?value:"";
+        else if(TIME_FIELDS.has(name))out[name]=isClock(value)?value:"";
+        else if(name==="photo")out[name]=validPhotoName(value)?value:"";
+        else out[name]=typeof value==="string"?value:(typeof value==="number"||typeof value==="boolean"?String(value):"");
+      }
+      if(!Number.isSafeInteger(out.id)||out.id<=0||seen.has(out.id))out.id=uid();
+      seen.add(out.id);
+      return out;
+    });
+  }
+  if(next.profile.length>1)next.profile=next.profile.slice(0,1);
+  if(next.profile[0]&&!next.profile[0].name.trim())throw Error("state-profile");
+  return next;
 }
-normalizeState();
+function normalizeState(state=S){
+  const p=state.profile[0];
+  if(p){const base={domains:"",drinkTarget:8,drinkMl:250,sleepTarget:420,sleepTime:"23:30",wakeTime:"06:30",restTarget:60,diaryTime:"21:00",xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiTokenEndpoint:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:"20:00",quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""};for(const k in base)if(p[k]===undefined||p[k]===null)p[k]=base[k];
+    for(const k of["drinkTarget","drinkMl","sleepTarget","restTarget","chapter"])if(!(p[k]>0))p[k]=base[k];
+    p.xp=Math.max(0,Math.trunc(+p.xp||0));p.freeze=Math.max(0,Math.min(2,Math.trunc(+p.freeze||0)));
+    p.deepSeen=p.deepSeen?1:0;p.deepDone=p.deepDone?1:0;
+    for(const k of["notifications","diaryReminder","habitReminder","trackerReminder"])p[k]=+p[k]===0?0:1;
+    for(const k of["name","cls","domains","sleepTime","wakeTime","diaryTime","pin","aiEndpoint","aiToken","aiTokenEndpoint","aiMemory","trackerTime","quietStart","quietEnd","backsound","sharePrivacy","improvementFocus"])p[k]=String(p[k]??"");
+    /* Soula tidak memakai token. Sisa token dari versi lama dibuang. */
+    p.aiEndpoint=normalizeSoulaEndpoint(p.aiEndpoint);p.aiToken=p.aiTokenEndpoint=""}
+  /* Nilai kosong/0 yang disengaja tidak diisi ulang. Default hanya untuk NULL/kolom baru. */
+  state.goals.forEach(g=>{g.parentId=+g.parentId||0;g.criteria=g.criteria||"";g.targetDate=g.targetDate||"";g.targetTime=g.targetTime||"";g.sortOrder=+g.sortOrder||g.id;g.status=g.status||"active";g.chapter=+g.chapter||1;g.completedDate=g.completedDate||"";g.note=g.note||""});
+  state.milestones.forEach((m,i)=>{m.goalId=+m.goalId||0;m.done=+m.done?1:0;m.targetDate=m.targetDate||"";m.targetTime=m.targetTime||"";m.criteria=m.criteria||"";m.sortOrder=+m.sortOrder||i+1});
+  state.tasks.forEach(t=>{t.goalId=+t.goalId||0;t.dueTime=t.dueTime||"";t.status=t.status||"active";t.isFirst=t.isFirst?1:0;t.isGoalFirst=t.isGoalFirst?1:0;t.isRepair=t.isRepair?1:0;t.completedDate=t.completedDate||"";t.note=t.note||"";t.estimateMin=+t.estimateMin||0;t.weaknessId=+t.weaknessId||0;t.mistakeId=+t.mistakeId||0});
+  state.habits.forEach((h,i)=>{h.target=+h.target||1;h.unit=h.unit||"kali";h.archived=h.archived?1:0;h.description=h.description||"";h.icon=h.icon||"mark";h.color=h.color||"green";h.type=h.type||(h.target>1||h.unit!=="kali"?"number":"check");h.scheduleType=h.scheduleType||"daily";h.scheduleDays=h.scheduleDays||"";h.quota=+h.quota||1;h.intervalDays=+h.intervalDays||2;h.startDate=h.startDate||h.createdDate||today();h.reminderTime=h.reminderTime||"";h.createdDate=h.createdDate||h.startDate;h.sortOrder=+h.sortOrder||i+1});
+  state.habit_entries.forEach(e=>{e.habitId=+e.habitId||0;e.value=+e.value||0;e.skip=+e.skip?1:0;e.note=e.note||""});
+  state.tracker.forEach(l=>{l.drink=+l.drink||0;l.sleepMin=+l.sleepMin||0;l.rest=+l.rest||0;l.badDay=l.badDay?1:0;l.frozen=l.frozen?1:0;l.sleepStart=l.sleepStart||"";l.wakeTime=l.wakeTime||"";l.sleepQuality=+l.sleepQuality||0;l.drinkMl=+l.drinkMl||0});
+  state.diary.forEach(d=>{d.chapter=+d.chapter||1;d.prompt=d.prompt||"";d.did=d.did||"";d.reflection=d.reflection||"";d.extra=d.extra||"";d.photo=d.photo||"";d.mood=d.mood||"chilling";d.backsound=d.backsound||d.mood||"chilling";d.updatedAt=d.updatedAt||""});
+  state.achievements.forEach(a=>{a.caption=a.caption||"";a.photo=validPhotoName(a.photo)?a.photo:"";a.shared=+a.shared?1:0});
+  state.reviews.forEach(r=>{r.decision=r.decision||"";r.taskId=+r.taskId||0;r.chapter=+r.chapter||1});
+  state.routines.forEach(r=>{r.days=r.days||"";r.startTime=r.startTime||"";r.endTime=r.endTime||"";r.note=r.note||"";r.targetCount=+r.targetCount||0;r.active=r.active===undefined||r.active===null?1:(+r.active===0?0:1)});
+  state.weaknesses.forEach(w=>{w.impact=+w.impact||2;w.focus=+w.focus?1:0;w.note=w.note||"";w.progressNote=w.progressNote||""});
+  state.mistakes.forEach(m=>{m.lesson=m.lesson||"";m.weaknessId=+m.weaknessId||0;m.repairTaskId=+m.repairTaskId||0;m.severity=+m.severity||2});
+}
+try{
+  if(!loadFailed&&loadedData)S=sanitizeStateData(loadedData);
+  if(!loadFailed)normalizeState();
+}catch(e){
+  loadFailed=true;recoveryData=loadedData;
+  S={};TABLES.forEach(t=>S[t]=[]);
+}
 const inQuiet=time=>{const p=P();if(!p||!isClock(time)||!isClock(p.quietStart)||!isClock(p.quietEnd))return false;
   return p.quietStart<=p.quietEnd?time>=p.quietStart&&time<p.quietEnd:time>=p.quietStart||time<p.quietEnd};
 function reminderPayload(){
@@ -322,13 +395,49 @@ function logOf(date){return S.tracker[indexed(S.tracker,l=>l.date,logMemo).get(d
 function saveLog(l){const i=S.tracker.findIndex(x=>x.date===l.date);if(i>=0)S.tracker[i]=l;else S.tracker.push({id:uid(),...l})}
 function validDay(date){const l=S.tracker.find(x=>x.date===date);if(l&&l.frozen)return true;if(S.diary.some(d=>d.date===date))return true;if(!l)return false;const n=[l.drink>0,l.sleepMin>0,l.rest>0].filter(Boolean).length;return n>=(l.badDay?1:2)}
 function streak(){let d=today();if(!validDay(d))d=shift(d,-1);let n=0;while(validDay(d)){n++;d=shift(d,-1)}return n}
-/* Satu hadiah per milestone. Backdate memajukan awal streak, jadi hadiah yang awalnya masih di dalam streak ini dihitung sama. */
-function grantFreeze(){const n=streak();if(n<7)return;const m=Math.floor(n/7)*7;const start=shift(validDay(today())?today():shift(today(),-1),-(n-1));const key=start+":"+m;if(S.freeze_rewards.some(f=>{const [a,b]=String(f.key).split(":");return a>=start&&+b>=m}))return;S.freeze_rewards.push({id:uid(),key});if(P().freeze<2)P().freeze++}
+/* Freeze diberikan untuk SEMUA milestone 7/14/21/... yang sudah dilewati,
+   sampai cap 2. Milestone yang belum bisa diberikan karena saldo penuh
+   dicatat sebagai antrean "pending:..." — bukan terpakai — lalu diberikan
+   setelah ada slot kosong. Backdate memajukan awal streak, jadi hadiah atau
+   antrean yang awalnya masih di dalam streak ini dihitung milestone sama. */
+function freezeRewardParts(f){
+  const m=/^(pending:)?(\d{4}-\d{2}-\d{2}):(\d+)$/.exec(String(f?.key||""));
+  return m?{pending:!!m[1],start:m[2],milestone:+m[3]}:null;
+}
+function grantFreeze(){
+  const p=P();if(!p)return;
+  p.freeze=Math.max(0,Math.min(2,Math.trunc(+p.freeze||0)));
+  const n=streak(),end=validDay(today())?today():shift(today(),-1),
+    start=n?shift(end,-(n-1)):"";
+  const parts=()=>S.freeze_rewards.map(f=>({row:f,...freezeRewardParts(f)})).filter(x=>x.start);
+  /* Antrean yang ternyata sudah tercakup hadiah lain pada streak gabungan
+     (mis. setelah backdate mengisi celah) dibuang agar tidak dobel. */
+  if(n>=7){
+    const granted=parts().filter(x=>!x.pending&&x.start>=start);
+    S.freeze_rewards=S.freeze_rewards.filter(f=>{
+      const x=freezeRewardParts(f);
+      return !(x?.pending&&x.start>=start&&granted.some(g=>g.milestone>=x.milestone));
+    });
+  }
+  /* Berikan antrean lama dulu begitu ada slot, termasuk bila streak yang
+     menghasilkan antrean sudah putus: milestone itu sudah terlanjur diraih. */
+  for(const x of parts().filter(x=>x.pending).sort((a,b)=>a.start.localeCompare(b.start)||a.milestone-b.milestone)){
+    if(p.freeze>=2)break;
+    x.row.key=x.start+":"+x.milestone;p.freeze++;
+  }
+  if(n<7)return;
+  for(let m=7;m<=n;m+=7){
+    const covered=parts().some(x=>x.start>=start&&x.milestone>=m);
+    if(covered)continue;
+    if(p.freeze<2){S.freeze_rewards.push({id:uid(),key:start+":"+m});p.freeze++}
+    else S.freeze_rewards.push({id:uid(),key:"pending:"+start+":"+m});
+  }
+}
 const freezeProgress=()=>{const n=streak();return{streak:n,current:n%7,remaining:7-(n%7),nextAt:n+(7-(n%7))}};
 const trackerTargets=(l=logOf(today()))=>{const p=P();return l.badDay?{drink:Math.ceil(p.drinkTarget/2),sleep:Math.min(p.sleepTarget,Math.max(240,Math.round(p.sleepTarget*.75))),rest:Math.min(10,p.restTarget)}:{drink:p.drinkTarget,sleep:p.sleepTarget,rest:p.restTarget}};
 let tab="home",page="overview",err="",editingPiece=null,diaryDate=today(),diaryUnlocked=false,bookMode="month",bookPreview=false;
 let selectedHabitDate=today(),habitView=localStorage.getItem("soulsona-habit-view")||"grid",habitDetail=null,habitMonth=today().slice(0,7),editingHabit=null,editingTask=null,editingGoal=null,editingRoutine=null,editingWeakness=null,editingAchievement=null,diaryQuery="",restTimer=null,backsoundState=null;
-let aiTokenDraft="",aiBusy=false,aiPending=null,aiDraft=null,aiFeedback="",aiDiarySummary="",aiSession=null,milestoneCelebration=null,achievementDraft=null;
+let aiBusy=false,aiPending=null,aiDraft=null,aiFeedback="",aiDiarySummary="",milestoneCelebration=null,achievementDraft=null;
 /* Pindah halaman. Tombol kembali Android mengikuti riwayat WebView, jadi riwayat dibuat sedalam layarnya:
    Home 0, halaman 1, halaman rincian di Progress/Profile 2, ditambah 1 kalau lembar bawah terbuka. */
 let depth=0,leaving=false;
@@ -387,13 +496,13 @@ function render(...saved){
   err="";
 }
 /* Isian Essential Setup disimpan sementara supaya tidak hilang kalau aplikasi tertutup sebelum selesai. */
-function readSetupDraft(){try{return JSON.parse(localStorage.getItem("soulsona-setup-draft"))||[]}catch(e){return[]}}
+function readSetupDraft(){try{return (JSON.parse(localStorage.getItem("soulsona-setup-draft"))||[])}catch(e){return[]}}
 const typingIn=e=>/^(text|number|password|date|textarea)$/.test(e.target.type||"");
 addEventListener("focusin",e=>document.body.classList.toggle("typing",typingIn(e)));addEventListener("focusout",()=>document.body.classList.remove("typing"));
 addEventListener("input",e=>{
   /* Angka 0 bawaan tidak menempel di depan ketikan: 060 menjadi 60. */
   if(e.target.type==="number"&&/^0\d/.test(e.target.value))e.target.value=e.target.value.replace(/^0+(?=\d)/,"");
-  if(!P()&&!loadFailed)try{localStorage.setItem("soulsona-setup-draft",JSON.stringify(fields().filter(isDirty).map(x=>[fieldKey(x),[x.value,x.checked]])))}catch(x){}
+  if(!P()&&!loadFailed)try{localStorage.setItem("soulsona-setup-draft",JSON.stringify(fields().filter(e=>isDirty(e)).map(x=>[fieldKey(x),[x.value,x.checked]])))}catch(x){}
 });
 function fail(m){err=m;render();document.querySelector("#app .err")?.scrollIntoView({block:"center"})}
 /* ---------------- Soula & antarmuka dinamis ---------------- */
@@ -563,39 +672,23 @@ function splash(){
 }
 
 /* ---------------- Soula, AI Buddy (Gemini via Vercel) ----------------
-   Soula hanya aktif saat dipanggil dari aplikasi. Snapshot konteks sesi
-   hanya hidup di memori selama sesi dibuka dan dibuang saat sesi ditutup.
-   Diary tidak masuk snapshot sesi; diary hanya entry terpilih + consent. */
-function aiSessionSnapshot(){
-  const p=P(),line=(x)=>JSON.stringify(x);
-  return {
-    profile:[`${p.name} · ${p.cls} · Level ${xpInfo(p.xp).level} · Chapter ${p.chapter} · XP ${p.xp} · streak ${streak()} hari · Freeze ${p.freeze}`],
-    goals:S.goals.slice(-100).map(g=>`${g.title} · ${tierLabel(g.tier)} · ${dom(g.domain)} · status ${g.status} · Chapter ${g.chapter}${g.parentId?" · pecahan dari goal "+g.parentId:""} · ${targetText(g)}${g.criteria?" · ukuran berhasil: "+g.criteria:""}`),
-    milestones:S.milestones.map(m=>`${m.title} · goal ${m.goalId} · ${m.done?"tercapai":"belum"} · ${targetText(m)}`),
-    tasks:S.tasks.slice(-120).map(t=>`${t.title} · ${dom(t.domain)} · status ${t.status} · tanggal ${t.dueDate}${t.dueTime?" "+t.dueTime:""}${t.isFirst&&t.status==="active"?" · First Step":""}${t.isRepair?" · Repair Quest":""}`),
-    habits:S.habits.map(h=>`${h.title} · ${dom(h.domain)} · target ${h.target} ${h.unit||"kali"}${h.archived?" · arsip":""}`),
-    habitEntries:S.habit_entries.slice(-90).map(e=>`${e.date} · habit ${S.habits.find(h=>h.id===e.habitId)?.title||e.habitId} · ${e.skip?"skip":e.value}`),
-    tracker:S.tracker.slice(-14).map(l=>`${l.date} · drink ${l.drink} gelas · sleep ${(l.sleepMin/60).toFixed(2)} jam · rest ${l.rest} menit${l.badDay?" · Bad Day":""}${l.frozen?" · Freeze":""}`),
-    routines:routineLines(),
-    weaknesses:S.weaknesses.map(w=>`${w.title} · ${dom(w.domain)}${w.focus?" · fokus Chapter ini":""}`),
-    mistakes:S.mistakes.slice(-30).map(m=>`${m.date} · ${dom(m.domain)} · ${m.what}${m.lesson?" · pelajaran: "+m.lesson:""}`),
-    achievements:S.achievements.slice(-40).map(a=>`${a.date} · ${a.title} · ${dom(a.domain)}${a.caption?" · caption: "+a.caption:""}`),
-    reviews:S.reviews.slice(-12).map(r=>`${r.date} · ${r.kind} · win: ${r.keepWin||"-"} · pola dikurangi: ${r.reducePattern||"-"} · fokus: ${r.nextFocus||"-"} · penyesuaian: ${r.adjustment||"-"}`),
-    progress:[recentSummary(14),recentSummary(60)],
-    summary:"Konteks sesi Soula dari aplikasi; dibuang saat sesi ditutup dan tidak disimpan di Vercel/cloud."
-  };
-}
-function aiContext(){
-  const p=P();
-  if(!aiSession)aiSession={openedAt:today()+" "+nowJakarta()+" Asia/Jakarta",context:aiSessionSnapshot()};
-  return {assistantName:"Soula",personaName:p.name,personaClass:p.cls,level:xpInfo(p.xp).level,chapter:p.chapter,
+   Soula hanya aktif saat dipanggil dari aplikasi. Setiap request selalu
+   menampilkan pratinjau tujuan + data persis yang akan dikirim. Tidak ada
+   direct-send dari persetujuan lama. Diary hanya entry terpilih + consent,
+   foto hanya bila dipilih. Hasil selalu editable sebelum disimpan. */
+function aiContext(task){
+  const p=P(),base={assistantName:"Soula",personaName:p.name,personaClass:p.cls,
+    chapter:p.chapter,timezone:"Asia/Jakarta",localDate:today(),localTime:nowJakarta(),
+    languageStyle:"Bahasa Indonesia santai, akrab, kolaboratif, penuh istilah gim/RPG yang natural dan tidak berlebihan"};
+  if(task==="diary_summary")return base;
+  if(task==="achievement_caption")return {...base,level:xpInfo(p.xp).level};
+  const withTargets={...base,level:xpInfo(p.xp).level,
     activeDomains:String(p.domains||"").split(",").filter(Boolean).map(dom),
-    timezone:"Asia/Jakarta",localDate:today(),localTime:nowJakarta(),
     trackerTargets:{drinkGlasses:p.drinkTarget||8,sleepHours:(p.sleepTarget||420)/60,restMinutes:p.restTarget||60},
-    languageStyle:"Bahasa Indonesia santai, akrab, kolaboratif, penuh istilah gim/RPG yang natural dan tidak berlebihan",
-    memorySummary:p.aiMemory||"",sessionContext:aiSession.context};
+    memorySummary:p.aiMemory||""};
+  return withTargets;
 }
-function aiCloseSession(){aiPending=null;aiSession=null;aiBusy=false;render("d-ai-consent")}
+function aiCloseSession(){aiPending=null;aiBusy=false;render("d-ai-consent")}
 function recentSummary(days){
   const from=shift(today(),-(days-1));
   const logs=S.tracker.filter(l=>l.date>=from);
@@ -608,7 +701,7 @@ function recentSummary(days){
     `task selesai ${done}, task aktif ${active}, habit tercatat ${habitDays} kali, streak ${streak()} hari, Freeze ${P().freeze}.`;
 }
 function routineLines(){
-  return S.routines.map(r=>r.kind==="static"
+  return S.routines.filter(r=>r.active).map(r=>r.kind==="static"
     ?`${r.title} (${dom(r.domain)}, statis ${String(r.days).split(",").map(d=>["Min","Sen","Sel","Rab","Kam","Jum","Sab"][d]).join("/")}${r.startTime?" "+r.startTime+(r.endTime?"-"+r.endTime:""):""})`
     :`${r.title} (${dom(r.domain)}, dinamis${r.note?": "+r.note:""})`);
 }
@@ -617,59 +710,71 @@ function weaknessFocusText(){
   return w?`${w.title} (${dom(w.domain)})`:"";
 }
 const SOULA_HOME="https://soulsona-guild.vercel.app";
-function aiEndpoint(){
-  let u=(P().aiEndpoint||SOULA_HOME).trim().replace(/\/+$/,"");
-  try{const url=new URL(u);if(url.protocol!=="https:"||!url.hostname.endsWith(".vercel.app"))return ""}catch(e){return ""}
-  if(u.endsWith("/api/ai-buddy"))return u;
-  return u+"/api/ai-buddy";
+/* Alamat kosong berarti server Soula bawaan, tanpa token. Alamat lain harus
+   origin *.vercel.app atau /api/ai-buddy; path selain itu ditolak. */
+function normalizeSoulaEndpoint(value){
+  const raw=String(value||"").trim();if(!raw)return "";
+  try{
+    const url=new URL(raw);
+    if(url.protocol!=="https:"||!url.hostname.endsWith(".vercel.app")||
+       url.username||url.password||url.port||url.search||url.hash||
+       !["","/","/api/ai-buddy"].includes(url.pathname))return "";
+    return url.origin;
+  }catch(e){return ""}
 }
-const validSoulaEndpoint=u=>{if(!u)return true;try{const url=new URL(u);return url.protocol==="https:"&&url.hostname.endsWith(".vercel.app")}catch(e){return false}};
-/* Pemakaian pertama menampilkan dulu data yang dikirim. Setelah disetujui, tombol Soula langsung bekerja.
-   Diary dan foto selalu minta persetujuan lagi. direct: tombolnya sendiri sudah menjelaskan isi yang dikirim. */
-const soulaAllowed=()=>{try{return localStorage.getItem("soulsona-soula-ok")==="1"}catch(e){return false}};
-const isPrivateAsk=r=>r.task==="diary_summary"||!!r.payload.photoBase64;
-function aiAsk(task,payload,label,onResult,direct){
-  if(!aiEndpoint())return fail("Alamat server Soula belum benar. Periksa di Profile > Soula > Pengaturan lanjutan.");
-  if(aiBusy)return;
+const validSoulaEndpoint=u=>!String(u||"").trim()||!!normalizeSoulaEndpoint(u);
+function aiConfig(){
+  const p=P();if(!p)return null;
+  const origin=normalizeSoulaEndpoint(p.aiEndpoint)||SOULA_HOME;
+  return{origin,url:origin+"/api/ai-buddy"};
+}
+function aiEndpoint(){return aiConfig()?.url||""}
+function aiAsk(task,payload,label,onResult){
+  const cfg=aiConfig();
+  if(!cfg||aiBusy)return;
   if(sheet){sheet=null;syncHistory()}
-  aiPending={task,payload,label,onResult};
-  if(direct||(soulaAllowed()&&!isPrivateAsk(aiPending))){aiPending.direct=true;return aiSend()}
+  aiPending={task,payload,label,onResult,destination:cfg.url,error:""};
   render();
 }
-/* Persetujuan hanya dicatat dari tombol Kirim di jendela pratinjau. */
-function aiAgree(){if(!isPrivateAsk(aiPending))try{localStorage.setItem("soulsona-soula-ok","1")}catch(e){}aiSend()}
+/* Tombol Kirim hanya mengirim request ini. Persetujuan tidak disimpan dan
+   tidak membuat request berikutnya melewati pratinjau. */
+function aiAgree(){aiSend()}
 async function aiSend(){
   const req=aiPending;if(!req||aiBusy)return;
+  const cfg=aiConfig();
+  if(!cfg||cfg.url!==req.destination){
+    req.error="Alamat server Soula berubah, jadi belum ada yang dikirim. Tutup pratinjau ini lalu minta lagi.";
+    return render();
+  }
   aiBusy=true;req.error="";render();
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
   try{
-    const res=await fetch(aiEndpoint(),{method:"POST",signal:ctl.signal,
-      headers:{"Content-Type":"application/json",...((P().aiToken||"").trim()?{"Authorization":"Bearer "+P().aiToken.trim()}:{})},
+    const res=await fetch(cfg.url,{method:"POST",signal:ctl.signal,
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({task:req.task,payload:req.payload})});
     const data=await res.json().catch(()=>null);
     if(!res.ok||!data||!data.ok)throw new Error(data?.error?.message||("HTTP "+res.status));
-    aiPending=null;aiSession=null;aiBusy=false;req.onResult(data.result);
+    aiPending=null;aiBusy=false;req.onResult(data.result);
   }catch(e){
     aiBusy=false;
     const why="Soula gagal: "+(e.name==="AbortError"?"tidak ada jawaban 30 detik.":e.name==="TypeError"?"tidak bisa terhubung. Cek internet dan alamat endpoint.":e.message);
     if(aiPending!==req)return fail(why);
-    /* Jendela Soula menutupi halaman, jadi pesannya tampil di jendela itu. */
     req.error=why;render();
   }finally{clearTimeout(timer)}
 }
-function aiPreviewModal(){
+function aiPreviewModal() {
   if(!aiPending)return "";
-  const shown=JSON.parse(JSON.stringify(aiPending.payload)),direct=aiPending.direct;
+  const shown=JSON.parse(JSON.stringify(aiPending.payload));
   if(shown.photoBase64)shown.photoBase64="[foto terpilih, "+Math.round(shown.photoBase64.length/1024)+" KB base64]";
   return `<div class="modal" role="dialog" aria-modal="true"><div class="notice">
     <div style="text-align:center">${soula(aiBusy?"think":aiPending.error?"ko":"happy",120)}</div><h2 style="text-align:center">${esc(aiPending.label)}</h2>
-    ${direct?`${aiBusy?'<p>Soula sedang membaca datamu dan menyusun jawaban. Biasanya 5 sampai 20 detik.</p>':""}<details data-k="ai-data"><summary>Lihat data yang dikirim</summary>`
-    :`<p class="dim small">Ini data yang dikirim ke server Soula, lalu ke Gemini (Google). Google dapat memakai isinya untuk meningkatkan produknya. Server Soula tidak menyimpannya, dan diary tidak pernah ikut tanpa persetujuanmu.${isPrivateAsk(aiPending)?"":" Setelah kamu kirim sekali, tombol Soula langsung bekerja tanpa layar ini; bisa diubah di Profile."}</p>`}
-    <pre style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;background:var(--surface2);padding:10px;border-radius:12px 6px 12px 6px;font-size:12px">${esc(JSON.stringify(shown,null,2))}</pre>${direct?"</details>":""}
+    <p class="dim small">Pratinjau ini tampil sebelum <strong>setiap</strong> request Soula. Data di bawah dikirim ke <strong>${esc(aiPending.destination)}</strong>, lalu diteruskan server ke Gemini (Google). Google dapat memakai isinya untuk meningkatkan produknya. Server Soula tidak menyimpannya. Diary dan foto hanya ikut bila tugas ini memang memuatnya dan kamu menyetujuinya.</p>
+    ${aiBusy?'<p>Soula sedang membaca data pada pratinjau ini dan menyusun jawaban. Biasanya 5 sampai 20 detik.</p>':""}
+    <pre style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;background:var(--surface2);padding:10px;border-radius:12px 6px 12px 6px;font-size:12px">${esc(JSON.stringify(shown,null,2))}</pre>
     ${aiPending.task==="diary_summary"?'<p class="err">Peringatan privasi: free tier Gemini dapat memakai konten terkirim untuk meningkatkan produk Google. Jangan kirim diary yang sangat sensitif.</p>':""}
     ${aiPending.error?`<p class="err">${esc(aiPending.error)}</p>`:""}
     <div class="row"><button class="btn grow" ${aiBusy?"disabled":""} onclick="aiCloseSession()">Tutup sesi Soula</button>
-    <button class="btn gold grow" ${aiBusy?"disabled":""} onclick="${direct?"aiSend()":"aiAgree()"}">${aiBusy?"Soula berpikir…":aiPending.error?"Coba lagi":"Kirim ke Soula"}</button></div></div></div>`;
+    <button class="btn gold grow" ${aiBusy?"disabled":""} onclick="aiAgree()">${aiBusy?"Soula berpikir…":aiPending.error?"Coba lagi":"Kirim ke Soula"}</button></div></div></div>`;
 }
 
 const piecesOf=g=>S.goals.filter(x=>x.parentId===g.id).sort((a,b)=>a.sortOrder-b.sortOrder||a.id-b.id);
@@ -715,9 +820,10 @@ function onboarding(){
   <div><label class="lbl">Rest (menit/hari)</label><input id="o-rest" type="number" min="1" max="600" class="input" value="60"></div>
   <div><label class="lbl">Diary dibuka jam</label>${timeInput("o-diary","21:00")}</div>
   <div><label class="lbl">Reminder tracker jam</label>${timeInput("o-trackertime","20:00")}</div></div>
+  <h2>Soula</h2>
+  <p class="dim small">Soula bisa langsung bantu memecah main goal. Pratinjau menampilkan data yang dikirim dulu, dan kamu yang menekan kirim. Diary dan foto tidak ikut. Hasilnya bisa kamu edit sebelum disimpan.</p>
   ${err?`<p class="err">${esc(err)}</p>`:""}
   <p><button class="btn gold wide" onclick="finishOnboarding(true)">Mulai, lalu minta Soula pecah goalku</button></p>
-  <p class="dim small">Soula membaca nama persona, goal, First Step, dan jadwal di atas lewat Gemini (Google). Google dapat memakai isi yang dikirim untuk meningkatkan produknya.</p>
   <p><button class="btn wide" onclick="finishOnboarding()">Mulai tanpa Soula</button></p></div>`;
 }
 function finishOnboarding(withSoula){
@@ -730,14 +836,14 @@ function finishOnboarding(withSoula){
   if(v("o-fstime")&&!isClock(v("o-fstime")))return fail("Jam First Step harus HH:MM.");
   const routineDays=[...document.querySelectorAll(".o-day:checked")].map(x=>x.value).join(",");
   if(v("o-routine")&&(!routineDays||!isClock(v("o-rstart"))||!isClock(v("o-rend"))))return fail("Jadwal utama butuh hari, jam mulai, dan jam selesai HH:MM.");
-  S.profile=[{id:1,name:v("o-name"),cls:v("o-cls"),domains:readScopes("o"),drinkTarget:Math.round(num(v("o-drink"),8,1,30)),drinkMl:Math.round(num(v("o-drinkml"),250,50,2000)),sleepTarget:Math.round(num(v("o-sleep"),7,3,14)*60),sleepTime:v("o-sleeptime"),wakeTime:v("o-wake"),restTarget:Math.round(num(v("o-rest"),60,1,600)),diaryTime:v("o-diary"),xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:v("o-trackertime"),quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""}];
+  S.profile=[{id:1,name:v("o-name"),cls:v("o-cls"),domains:readScopes("o"),drinkTarget:Math.round(num(v("o-drink"),8,1,30)),drinkMl:Math.round(num(v("o-drinkml"),250,50,2000)),sleepTarget:Math.round(num(v("o-sleep"),7,3,14)*60),sleepTime:v("o-sleeptime"),wakeTime:v("o-wake"),restTarget:Math.round(num(v("o-rest"),60,1,600)),diaryTime:v("o-diary"),xp:0,freeze:0,chapter:1,deepSeen:0,deepDone:0,pin:"",aiEndpoint:"",aiToken:"",aiTokenEndpoint:"",aiMemory:"",notifications:1,diaryReminder:1,habitReminder:1,trackerReminder:1,trackerTime:v("o-trackertime"),quietStart:"22:30",quietEnd:"06:30",backsound:"chilling",sharePrivacy:"ask",improvementFocus:""}];
   const g={id:uid(),tier:"major",title:v("o-goal"),domain:v("o-dom"),parentId:0,criteria:v("o-criteria"),targetDate:v("o-gdate"),targetTime:v("o-gtime"),sortOrder:1,status:"active",chapter:1,completedDate:"",note:""};
   S.goals.push(g);
   if(v("o-fs"))S.tasks.push({id:uid(),title:v("o-fs"),domain:g.domain,goalId:g.id,dueDate:v("o-fsdate"),dueTime:v("o-fstime"),status:"active",isFirst:1,isGoalFirst:1,isRepair:0,completedDate:"",note:"",estimateMin:0,weaknessId:0,mistakeId:0});
   if(v("o-routine"))S.routines.push({id:uid(),kind:"static",title:v("o-routine"),domain:v("o-dom"),days:routineDays,startTime:v("o-rstart"),endTime:v("o-rend"),note:"Jadwal utama dari Essential Setup",targetCount:0,active:1});
   award("setup:chapter1",30,"Essential Setup");localStorage.removeItem("soulsona-setup-draft");
   err="";save();render();
-  if(withSoula){goPage("goals");aiBreakdown(g.id,true)}
+  if(withSoula){goPage("goals");aiBreakdown(g.id)}
 }
 /* ---------------- Home ---------------- */
 function home(){
@@ -821,7 +927,7 @@ function startRestTimer(minutes){if(restTimer)return;setRestTimer({minutes,label
 function finishRestTimer(){if(!restTimer||!P()||Date.now()<restTimer.endAt)return;const n=restTimer.minutes;setRestTimer(null);bump("rest",n)}
 function cancelRestTimer(){setRestTimer(null);render()}
 try{const t=JSON.parse(localStorage.getItem("soulsona-rest-timer"));if(t&&+t.endAt&&+t.minutes){restTimer={minutes:+t.minutes,label:String(t.label).slice(0,5),endAt:+t.endAt};if(t.endAt>Date.now())setTimeout(finishRestTimer,t.endAt-Date.now()+50)}}catch(e){}
-function toggleBad(){const l={...logOf(today())};l.badDay=l.badDay?0:1;saveLog(l);save();render()}
+function toggleBad(){const l={...logOf(today())};l.badDay=l.badDay?0:1;saveLog(l);grantFreeze();save();render()}
 function useFreeze(){if(P().freeze<1||validDay(today()))return;const l={...logOf(today())};l.frozen=1;saveLog(l);P().freeze--;grantFreeze();save();render()}
 
 /* ---------------- Goals, pecahan, tasks ---------------- */
@@ -926,15 +1032,15 @@ function addExploreStep(goalId,kind){
   S.tasks.push({id:uid(),title:titles[kind]||titles.small,domain:g.domain,goalId:g.id,dueDate:today(),dueTime:"",status:"active",isFirst:first,isGoalFirst:first,isRepair:0,completedDate:"",note:"Langkah eksplorasi: aku belum tahu caranya.",estimateMin:25,weaknessId:0,mistakeId:0});
   save();goPage("tasks");
 }
-function aiBreakdown(goalId,direct){
+function aiBreakdown(goalId){
   const g=S.goals.find(x=>x.id===goalId);if(!g)return;
-  aiAsk("breakdown_goal",{context:aiContext(),title:g.title,outcome:g.criteria||"",criteria:g.criteria||"",
+  aiAsk("breakdown_goal",{context:aiContext("breakdown_goal"),title:g.title,outcome:g.criteria||"",criteria:g.criteria||"",
     domain:g.domain,targetDate:g.targetDate||"",targetTime:g.targetTime||"",today:today(),
     doneSteps:S.milestones.filter(m=>m.goalId===g.id&&m.done).map(m=>m.title),
     existingPieces:piecesOf(g).map(x=>x.title),
     routines:routineLines(),weaknessFocus:weaknessFocusText(),recentSummary:recentSummary(14)},
     "Saran pecahan main goal",
-    result=>{aiDraft={goalId:g.id,pieces:result.pieces,firstStep:result.firstStep,note:result.note||""};render("ai-p","ai-fs");$("ai-draft")?.scrollIntoView()},direct);
+    result=>{aiDraft={goalId:g.id,pieces:result.pieces,firstStep:result.firstStep,note:result.note||""};render("ai-p","ai-fs");$("ai-draft")?.scrollIntoView()});
 }
 function aiDraftEditor(g){
   const d=aiDraft;
@@ -1379,9 +1485,39 @@ function addMistake(){const w=$("mi-what").value.trim(),r=$("mi-repair").value.t
   err="";save();goPage("tasks")}
 function deleteMistake(id){if(!sure("Hapus mistake ini? Repair Quest-nya tetap ada."))return;S.mistakes=S.mistakes.filter(m=>m.id!==id);S.tasks.forEach(t=>{if(t.mistakeId===id)t.mistakeId=0});save();render()}
 const photoCache=new Map();
-function photoData(name){if(!name)return"";if(photoCache.has(name))return photoCache.get(name);
-  let v="";try{v=window.Android?Android.getPhoto(name):(localStorage.getItem("photo:"+name)||"")}catch(e){}if(v)photoCache.set(name,v);return v||""}
-function writePhoto(name,data){if(window.Android){Android.savePhoto(name,data);if(!Android.getPhoto(name))throw Error("photo")}else localStorage.setItem("photo:"+name,data);photoCache.delete(name)}
+const MAX_PHOTO_BYTES=6*1024*1024;
+function validPhotoData(data){
+  if(typeof data!=="string")return false;
+  const m=/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(data);
+  if(!m||m[1].length%4!==0)return false;
+  const padding=m[1].endsWith("==")?2:m[1].endsWith("=")?1:0,
+    bytes=m[1].length/4*3-padding;
+  if(bytes<4||bytes>MAX_PHOTO_BYTES)return false;
+  try{
+    const bin=atob(m[1]);
+    return bin.length===bytes&&bin.charCodeAt(0)===0xff&&bin.charCodeAt(1)===0xd8&&
+      bin.charCodeAt(2)===0xff&&bin.charCodeAt(bin.length-2)===0xff&&
+      bin.charCodeAt(bin.length-1)===0xd9;
+  }catch(e){return false}
+}
+/* Foto dari 0.7.0 disimpan apa adanya (PNG, atau JPEG besar), jadi saat dibaca cukup dipastikan isinya gambar base64. */
+const readablePhoto=v=>typeof v==="string"&&/^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
+function toJpeg(data){return new Promise((ok,no)=>{
+  if(!readablePhoto(data))return no(Error("photo"));
+  const img=new Image();img.onerror=()=>no(Error("photo"));img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85))};
+  img.src=data})}
+function photoData(name){if(!validPhotoName(name))return"";if(photoCache.has(name))return photoCache.get(name);
+  let v="";try{v=window.Android?Android.getPhoto(name):(localStorage.getItem("photo:"+name)||"")}catch(e){}
+  if(!readablePhoto(v))return"";photoCache.set(name,v);return v}
+function writePhoto(name,data){
+  if(!validPhotoName(name)||!validPhotoData(data))throw Error("photo");
+  if(window.Android){
+    if(Android.savePhoto(name,data)===false)throw Error("photo");
+    if(!validPhotoData(Android.getPhoto(name)))throw Error("photo");
+  }else localStorage.setItem("photo:"+name,data);
+  photoCache.delete(name);
+}
 /* Foto kamera dikecilkan dulu: tetap terbaca, tapi aplikasi dan backup tidak jadi berat. */
 function storePhoto(file,cb){if(!file)return cb("");
   const bad=()=>fail("Foto tidak bisa dibaca atau disimpan. Coba foto lain."),r=new FileReader();
@@ -1391,7 +1527,15 @@ function storePhoto(file,cb){if(!file)return cb("");
       const name="p"+uid()+".jpg";try{writePhoto(name,c.toDataURL("image/jpeg",.85))}catch(e){return bad()}cb(name)};
     img.src=String(r.result)};
   r.readAsDataURL(file)}
-function deletePhotoFile(name){photoCache.delete(name);try{if(window.Android&&Android.deletePhoto)Android.deletePhoto(name);else localStorage.removeItem("photo:"+name)}catch(e){}}
+function deletePhotoFile(name){if(!validPhotoName(name))return;photoCache.delete(name);try{if(window.Android&&Android.deletePhoto)Android.deletePhoto(name);else localStorage.removeItem("photo:"+name)}catch(e){}}
+function deleteAllPhotoFiles(){
+  photoCache.clear();
+  try{
+    if(window.Android&&Android.deleteAllPhotos){Android.deleteAllPhotos();return}
+    if(window.Android){[...S.diary,...S.achievements].forEach(x=>{if(x.photo)deletePhotoFile(x.photo)});return}
+    Object.keys(localStorage).filter(k=>k.startsWith("photo:")).forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
 function achievementPage(){return `<h1>Little Achievement</h1><p class="dim">Momen kecil yang layak disimpan. Foto tetap lokal; share hanya saat kamu menekan Bagikan.</p>${err?`<p class="err">${esc(err)}</p>`:""}
   <label class="lbl">Pencapaiannya</label><input id="ac-title" class="input" value="${esc(achievementDraft?.title||"")}">
   <label class="lbl">Cakupan</label>${domSelect("ac-dom",achievementDraft?.domain||"self")}
@@ -1410,7 +1554,7 @@ function achievementPage(){return `<h1>Little Achievement</h1><p class="dim">Mom
     <div class="row"><button class="btn grow" onclick="editingAchievement=null;render()">Batal</button>
     <button class="btn gold grow" onclick="saveAchievementEdit(${a.id})">Simpan</button></div>`
   :`<strong class="q">${esc(a.title)}</strong><br><span class="dim small">${fmtS(a.date)} · ${dom(a.domain)}${a.caption?" · "+esc(a.caption):""}${a.shared?" · pernah dibagikan":""}</span>
-    ${a.photo?`<img src="${photoData(a.photo)}" style="width:100%;border-radius:18px 10px 18px 10px;margin-top:8px">`:""}
+    ${a.photo?`<img src="${esc(photoData(a.photo))}" style="width:100%;border-radius:18px 10px 18px 10px;margin-top:8px">`:""}
     <div class="row" style="margin-top:8px"><button class="btn gold grow" onclick="shareAchievement(${a.id})">Bagikan</button>
     <button class="btn" onclick="editingAchievement=${a.id};render('ea-')">Edit</button>
     ${a.photo?`<button class="btn" onclick="deleteAchievementPhoto(${a.id})">Hapus foto</button>`:""}
@@ -1435,7 +1579,7 @@ function aiCaption(){
   const title=$("ac-title").value.trim();
   if(!title)return fail("Isi pencapaiannya dulu, baru minta caption.");
   const send=photo=>{
-    const payload={context:aiContext(),title,domain:$("ac-dom").value,date:today(),note:$("ac-cap").value.trim()};
+    const payload={context:aiContext("achievement_caption"),title,domain:$("ac-dom").value,date:today(),note:$("ac-cap").value.trim()};
     if(photo){payload.photoBase64=photo.data;payload.photoMimeType=photo.mime}
     aiAsk("achievement_caption",payload,"Caption little achievement",result=>{
       render();
@@ -1486,7 +1630,7 @@ function diaryResults(){
 function diaryPage(){
   const p=P();
   if(p.pin&&!diaryUnlocked)return `<h1>Diary</h1><section class="card"><h2>Diary terkunci</h2>
-    <p class="dim">PIN melindungi diary, Diary Book, pencarian, dan ekspor di aplikasi ini.</p>
+    <p class="dim">PIN melindungi diary, Diary Book, pencarian, ekspor diary, dan aksi Profile &gt; Backup di aplikasi ini.</p>
     <label class="lbl">PIN diary</label><input id="pin" type="password" inputmode="numeric" class="input">${err?`<p class="err">${esc(err)}</p>`:""}
     <p><button class="btn gold wide" onclick="unlockDiary()">Buka diary</button></p></section>`;
   const e=S.diary.find(d=>d.date===diaryDate)||{mood:p.backsound||"chilling",did:"",reflection:"",extra:"",photo:"",chapter:p.chapter,prompt:"",backsound:p.backsound||"chilling"};
@@ -1504,7 +1648,7 @@ function diaryPage(){
   <label class="lbl q" style="font-size:17px;color:var(--text)">Ada yang mau ditambahkan untuk hari ini?</label>
   <p class="dim small">Termasuk mistake yang belum sempat dimasukkan.</p><textarea id="d-extra" class="input" rows="4">${esc(e.extra)}</textarea>
   <label class="lbl">Atau unggah foto diary tulismu (lokal)</label><input id="d-photo" type="file" accept="image/*" class="input">
-  ${e.photo?`<img src="${photoData(e.photo)}" style="width:100%;border-radius:18px 10px 18px 10px;margin-top:8px">
+  ${e.photo?`<img src="${esc(photoData(e.photo))}" style="width:100%;border-radius:18px 10px 18px 10px;margin-top:8px">
   <p><button class="btn danger" onclick="deleteDiaryPhoto('${diaryDate}')">Hapus foto diary ini</button></p>`:""}
   <div class="row"><button class="btn gold grow" onclick="saveDiary()">Simpan ke Diary Book</button>
   ${S.diary.some(d=>d.date===diaryDate)?`<button class="btn danger" onclick="deleteDiaryEntry('${diaryDate}')">Hapus entry</button>`:""}</div>
@@ -1516,7 +1660,7 @@ function diaryPage(){
   ${p.pin?`<button class="btn grow" onclick="if(leaveDiaryOk()){diaryUnlocked=false;render()}">Kunci diary</button>`:""}</div>
   <p class="dim small">Ekspor teks tidak menyertakan foto; foto tetap di Diary Book/PDF dan backup lokal. Android menawarkan nama soulsona-backup.json; ganti jadi diary.txt supaya tidak tertukar dengan backup.</p></section>
   <section class="card"><h2>Ringkasan Soula (opsional)</h2>
-  <p class="dim small">Hanya entry tanggal ini yang dikirim, dan hanya setelah kamu menyetujui pratinjau konteksnya. Diary tidak pernah dikirim otomatis.</p>
+  <p class="dim small">Hanya entry tanggal ini, nama/class persona, Chapter, dan main goal relevan yang dikirim — bukan snapshot aplikasi. Itu pun hanya setelah kamu menyetujui pratinjau. Diary tidak pernah dikirim otomatis.</p>
   <p class="err">Peringatan privasi: free tier Gemini dapat memakai konten terkirim untuk meningkatkan produk Google. Jangan kirim diary yang sangat sensitif.</p>
   <label class="checkline"><input type="checkbox" id="d-ai-consent"> Saya setuju entry diary tanggal ini dikirim ke Soula untuk diringkas</label>
   <p><button class="btn wide" onclick="aiDiary()">Minta ringkasan diary ini</button></p>
@@ -1543,7 +1687,7 @@ function aiDiary(){
   if(!entry.did.trim()&&!entry.reflection.trim()&&!entry.extra.trim())
     return fail("Isi diary tanggal ini dulu, baru minta ringkasan.");
   const g=S.goals.find(x=>x.tier==="major"&&x.status==="active"&&x.chapter===P().chapter);
-  aiAsk("diary_summary",{context:aiContext(),consent:true,entries:[entry],
+  aiAsk("diary_summary",{context:aiContext("diary_summary"),consent:true,entries:[entry],
     goalContext:g?`Chapter ${P().chapter}, main goal: ${g.title}`:`Chapter ${P().chapter}`},
     "Ringkasan diary "+fmtS(diaryDate),
     result=>{aiDiarySummary=result.summary+(result.patterns.length?"\nPola: "+result.patterns.join("; "):"")+
@@ -1554,7 +1698,7 @@ function appendAiSummary(){
   extra.value=(extra.value.trim()?extra.value.trim()+"\n\n":"")+"Ringkasan Soula: "+result.value.trim();
   aiDiarySummary="";err="Ringkasan ditambahkan ke section Tambahan. Tekan Simpan ke Diary Book untuk menyimpannya.";render("d-ai-result");
 }
-const pinMatches=v=>hashPin(v)===P().pin||hashPinLegacy(v)===P().pin;
+const pinMatches=v=>pinMatchesValue(v,P().pin);
 function unlockDiary(){const v=$("pin").value;if(pinMatches(v)){P().pin=hashPin(v);diaryUnlocked=true;err="";save();render()}else fail("PIN-nya belum cocok.")}
 function saveDiary(){
   if(diaryDate>today())return fail("Diary tanggal masa depan tidak bisa disimpan.");
@@ -1611,7 +1755,7 @@ function diaryBook(){
     <p><a href="#buku-ringkasan" style="color:inherit">${entries.length+1}. Ringkasan periode</a></p></nav>
     ${entries.map(e=>`<article class="page" id="buku-${e.id}"><h2>${fmt(e.date)}</h2><p class="dim small">Mood: ${esc(e.mood)}</p>
       ${[["did","Yang kulakukan dan alami"],["reflection","Refleksi"],["extra","Tambahan"]].filter(s=>e[s[0]].trim()).map(s=>`<h3>${s[1]}</h3><p class="book-entry">${esc(e[s[0]])}</p>`).join("")}
-      ${e.photo?`<h3>Foto diary tulisan tangan</h3><img src="${photoData(e.photo)}" style="width:100%">`:""}</article>`).join("")}
+      ${e.photo?`<h3>Foto diary tulisan tangan</h3><img src="${esc(photoData(e.photo))}" style="width:100%">`:""}</article>`).join("")}
     ${summary}</div>`:""}</section>`;
 }
 function printBook(){bookPreview=true;render();setTimeout(()=>{if(window.Android)Android.printPage();else print()},250)}
@@ -1795,19 +1939,15 @@ const PROFILE_PAGES={
   <p><button class="btn ${p.deepDone?"":"gold"} wide" onclick="finishDeepSetup()">${p.deepDone?"Deep Setup sudah ditandai selesai":"Tandai Deep Setup selesai"}</button></p></section>`},
 "pf-soula":()=>{const p=P();return `<h1>Soula</h1>${err?`<p class="err">${esc(err)}</p>`:""}
   <div style="text-align:center">${soula("wave",110)}</div><section class="card">
-  <p class="dim">Soula siap kapan saja, tanpa perlu diatur. Tekan tombol Soula di Goals, Achievement, Diary, atau di bawah ini. Ia hanya membaca datamu saat kamu menekan tombolnya.</p>
-  <label class="switch"><span><strong>Langsung kirim tanpa pratinjau</strong><br><span class="dim small">Diary dan foto tetap selalu ditanya</span></span><input type="checkbox" ${soulaAllowed()?"checked":""} onchange="setSoulaAllowed(this.checked)"></label>
-  <label class="lbl">Ringkasan memori Soula (lokal, ikut dikirim sebagai konteks)</label>
+  <p class="dim">Soula siap kapan saja, tanpa perlu diatur. Tekan tombol Soula di Goals, Achievement, Diary, atau di bawah ini. Sebelum mengirim, ia selalu menunjukkan data yang akan dibaca.</p>
+  <label class="lbl">Ringkasan memori Soula (lokal; hanya ikut tugas pecahan goal dan feedback routine)</label>
   <textarea id="ai-memory" class="input" rows="3" placeholder="Preferensi, keputusan Weekly/Chapter Review, pola yang kamu setujui…">${esc(p.aiMemory||"")}</textarea>
   <details><summary>Pengaturan lanjutan: pakai server sendiri</summary>
-  <p class="dim small">Kosongkan keduanya untuk memakai server Soula bawaan. Token tersimpan di ponsel ini dan tidak ikut file backup.</p>
-  <label class="lbl">Alamat server (*.vercel.app)</label><input id="ai-endpoint" class="input" placeholder="${SOULA_HOME}" value="${esc(p.aiEndpoint||"")}">
-  <label class="lbl">App token (kalau servermu memintanya)</label><input id="ai-token" type="password" class="input" value="${esc(aiTokenDraft||p.aiToken||"")}">
-  <div class="row"><button class="btn grow" onclick="generateAppToken()">Buat token baru</button>
-  <button class="btn grow" onclick="copyAppToken()">Salin token</button></div></details>
+  <p class="dim small">Kosongkan untuk memakai server Soula bawaan.</p>
+  <label class="lbl">Alamat server (*.vercel.app)</label><input id="ai-endpoint" class="input" placeholder="${SOULA_HOME}" value="${esc(p.aiEndpoint||"")}"></details>
   <p><button class="btn gold wide" onclick="saveAiSettings()">Simpan pengaturan Soula</button></p>
   <h3>Feedback routine & kelemahan</h3>
-  <p class="dim small">Soula memakai konteks aplikasi relevan selama sesi ini; pratinjau konteks ditampilkan sebelum dikirim dan dibuang saat sesi ditutup.</p>
+  <p class="dim small">Pratinjau menampilkan tujuan dan data minimal tugas ini sebelum dikirim. Diary dan foto tidak ikut.</p>
   <p><button class="btn wide" onclick="aiRoutineFeedback()">Minta feedback Soula</button></p>
   ${aiFeedback?`<label class="lbl">Feedback Soula — edit dulu sebelum disimpan</label>
   <textarea id="ai-feedback-result" class="input" rows="6">${esc(aiFeedback)}</textarea>
@@ -1815,14 +1955,17 @@ const PROFILE_PAGES={
   <button class="btn gold grow" onclick="saveAiFeedback()">Simpan sebagai fokus minggu depan</button></div>`:""}
   </section>`},
 "pf-privacy":()=>{const p=P();return `<h1>Kunci diary</h1>${err?`<p class="err">${esc(err)}</p>`:""}
-  <section class="card"><p class="dim">PIN mengunci diary, buku, pencarian, dan ekspor di aplikasi ini. PIN disimpan sebagai hash iteratif, bukan teks asli.</p>
+  <section class="card"><p class="dim">PIN mengunci diary, Diary Book, pencarian, ekspor diary, serta ekspor/impor/hapus data di Profile &gt; Backup. PIN disimpan sebagai hash iteratif, bukan teks asli, dan hash-nya tidak ikut file backup.</p>
   ${p.pin?`<label class="lbl">PIN lama</label><input id="pr-pin-old" type="password" inputmode="numeric" class="input"><p class="dim small">PIN yang lupa tidak bisa dipulihkan.</p>`:""}
   <label class="lbl">PIN baru (4–8 angka${p.pin?", kosongkan untuk menghapus":""})</label><input id="pr-pin" type="password" inputmode="numeric" class="input">
   <p><button class="btn" onclick="savePin()">${p.pin?"Ganti / hapus PIN":"Pasang PIN"}</button></p></section>`},
 "pf-backup":()=>{const p=P();return `<h1>Backup</h1>${err?`<p class="err">${esc(err)}</p>`:""}
   <section class="card">
   ${isWeb?`<p class="err">Ini versi web: data hanya ada di browser ini dan hilang kalau data browser dihapus. Muat sekitar 5 MB, jadi hanya beberapa foto. Ekspor backup secara rutin.</p>`:""}
-  <p class="dim">${isWeb?"Data":"Database SQLite"} dan foto hanya ada di ponsel ini — tanpa Supabase atau cloud. Ekspor backup sebelum ganti ponsel, lalu impor di ponsel baru. App token tidak ikut backup.</p>
+  <p class="dim">${isWeb?"Data":"Database SQLite"} dan foto hanya ada di ponsel ini — tanpa Supabase atau cloud. Ekspor backup sebelum ganti ponsel, lalu impor di ponsel baru.</p>
+  <p class="err"><strong>File backup adalah JSON plaintext</strong> berisi diary dan foto yang bisa dibaca siapa pun yang memegang file itu. Simpan di tempat aman. Hash PIN tidak ikut backup; setelah impor, pasang PIN lagi bila perlu.</p>
+  ${p.pin?`<label class="lbl">PIN diary untuk ekspor, impor, dan hapus data</label><input id="backup-pin" type="password" inputmode="numeric" class="input" autocomplete="off">
+  <p class="dim small">PIN wajib untuk ketiga aksi backup ini, walaupun diary sedang terbuka.</p>`:""}
   <div class="row"><button class="btn gold grow" onclick="exportBackup()">Ekspor backup</button></div>
   <label class="lbl">Impor backup (mengganti data lokal saat ini)</label>
   <input id="import-file" type="file" accept="application/json,.json" class="input" onchange="importBackup(this.files[0])">
@@ -1842,7 +1985,7 @@ const PROFILE_PAGES={
   ["Waktu","GMT+7 (Asia/Jakarta), seluruh jam format 24 jam HH:MM, tanpa AM/PM"],
   ["Soula","AI Buddy hanya aktif saat dipanggil; konteks sesi dibuang saat sesi ditutup; target default sleep 7 jam, drink 8 gelas, rest 60 menit, lalu mengikuti inputmu"],
   ["Milestone","setiap milestone/pecahan yang tercapai diapresiasi Soula; XP hanya sekali per milestone/goal agar tidak farming, dan momennya bisa dicatat sebagai little achievement/foto"],
-  ["Data","SQLite lokal di ponsel; foto lokal; backup lewat ekspor/impor file (tanpa app token)"]].map(r=>`<p><strong>${r[0]}</strong> — ${r[1]}</p>`).join("")}
+  ["Data","SQLite lokal di ponsel; foto lokal; backup lewat ekspor/impor file"]].map(r=>`<p><strong>${r[0]}</strong> — ${r[1]}</p>`).join("")}
   <p class="dim small">Font Bitter dan JetBrains Mono dibundel lokal dengan lisensi SIL OFL 1.1 di folder fonts aplikasi.</p></section>`},
 };
 const setRow=(id,label,unit,min,max,step,val)=>`<div class="set"><div class="head"><label for="${id}">${label}</label><span><output id="${id}-out">${val.toLocaleString("id-ID")}</output> ${unit}</span></div>${slide(id,Math.min(min,val),Math.max(max,val),val%step?(Number.isInteger(val)?1:"any"):step,val,"var(--accent)",`$('${id}-out').textContent=(+this.value).toLocaleString('id-ID')`)}</div>`;
@@ -1891,46 +2034,50 @@ function readRoutineForm(prefix){
     note:$(prefix+"-note").value.trim(),targetCount:Math.max(0,Math.min(7,+$ (prefix+"-target").value||0))};
 }
 function requestNotificationPermission(){try{if(window.Android&&Android.requestNotifications)Android.requestNotifications()}catch(e){}}
-function generateAppToken(){
-  const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
-  aiTokenDraft=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
-  err="Token baru dibuat di kolom. Salin ke Vercel sebagai SOULSONA_APP_TOKEN, redeploy, lalu simpan di sini.";render("ai-token");
-}
 async function copyText(v,done){
   let copied=false;
   try{await navigator.clipboard.writeText(v);copied=true}catch(e){
     const t=document.createElement("textarea");t.value=v;document.body.append(t);t.select();
     try{copied=document.execCommand("copy")}catch(x){}t.remove()}
   err=copied?done:"Belum tersalin. Tekan lama teksnya lalu pilih Salin.";render()}
-function copyAppToken(){const v=$("ai-token").value;if(!v)return fail("Kolom app token kosong.");
-  copyText(v,"App token disalin ke clipboard ponsel.")}
+function pinMatchesValue(value,hash){return !!hash&&(hashPin(value)===hash||hashPinLegacy(value)===hash)}
+function requireBackupPin(){
+  const hash=P()?.pin||"";
+  if(!hash)return true;
+  const input=$("backup-pin")||$("recovery-pin");
+  if(input&&pinMatchesValue(input.value,hash))return true;
+  fail("PIN diary wajib dan harus cocok untuk ekspor, impor, atau hapus semua data.");
+  return false;
+}
 function deleteAllLocalData(){
+  if(!requireBackupPin())return;
   if($("delete-confirm").value!=="HAPUS")return fail("Ketik HAPUS untuk menghapus semua data lokal.");
-  [...S.diary,...S.achievements].forEach(x=>{if(x.photo)deletePhotoFile(x.photo)});
+  deleteAllPhotoFiles();
   TABLES.forEach(t=>S[t]=[]);resetSession();save();tab="home";page="overview";render();syncHistory();
 }
 /* Buang semua sisa data lama yang hanya hidup di memori. */
 function resetSession(){
   if(backsoundState)toggleBacksound();setRestTimer(null);photoCache.clear();for(const k of["diary-snooze","setup-draft","soula-ok"])localStorage.removeItem("soulsona-"+k);
-  sheet=aiSession=aiPending=aiDraft=achievementDraft=milestoneCelebration=habitDetail=null;aiBusy=diaryUnlocked=bookPreview=false;
+  sheet=aiPending=aiDraft=achievementDraft=milestoneCelebration=habitDetail=null;aiBusy=diaryUnlocked=bookPreview=false;
   editingPiece=editingHabit=editingTask=editingGoal=editingRoutine=editingWeakness=editingAchievement=null;
-  aiFeedback=aiDiarySummary=aiTokenDraft=diaryQuery=diaryPopupDismissed=bookMonth=bookYear=bookFrom=bookTo="";bookChapter=0;
+  aiFeedback=aiDiarySummary=diaryQuery=diaryPopupDismissed=bookMonth=bookYear=bookFrom=bookTo="";bookChapter=0;
   diaryDate=selectedHabitDate=today();drawnView="";
 }
 
-function setSoulaAllowed(on){try{on?localStorage.setItem("soulsona-soula-ok","1"):localStorage.removeItem("soulsona-soula-ok")}catch(e){}render()}
 function saveAiSettings(){
-  const p=P(),u=$("ai-endpoint").value.trim();
-  if(u&&!validSoulaEndpoint(u))return fail("Endpoint Soula harus HTTPS dan berakhiran .vercel.app.");
-  p.aiEndpoint=u.replace(/\/+$/,"");p.aiToken=$("ai-token").value.trim();p.aiMemory=$("ai-memory").value.trim();aiTokenDraft="";
-  err="";save();render("ai-endpoint","ai-token","ai-memory");
+  const p=P(),rawEndpoint=$("ai-endpoint").value.trim(),endpoint=normalizeSoulaEndpoint(rawEndpoint);
+  if(rawEndpoint&&!endpoint)return fail("Alamat Soula harus HTTPS *.vercel.app tanpa query, userinfo, port khusus, atau path selain /api/ai-buddy.");
+  p.aiEndpoint=endpoint;
+  p.aiMemory=$("ai-memory").value.trim();aiPending=null;
+  try{localStorage.removeItem("soulsona-soula-ok")}catch(e){}
+  err="";save();render("ai-endpoint","ai-memory");
 }
 function aiRoutineFeedback(){
   const from=shift(today(),-13);
   const counts={};
   S.mistakes.filter(m=>m.date>=from).forEach(m=>{const k=m.what.trim().toLowerCase();counts[k]=(counts[k]||0)+1});
   const recurring=Object.entries(counts).filter(([,n])=>n>1).map(([k,n])=>`${k} (${n}x)`);
-  aiAsk("routine_feedback",{context:aiContext(),routines:routineLines(),
+  aiAsk("routine_feedback",{context:aiContext("routine_feedback"),routines:routineLines(),
     consistencySummary:recentSummary(14),streak:streak(),freeze:P().freeze,
     recurringMistakes:recurring,weaknessFocus:weaknessFocusText(),question:""},
     "Feedback routine & kelemahan",
@@ -1988,48 +2135,150 @@ function addDoneStep(goalId){const t=$("done-step").value.trim();if(!t)return fa
   S.milestones.push({id:uid(),goalId,title:t,done:1,targetDate:"",targetTime:"",criteria:"",sortOrder:nextOrder(ms)});err="";save();render("done-step")}
 function savePin(){const v=$("pr-pin").value;if(P().pin&&!pinMatches($("pr-pin-old").value))return fail("PIN lama belum cocok.");if(v&&!/^\d{4,8}$/.test(v))return fail("PIN harus 4–8 angka.");P().pin=v?hashPin(v):"";diaryUnlocked=false;err="";save();render("pr-pin")}
 function exportBackup(){
-  const photos={};
-  [...S.diary,...S.achievements].forEach(x=>{if(x.photo)photos[x.photo]=photoData(x.photo)});
+  if(!requireBackupPin())return;
+  const photos={},missing=[];
+  [...S.diary,...S.achievements].forEach(x=>{
+    if(!x.photo)return;
+    const data=photoData(x.photo);
+    if(data)photos[x.photo]=data;
+    else missing.push(x.photo);
+  });
   const data=JSON.parse(JSON.stringify(S));
-  if(data.profile[0])data.profile[0].aiToken="";
-  const json=JSON.stringify({app:"soulsona-guild",version:2,exportedAt:new Date().toISOString(),data,photos},null,2);
+  (data.profile||[]).forEach(p=>{p.aiToken="";p.aiTokenEndpoint="";p.pin=""});
+  const json=JSON.stringify({app:"soulsona-guild",version:3,exportedAt:new Date().toISOString(),data,photos},null,2);
   if(window.Android)Android.exportBackup(json);
   else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download="soulsona-backup.json";a.click()}
+  if(missing.length)fail("Backup dibuat, tetapi "+missing.length+" foto yang dirujuk tidak bisa dibaca dan tidak ikut. Periksa foto diary/achievement sebelum mengandalkan backup ini.");
 }
-/* File backup datang dari luar aplikasi: pastikan bentuknya benar sebelum menyentuh data yang ada. */
-function cleanRow(r){
-  for(const [k,v] of Object.entries(r)){
-    if(/^id$|Id$/.test(k))r[k]=Number.isSafeInteger(+v)?+v:0;
-    else if(/^date$|Date$/.test(k))r[k]=isDay(v)?v:"";
-    else if(/Time$|^quiet|^sleepStart$/.test(k))r[k]=isClock(v)?v:"";
-    else if(/^(status|tier|domain|domains|kind|type|icon|color|scheduleType|scheduleDays|days|photo)$/.test(k))r[k]=String(v??"").replace(/[^\w:.,-]/g,"");
-    else if(/^(xp|freeze|chapter|drink|rest|target|value|quota)$|Target$|Ml$|Min$|Days$|Count$|Order$/.test(k)){if(Number.isFinite(+v))r[k]=+v;else delete r[k]}
-  }
-  if(!r.id)r.id=uid();return r;
-}
-function importBackup(file){if(!file)return;const r=new FileReader();r.onerror=()=>fail("File backup tidak bisa dibaca.");r.onload=()=>{
-  const before=S,wasFailed=loadFailed;let d;
+function verifyCommittedState(expected){
   try{
-    d=JSON.parse(String(r.result));if(d.app!=="soulsona-guild"||!d.data?.profile?.[0]?.name)throw 0;
-    const next={};
-    TABLES.forEach(t=>next[t]=(Array.isArray(d.data[t])?d.data[t]:[]).filter(x=>x&&typeof x==="object").map(cleanRow));
-    for(const t of["diary","tracker","habit_entries"])next[t]=next[t].filter(x=>x.date);
-    const oldToken=P()?.aiToken||"";S=next;normalizeState();if(!P().aiToken)P().aiToken=oldToken;
-  }catch(e){S=before;return fail("File backup tidak dikenali. Data di ponsel ini tidak berubah.")}
-  if((before.profile[0]||wasFailed)&&!sure("Data di ponsel ini akan diganti dengan isi backup milik "+P().name+". Lanjut?")){S=before;return render()}
-  loadFailed=false;let lost=0;
-  Object.entries(d.photos||{}).forEach(([name,data])=>{try{writePhoto(name,String(data))}catch(e){lost++}});
-  resetSession();if(lost)err=lost+" foto dari backup tidak muat disimpan.";
-  save();tab="home";page="overview";render();syncHistory();scrollTo(0,0)};r.readAsText(file)}
+    const raw=window.Android?Android.loadAll():localStorage.getItem("soulsona");
+    const d=JSON.parse(raw);
+    return TABLES.every(t=>Array.isArray(d[t])&&d[t].length===expected[t].length)&&
+      (!expected.profile[0]||(d.profile[0]?.name===expected.profile[0].name&&
+        +d.profile[0]?.xp===+expected.profile[0].xp&&+d.profile[0]?.freeze===+expected.profile[0].freeze));
+  }catch(e){return false}
+}
+/* File backup datang dari luar aplikasi. Token/PIN impor selalu dibuang,
+   endpoint impor harus dikonfirmasi, foto divalidasi dan ditulis ke nama
+   staging baru dulu. Data/foto lama tidak disentuh sebelum commit. */
+function importBackup(file){
+  if(!file)return;
+  if(!(loadFailed?requireRecoveryPin():requireBackupPin())){
+    for(const id of["import-file","recovery-import"]){const input=$(id);if(input)input.value=""}
+    return;
+  }
+  if(file.size>200*1024*1024)return fail("File backup terlalu besar. Data di ponsel ini tidak berubah.");
+  const r=new FileReader();
+  r.onerror=()=>fail("File backup tidak bisa dibaca. Data di ponsel ini tidak berubah.");
+  r.onload=async()=>{
+    let skipped=0;const before=S,wasFailed=loadFailed,staged=[];
+    let d,next,importedEndpoint="";
+    try{
+      d=JSON.parse(String(r.result));
+      if(!isPlainObject(d)||d.app!=="soulsona-guild"||!isPlainObject(d.data)||
+         !Array.isArray(d.data.profile)||!isPlainObject(d.data.profile[0])||
+         typeof d.data.profile[0].name!=="string"||!d.data.profile[0].name.trim())throw Error("backup");
+      next=sanitizeStateData(d.data);
+      for(const t of["diary","tracker","habit_entries"])next[t]=next[t].filter(x=>x.date);
+      if(!next.profile[0])throw Error("backup-profile");
+      normalizeState(next);
+      importedEndpoint=normalizeSoulaEndpoint(next.profile[0].aiEndpoint);
+      /* Endpoint impor yang tidak valid dibuang, bukan menggagalkan
+         pemulihan diary/data lain dari backup. */
+      /* Kredensial dari file tidak pernah dipercaya. Token lokal juga tidak
+         dipertahankan untuk endpoint impor. */
+      next.profile[0].aiToken="";next.profile[0].aiTokenEndpoint="";next.profile[0].pin="";
+      next.profile[0].aiEndpoint=importedEndpoint;
+      if(!isPlainObject(d.photos||{}))throw Error("backup-photos");
+      const source=d.photos||{},photos={},referenced=[...new Set([...next.diary,...next.achievements].map(x=>x.photo).filter(Boolean))];
+      if(referenced.length>500)throw Error("backup-photo-count");
+      /* Foto lama yang bukan JPEG rapi atau terlalu besar diubah dulu. Foto yang
+         tidak terbaca dilewati, supaya catatan lain tetap bisa dipulihkan. */
+      let total=0;
+      for(const name of referenced){
+        let data=source[name];
+        if(!validPhotoData(data)||data.length>2e6)data=await toJpeg(data).catch(()=>data);
+        if(validPhotoData(data)){photos[name]=data;total+=data.length}
+        else{skipped++;[...next.diary,...next.achievements].forEach(x=>{if(x.photo===name)x.photo=""})}
+        if(total>150*1024*1024)throw Error("backup-photo-size");
+      }
+      if((before.profile[0]||wasFailed)&&!sure("Data di ponsel ini akan diganti dengan isi backup milik "+next.profile[0].name+"."+(skipped?" "+skipped+" foto di dalamnya tidak terbaca dan akan dilewati.":"")+" Lanjut?"))return render();
+      if(importedEndpoint&&!sure("Backup membawa alamat Soula "+importedEndpoint+". Pakai alamat ini? Kalau tidak, Soula memakai server bawaan.")){
+        next.profile[0].aiEndpoint="";
+      }
+      const remap=new Map();
+      for(const name of Object.keys(photos)){
+        const stagingName="p"+uid()+".jpg";
+        writePhoto(stagingName,photos[name]);
+        staged.push(stagingName);remap.set(name,stagingName);
+      }
+      [...next.diary,...next.achievements].forEach(x=>{if(x.photo)x.photo=remap.get(x.photo)});
+    }catch(e){
+      staged.forEach(deletePhotoFile);
+      return fail("File backup tidak valid atau fotonya rusak. Data dan foto di ponsel ini tidak berubah.");
+    }
+    const oldPhotos=[...new Set([...before.diary,...before.achievements].map(x=>x.photo).filter(validPhotoName))];
+    S=next;loadFailed=false;grantFreeze();save();
+    if(!verifyCommittedState(next)){
+      S=before;loadFailed=wasFailed;
+      if(!wasFailed)save();
+      staged.forEach(deletePhotoFile);
+      return fail("Impor gagal disimpan dan sudah dibatalkan. Data lama tetap dipakai.");
+    }
+    resetSession();
+    const keep=new Set([...next.diary,...next.achievements].map(x=>x.photo).filter(Boolean));
+    oldPhotos.filter(name=>!keep.has(name)).forEach(deletePhotoFile);
+    err="Backup berhasil diimpor. PIN tidak ikut backup; pasang lagi bila perlu."+(skipped?" "+skipped+" foto tidak terbaca dan dilewati.":"");
+    tab="home";page="overview";render();syncHistory();scrollTo(0,0);
+  };
+  r.readAsText(file);
+}
+function recoveryPinHash(){
+  const rows=Array.isArray(recoveryData?.profile)?recoveryData.profile:S.profile;
+  return isPlainObject(rows?.[0])&&typeof rows[0].pin==="string"?rows[0].pin:"";
+}
+function requireRecoveryPin(){
+  const hash=recoveryPinHash();if(!hash)return true;
+  const input=$("recovery-pin");
+  if(input&&pinMatchesValue(input.value,hash))return true;
+  fail("PIN diary wajib dan harus cocok untuk ekspor pemulihan, impor, atau mulai dari nol.");
+  return false;
+}
+function exportRecoveryData(){
+  if(!requireRecoveryPin())return;
+  if(!isPlainObject(recoveryData))return fail("Data mentah tidak berbentuk JSON object, jadi tidak ada ekspor pemulihan yang aman. Pulihkan dari backup atau mulai dari nol.");
+  const data=JSON.parse(JSON.stringify(recoveryData));
+  if(Array.isArray(data.profile))data.profile.forEach(p=>{
+    if(isPlainObject(p)){p.aiToken="";p.aiTokenEndpoint="";p.pin=""}
+  });
+  const json=JSON.stringify({app:"soulsona-guild-recovery",exportedAt:new Date().toISOString(),
+    note:"Ekspor pemulihan plaintext tanpa hash PIN. Foto tidak disertakan.",data},null,2);
+  if(window.Android)Android.exportBackup(json);
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download="soulsona-recovery.json";a.click()}
+}
 /* ---------------- Shell ---------------- */
-function loadFailedPage(){return `<div class="notice"><span class="stamp">DATA</span><h1>Data belum bisa dibaca</h1>
-  <p>Catatanmu tidak diubah dan tidak dihapus. Tutup aplikasi lalu buka lagi. Kalau tetap begini, pulihkan dari file backup.</p>
+function loadFailedPage(){
+  const hash=recoveryPinHash();
+  return `<div class="notice"><span class="stamp">DATA</span><h1>Data belum bisa dibaca</h1>
+  <p>Bentuk data lokal rusak atau tidak dikenali. Catatanmu tidak diubah dan tidak dihapus. Tutup aplikasi lalu buka lagi. Kalau tetap begini, ekspor data pemulihan, pulihkan dari file backup, atau mulai dari nol.</p>
+  <p class="err">Ekspor pemulihan adalah JSON plaintext berisi catatan yang masih bisa dibaca, tanpa hash PIN. Foto tidak disertakan. Simpan file itu di tempat aman.</p>
   ${err?`<p class="err">${esc(err)}</p>`:""}
+  ${hash?`<label class="lbl">PIN diary untuk ekspor pemulihan, impor, dan mulai dari nol</label><input id="recovery-pin" type="password" inputmode="numeric" class="input" autocomplete="off">`:""}
   <p><button class="btn gold wide" onclick="location.reload()">Coba baca lagi</button></p>
-  <label class="lbl">Pulihkan dari backup</label><input type="file" accept="application/json,.json" class="input" onchange="importBackup(this.files[0])">
-  <p><button class="btn danger wide" onclick="startOver()">Mulai dari nol</button></p></div>`}
-function startOver(){if(sure("Data lama di ponsel ini akan ditimpa dan tidak bisa kembali. Mulai dari nol?")){loadFailed=false;render()}}
-function draw(){
+  <p><button class="btn wide" onclick="exportRecoveryData()">Ekspor data pemulihan</button></p>
+  <label class="lbl">Pulihkan dari backup</label><input id="recovery-import" type="file" accept="application/json,.json" class="input" onchange="importBackup(this.files[0])">
+  <p><button class="btn danger wide" onclick="startOver()">Mulai dari nol</button></p></div>`;
+}
+function startOver(){
+  if(!requireRecoveryPin())return;
+  if(!sure("Semua data lama di ponsel ini akan ditimpa dan tidak bisa kembali. Mulai dari nol?"))return;
+  deleteAllPhotoFiles();
+  TABLES.forEach(t=>S[t]=[]);
+  loadFailed=false;recoveryData=null;loadedData=null;
+  resetSession();save();tab="home";page="overview";err="";render();syncHistory();
+}
+function drawInner(){
   const app=$("app");
   if(loadFailed){app.innerHTML=loadFailedPage();$("modal").innerHTML="";return}
   if(!P()){app.innerHTML=onboarding();$("modal").innerHTML="";return}
@@ -2064,6 +2313,17 @@ function draw(){
     <div class="row"><button class="btn grow" onclick="closeDeep(false)">Nanti</button>
     <button class="btn gold grow" autofocus onclick="closeDeep(true)">Mulai Deep Setup</button></div></div></div>`:""));
 }
+function draw(){
+  try{drawInner()}
+  catch(e){
+    if(!loadFailed){loadFailed=true;recoveryData=S}
+    try{$("app").innerHTML=loadFailedPage();$("modal").innerHTML=""}
+    catch(x){
+      $("app").innerHTML='<div class="notice"><h1>Data belum bisa dibaca</h1><p>Data lama tidak diubah. Tutup aplikasi lalu buka lagi, atau pulihkan dari backup setelah aplikasi diperbarui.</p><p><button class="btn gold wide" onclick="location.reload()">Coba baca lagi</button></p></div>';
+      $("modal").innerHTML="";
+    }
+  }
+}
 function closeDeep(start){P().deepSeen=1;save();if(start)show("profile","pf-routine");else render()}
 function snoozeDiaryPopup(){localStorage.setItem("soulsona-diary-snooze",String(Date.now()+30*60000));render()}
 function openDiaryFromPopup(){diaryPopupDismissed=today();go("diary")}
@@ -2076,6 +2336,11 @@ setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet)return closeSheet();if(e.key==="Escape"&&P()&&!$("splash")&&/DEEP SETUP/.test($("modal").textContent)&&!P().deepSeen&&!aiDraft&&!aiPending&&tab==="home")closeDeep(false)});
 if(isWeb)navigator.storage?.persist?.().catch(()=>{}); // minta browser tidak menghapus data otomatis
+if(!loadFailed&&P()){
+  const beforeGrant=JSON.stringify([P().freeze,S.freeze_rewards]);
+  grantFreeze();
+  if(JSON.stringify([P().freeze,S.freeze_rewards])!==beforeGrant)save();
+}
 scheduleNativeReminders();
 depth=history.state?.d||0;if(!depth)history.replaceState({d:0},"");
 render();syncHistory();
