@@ -4,7 +4,7 @@ Daily tracker bertema RPG dengan Soula, hantu kecil yang menemani perjalananmu. 
 
 - Landing page: https://soulsona-guild.vercel.app
 - Versi web (0.8.2): https://soulsona-guild.vercel.app/app
-- APK di repo ini masih **0.7.0** dengan tampilan lama. Lihat "Membuat APK 0.8.2".
+- APK: `soulsona-guild.apk`, versi **0.8.2**
 
 ## Yang baru di 0.8.0
 
@@ -26,16 +26,16 @@ Daily tracker bertema RPG dengan Soula, hantu kecil yang menemani perjalananmu. 
 
 Isi `assets/` APK adalah isi folder `app/`: `index.html`, `soula.webp`, `guild-hall.webp`, `diary-campfire.webp`, dan `fonts/`. Package tetap `id.soulsona.guild`, versionCode 8. **Tandatangani dengan keystore yang dipakai 0.7.0**, kalau tidak Android menolak memasangnya di atas versi lama. Keystore tidak boleh masuk repo.
 
-# APK 0.7.0
+# APK 0.8.2
 
 ## File dan versi
 
 - File: `soulsona-guild.apk`
 - Package: `id.soulsona.guild`
-- Versi: **0.7.0**, versionCode **5**
+- Versi: **0.8.2**, versionCode **8**
 - Minimum: **Android 8.0 / API 26**; target SDK 34
-- Ukuran: sekitar 2,0 MB
-- SHA-256: `44d65fdbf4aa1217472235da13182d271d718f22623d362f51194dc7f13df708`
+- Ukuran: sekitar 2,1 MB
+- SHA-256: `e37d94fcf0195d94db600e7f6cd44d26fbd94e32a060a907cb269c97c57b9835`
 - APK native yang dapat diinstal langsung (bukan PWA/shortcut), ditandatangani dan terverifikasi apksigner v2+v3.
 - Font Bitter (judul) dan JetBrains Mono (detail) dibundel lokal dari paket Fontsource variable; lisensi SIL OFL 1.1 ikut di dalam APK pada `assets/fonts/`.
 
@@ -60,10 +60,10 @@ Tidak ada izin lokasi, kontak, kamera, mikrofon, atau akses file umum. Foto dipi
 - Database SQLite lokal di ponsel: persona, cakupan, goal/pecahan, milestone, task, habit + entry, tracker, diary, achievement, review, XP ledger, Freeze, routine, kelemahan, mistake, dan pengaturan Soula.
 - Foto diary/achievement di penyimpanan lokal aplikasi.
 - Tanpa Supabase, tanpa cloud storage, tanpa sinkronisasi.
-- Backup ekspor/impor JSON lokal di Profile, termasuk foto, **tanpa app token Soula**.
+- Backup ekspor/impor JSON lokal di Profile, termasuk foto, **tanpa hash PIN**.
 - Hapus semua data lokal tersedia di Profile dengan konfirmasi ketik `HAPUS`.
 
-## Fitur APK 0.7.0
+## Fitur dasar (sejak 0.7.0)
 
 - Menu **1 Home, 2 Diary, 3 Progress, 4 Profile**; Home ringkas dengan button per fitur: Habits, Tasks, Goals, Jadwal, Tracker, Mistake, Achievement, New Task.
 - Essential Setup: persona, class + penjelasan tanpa efek gameplay, cakupan hidup aktif, jadwal statis utama, main goal + ukuran berhasil, First Step bertanggal, target drink/ml, sleep/jam tidur/bangun, rest, jam diary, reminder tracker. Semua jam 24 jam `HH:MM`.
@@ -83,22 +83,24 @@ Tidak ada izin lokasi, kontak, kamera, mikrofon, atau akses file umum. Foto dipi
 
 **Versi web dan APK 0.8.2:** tidak perlu diatur. Soula langsung memakai `https://soulsona-guild.vercel.app`, tanpa token. Data yang dikirim selalu ditampilkan dulu.
 
-**APK 0.7.0 di repo ini:** masih mewajibkan kolom endpoint dan app token di **Profile > Soula**. Isi endpoint dengan `https://soulsona-guild.vercel.app` dan token dengan teks apa saja.
-
 Karena tanpa token, `/api/ai-buddy` hanya menerima panggilan dari halaman kita dan APK, maksimal 5 kali per menit dan 60 kali per hari per IP. Penghitungnya ada di memori server, jadi bukan batas mutlak. `/api/chat` tetap butuh `SOULSONA_APP_TOKEN`.
 
 Soula hanya aktif saat dipanggil dan menunggu panggilan berikutnya; tidak berjalan/memantau/mengirim data otomatis. Konteks sesi relevan ditampilkan di pratinjau, hanya hidup di memori, dan dibuang saat sesi ditutup/hasil diterima. Diary dikecualikan dari konteks sesi; ringkasan diary hanya entry terpilih + consent eksplisit + peringatan free tier. Foto achievement hanya dikirim bila checkbox dipilih. Breakdown boleh lebih dari 10 untuk goal masif. Zona waktu GMT+7 (Asia/Jakarta), jam 24 jam, default sleep 7 jam, drink 8 gelas, rest 60 menit mengikuti input pengguna. Gaya Soula santai, akrab, kolaboratif, istilah gim/RPG natural.
 
-Gemini API key tidak ada di APK dan tidak boleh dimasukkan ke APK/chat. Key hanya di Environment Variables Vercel. App token tersimpan lokal di SQLite ponsel dan tidak ikut backup.
+Gemini API key tidak ada di APK dan tidak boleh dimasukkan ke APK/chat. Key hanya di Environment Variables Vercel.
 
-## Verifikasi tahap ini
+## Verifikasi
+
+**0.8.2:** 87 tes tampilan dan data di Chrome lulus, termasuk Soula asli dari versi web. Tanda tangan v2 dan v3 cocok dengan 0.7.0, dan isi `assets/` sama dengan folder `app/`. **Belum diuji di ponsel fisik atau emulator.**
+
+**0.7.0 (arsip):**
 
 - JavaScript syntax check lulus.
 - Logic tests APK: **8/8 lulus** — XP progresif, Freeze, main-goal breakdown guard, habit schedule, habit stats/skip, tracker Bad Day/sleep clock, endpoint Soula, konteks diary/consent.
 - Render smoke test 13 halaman lulus tanpa `undefined`/`NaN`.
 - Simulasi migrasi SQLite dari schema lama: 15 tabel, baris lama dipertahankan, kolom baru ditambahkan.
 - Mock tests API Soula/Vercel: **15/15 lulus**, termasuk fallback quota/model unavailable dan diary tanpa consent ditolak sebelum Gemini.
-- Build signed APK lulus; manifest/permissions dan isi APK (termasuk font + lisensi) diperiksa; SHA-256 di atas.
+- Build signed APK lulus; manifest/permissions dan isi APK (termasuk font + lisensi) diperiksa; SHA-256 diperiksa.
 - **Belum diuji di ponsel fisik/emulator** pada lingkungan build ini karena adb/emulator tidak tersedia.
 - **Request Gemini asli dari APK belum diklaim berhasil**; yang sudah dilaporkan ZapJ adalah `/api/health` Vercel `true` semua.
 
